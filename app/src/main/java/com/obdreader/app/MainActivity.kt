@@ -768,7 +768,7 @@ open class MainActivity : AppCompatActivity() {
             savedCar()?.label?.let { q["car"] = it }
             ObdSession.lastAdapterName(this)?.let { q["adapter_name"] = it }
         }
-        val url = "https://github.com/CalmAussie/obd2-reader/issues/new?" + q.entries.joinToString("&") { (k, v) -> "$k=" + java.net.URLEncoder.encode(v, "UTF-8") }
+        val url = "https://github.com/${Updater.REPO}/issues/new?" + q.entries.joinToString("&") { (k, v) -> "$k=" + java.net.URLEncoder.encode(v, "UTF-8") }
         android.util.Log.i("OBD2Feedback", "opening ${q["template"]} (version ${q["version"]})")
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))

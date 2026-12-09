@@ -32,6 +32,9 @@ object UpdateCheck {
         url.substringAfterLast("/releases/tag/", "").substringBefore('?').substringBefore('#')
             .takeIf { it.isNotBlank() }?.let { java.net.URLDecoder.decode(it, "UTF-8") }
 
+    /** A page on github.com itself (https only), the one place the update check follows a redirect to. */
+    fun isGitHubPage(url: String): Boolean = url.startsWith("https://github.com/")
+
     /** How long between automatic checks. */
     const val CHECK_EVERY_MS = 24L * 60 * 60 * 1000
 
