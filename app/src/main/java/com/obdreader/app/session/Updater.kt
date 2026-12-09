@@ -25,7 +25,8 @@ import java.net.URL
  */
 object Updater {
 
-    const val REPO = "CalmAussie/obd2-reader"
+    /** The repo's name since the owner's account was renamed (CalmAussie → zakwakian, December 2026). */
+    const val REPO = "zakwakian/obd2-reader"
     private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
     private const val APK_NAME = "OBD2Reader.apk"
@@ -62,22 +63,35 @@ object Updater {
      */
     suspend fun latest(): UpdateCheck.Release = try { fromApi() } catch (e: IOException) { fromReleasePage() }
 
-    /** github.com/<repo>/releases/latest redirects to the latest release's tag; the APK is at a fixed path under it. */
+    /**
+     * github.com/<repo>/releases/latest redirects to the latest release's tag; the APK is at a fixed
+     * path under it. A renamed repo first redirects to its new name, so a couple of hops within
+     * github.com are followed (never anywhere else) until one names a release.
+     */
     private suspend fun fromReleasePage(): UpdateCheck.Release = withContext(Dispatchers.IO) {
-        val conn = (URL(RELEASES_PAGE).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 15_000; instanceFollowRedirects = false
-            setRequestProperty("User-Agent", "OBD2Reader")
+        var url = RELEASES_PAGE
+        var location = ""
+        var tag: String? = null
+        for (hop in 0 until 3) {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000; readTimeout = 15_000; instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "OBD2Reader")
+            }
+            location = try {
+                if (conn.responseCode !in 300..399) throw IOException("GitHub answered ${conn.responseCode}")
+                conn.getHeaderField("Location") ?: throw IOException("No release found")
+            } finally { conn.disconnect() }
+            if (!UpdateCheck.isGitHubPage(location)) break
+            tag = UpdateCheck.tagFromReleaseUrl(location)
+            if (tag != null) break
+            url = location
         }
-        val location = try {
-            if (conn.responseCode !in 300..399) throw IOException("GitHub answered ${conn.responseCode}")
-            conn.getHeaderField("Location") ?: throw IOException("No release found")
-        } finally { conn.disconnect() }
-        val tag = UpdateCheck.tagFromReleaseUrl(location) ?: throw IOException("No release found")
-        val (version, build) = UpdateCheck.parseTag(tag) ?: throw IOException("Unexpected release tag $tag")
+        val found = tag ?: throw IOException("No release found")
+        val (version, build) = UpdateCheck.parseTag(found) ?: throw IOException("Unexpected release tag $found")
         val notes = try {
             com.obdreader.app.obd.Changelog.parse(changelog()).firstOrNull { it.version == version }?.text ?: ""
         } catch (e: Exception) { "" }
-        UpdateCheck.Release(tag, version, build, notes, "https://github.com/$REPO/releases/download/$tag/$APK_NAME", 0L, location)
+        UpdateCheck.Release(found, version, build, notes, "https://github.com/$REPO/releases/download/$found/$APK_NAME", 0L, location)
     }
 
     private suspend fun fromApi(): UpdateCheck.Release = withContext(Dispatchers.IO) {

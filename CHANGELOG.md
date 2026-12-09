@@ -7,6 +7,7 @@ Every change to OBD2 Reader, newest first. Each GitHub release shows the entry f
 - **The g-force sensor uses less power.** The phone can now bundle its readings while the screen is off, so the app isn't kept busy for the whole drive.
 - **A calmer home-screen widget.** Its live numbers now update once a second instead of every 0.4 seconds.
 - **Android Auto only sends a new screen when something on it changed.** A steady screen (parked, or cruising with nothing moving) is no longer redrawn and resent to the car five times a second.
+- **Fixed: Check for updates could say "No release found".** The app's page on GitHub has a new name, and the backup way the app finds the latest release (used when GitHub is busy) didn't follow it. It does now, and Report a problem opens the new page too.
 
 ## 2.5.28 (5 December 2026)
 - **Day and night keep your layout.** With Day and night switched on, the app could swap to a style with a different layout, so the whole Dashboard changed while you were driving. Now the day and night styles always share one layout, and only the colours change.

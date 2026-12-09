@@ -26,6 +26,17 @@ class UpdateCheckTest {
     }
 
     @Test
+    fun aRenamedRepoRedirectIsFollowedOnlyWithinGitHub() {
+        // github.com/CalmAussie/obd2-reader/releases/latest first redirects to the repo's new name.
+        val renamed = "https://github.com/zakwakian/obd2-reader/releases/latest"
+        assertNull(UpdateCheck.tagFromReleaseUrl(renamed))
+        assertTrue(UpdateCheck.isGitHubPage(renamed))
+        assertFalse(UpdateCheck.isGitHubPage("http://github.com/zakwakian/obd2-reader/releases/latest"))
+        assertFalse(UpdateCheck.isGitHubPage("https://github.com.example.net/x/y/releases/latest"))
+        assertFalse(UpdateCheck.isGitHubPage("https://example.com/https://github.com/x"))
+    }
+
+    @Test
     fun onlyABiggerBuildIsAnUpdate() {
         assertTrue(UpdateCheck.isNewer(release(50), 49))
         assertFalse(UpdateCheck.isNewer(release(49), 49))
