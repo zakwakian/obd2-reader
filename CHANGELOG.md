@@ -3,8 +3,8 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.5.29 (9 December 2026)
-- **Easier on your phone's battery.** With the app in the background or the screen off, and no drive being recorded, live data now eases off to about five rounds a second instead of running flat out for a screen nobody can see. Your drive's score, distance, top speed, g-force and alerts keep working as before, and everything is back to full speed the moment you open the app.
-- **The g-force sensor works off the app's main thread.** Its readings arrive on their own thread, and the phone can bundle them up while the screen is off, so it isn't kept busy for the whole drive.
+- **Easier on your phone's battery.** With the app in the background or the screen off, and no drive being recorded, live data now slows to about five updates a second instead of running flat out for a screen nobody can see. Your drive's score, distance, top speed, g-force and alerts keep working as before, and everything is back to full speed the moment you open the app.
+- **The g-force sensor uses less power.** The phone can now bundle its readings while the screen is off, so the app isn't kept busy for the whole drive.
 - **A calmer home-screen widget.** Its live numbers now update once a second instead of every 0.4 seconds.
 - **Android Auto only sends a new screen when something on it changed.** A steady screen (parked, or cruising with nothing moving) is no longer redrawn and resent to the car five times a second.
 

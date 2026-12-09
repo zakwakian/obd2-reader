@@ -305,8 +305,8 @@ class ObdWidget : AppWidgetProvider() {
                     }
                 }
             }
-            // While connected, the live numbers ease towards each new reading once a second, so they
-            // roll up and down instead of jumping. Paused while the phone's screen is off.
+            // While connected, the live numbers step towards each new reading once a second, landing on
+            // it within about two seconds. Paused while the phone's screen is off.
             scope.launch {
                 val smoother = com.obdreader.app.obd.WidgetSmoother()
                 val power = app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
