@@ -12,7 +12,7 @@ How a new version reaches phones, and what to do when one goes wrong.
 5. **Live.** If every phone's smoke checks pass, the test's `promote` job makes it the **latest release**. Every installed copy is then offered the update, and the download link gives it.
    - If any phone's smoke checks fail, the release stays a pre-release and the run shows "Not made live".
 
-The smoke checks are: installs, opens, connects to the demo car, tabs, codes, report, updates, keeps running, and VIN privacy. Other tour checks that fail show as warnings and don't stop a release. Results and screenshots are on the [`install-test-reports`](https://github.com/CalmAussie/obd2-reader/tree/install-test-reports) branch.
+The smoke checks are: installs, opens, connects to the demo car, tabs, codes, report, updates, keeps running, and VIN privacy. Other tour checks that fail show as warnings and don't stop a release. Results and screenshots are on the [`install-test-reports`](https://github.com/zakwakian/obd2-reader/tree/install-test-reports) branch.
 
 ## The install test failed
 

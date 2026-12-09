@@ -81,8 +81,9 @@ object Updater {
                 if (conn.responseCode !in 300..399) throw IOException("GitHub answered ${conn.responseCode}")
                 conn.getHeaderField("Location") ?: throw IOException("No release found")
             } finally { conn.disconnect() }
+            if (!UpdateCheck.isGitHubPage(location)) break
             tag = UpdateCheck.tagFromReleaseUrl(location)
-            if (tag != null || !UpdateCheck.isGitHubPage(location)) break
+            if (tag != null) break
             url = location
         }
         val found = tag ?: throw IOException("No release found")
