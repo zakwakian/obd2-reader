@@ -112,7 +112,9 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                         delay(REFRESH_MS)
                         if (ObdSession.state.value.isConnected || tiles.any { it.smooth.target != null && it.smooth.shown != it.smooth.target }) {
                             val frame = build()
-                            if (!frame.looksLike(sent)) {
+                            val last = sent
+                            // Comparing pictures is work for a background thread (the pictures don't change once drawn).
+                            if (!kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { frame.looksLike(last) }) {
                                 next = frame
                                 invalidate()
                             }
@@ -137,6 +139,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
      */
     private class Frame(val template: Template, val pictures: List<android.graphics.Bitmap?>, val texts: List<String>) {
         /** True when [other] would look exactly the same on the car's screen. */
+        @androidx.annotation.WorkerThread
         fun looksLike(other: Frame?): Boolean {
             if (other == null || texts != other.texts || pictures.size != other.pictures.size) return false
             return pictures.indices.all { i ->
