@@ -99,22 +99,67 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                             }
                             lastPhase = s.phase
                             lastTitle = s.title
+                            next = null // drawn before the change: draw afresh when the car asks
                             invalidate()
                         }
                     }
                 }
-                // Live readings: refresh several times a second while connected, so values glide.
+                // Live readings: several times a second while connected, so values glide. Each screen
+                // is drawn here first and only sent to the car when something on it changed, so a
+                // steady screen (parked, cruising) isn't redrawn and resent five times a second.
                 launch {
                     while (isActive) {
                         delay(REFRESH_MS)
-                        if (ObdSession.state.value.isConnected || tiles.any { it.smooth.target != null && it.smooth.shown != it.smooth.target }) invalidate()
+                        if (ObdSession.state.value.isConnected || tiles.any { it.smooth.target != null && it.smooth.shown != it.smooth.target }) {
+                            val frame = build()
+                            if (!frame.looksLike(sent)) {
+                                next = frame
+                                invalidate()
+                            }
+                        }
                     }
+                }
+                // While this screen is up, live data keeps its usual pace even with the phone's screen off.
+                launch {
+                    ObdSession.watching(watcher, true)
+                    try { kotlinx.coroutines.awaitCancellation() } finally { ObdSession.watching(watcher, false) }
                 }
             }
         }
     }
 
+    /** This screen in [ObdSession.watching]. */
+    private val watcher = "car@" + System.identityHashCode(this)
+
+    /**
+     * One car screen as drawn: the template, and what's on it (each tile's picture and text, and the
+     * buttons), to tell whether the next one looks any different.
+     */
+    private class Frame(val template: Template, val pictures: List<android.graphics.Bitmap?>, val texts: List<String>) {
+        /** True when [other] would look exactly the same on the car's screen. */
+        fun looksLike(other: Frame?): Boolean {
+            if (other == null || texts != other.texts || pictures.size != other.pictures.size) return false
+            return pictures.indices.all { i ->
+                val a = pictures[i]
+                val b = other.pictures[i]
+                // A tile drawn another way (the plain fallback) can't be compared: count it as changed.
+                a != null && b != null && a.sameAs(b)
+            }
+        }
+    }
+
+    /** The last screen handed to the car, and one drawn and waiting for the car to ask for it. */
+    private var sent: Frame? = null
+    private var next: Frame? = null
+
     override fun onGetTemplate(): Template {
+        val frame = next ?: build()
+        next = null
+        sent = frame
+        return frame.template
+    }
+
+    private fun build(): Frame {
         val s = ObdSession.state.value
         val now = SystemClock.uptimeMillis()
         val tiles = currentTiles()
@@ -134,6 +179,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         val speedShown = shownAll[iSpeed].second
         val top = DriveScorer.topSpeed.value?.let { Units.speed(it).toFloat() }
         val checkEngine = (s.codes?.total ?: 0) > 0
+        val pictures = mutableListOf<android.graphics.Bitmap?>()
+        val texts = mutableListOf<String>()
         tiles.forEachIndexed { i, t ->
             val (raw, shown) = shownAll[i]
             val unsupported = t.key in s.unsupported
@@ -150,18 +197,21 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 t.key == Boost.KEY && s.isConnected && Boost.KEY in s.standIns -> "${t.unit} (est.)"
                 else -> t.unit
             }
+            var picture: android.graphics.Bitmap? = null
             val image = try {
                 carTiles.image(
                     CarTiles.Reading(t.key, t.unit, t.decimals, t.min, t.max, t.warnAt, shown, unsupported),
                     speed = speedShown, rpm = rpmShown, rpmMax = rpmTile.max, redline = rpmTile.warnAt ?: 6500f,
                     speedMax = speedTile.max, speedUnit = speedTile.unit, top = top, checkEngine = checkEngine, slot = i,
-                )
+                ).also { picture = carTiles.lastPicture }
             } catch (e: Exception) {
                 // Never lose the car screen over a drawing problem: fall back to the plain tiles.
                 android.util.Log.w("OBD2Car", "tile: ${e.message}")
                 if (t.key == HEX_RPM) CarLivery.roundel(carContext, ((shown ?: 0f) / t.max).coerceIn(0f, 1f), shown?.let { String.format(Locale.US, "%,d", ((it / 10f).toInt() * 10)) } ?: "—")
                 else CarLivery.readingTile(carContext, if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${t.decimals}f", it) } ?: "—", shown?.let { ((it - t.min) / (t.max - t.min)).coerceIn(0f, 1f) }, high)
             }
+            pictures += picture
+            texts += text
             items.addItem(
                 GridItem.Builder()
                     .setTitle(t.title) // fixed, so every update is a free refresh
@@ -170,12 +220,15 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                     .build(),
             )
         }
-        return GridTemplate.Builder()
+        val template = GridTemplate.Builder()
             .setTitle("OBD2 Reader") // fixed for the same reason
             .setHeaderAction(Action.APP_ICON)
             .setActionStrip(actions(s))
             .setSingleList(items.build())
             .build()
+        // The buttons follow the connection and the number of codes.
+        texts += s.phase.name + ":" + (s.codes?.total ?: -1)
+        return Frame(template, pictures, texts)
     }
 
     private fun statusLine(s: ObdSession.State): String = when (s.phase) {

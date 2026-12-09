@@ -2,6 +2,12 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.29 (9 December 2026)
+- **Easier on your phone's battery.** With the app in the background or the screen off, and no drive being recorded, live data now eases off to about five rounds a second instead of running flat out for a screen nobody can see. Your drive's score, distance, top speed, g-force and alerts keep working as before, and everything is back to full speed the moment you open the app.
+- **The g-force sensor works off the app's main thread.** Its readings arrive on their own thread, and the phone can bundle them up while the screen is off, so it isn't kept busy for the whole drive.
+- **A calmer home-screen widget.** Its live numbers now update once a second instead of every 0.4 seconds.
+- **Android Auto only sends a new screen when something on it changed.** A steady screen (parked, or cruising with nothing moving) is no longer redrawn and resent to the car five times a second.
+
 ## 2.5.28 (5 December 2026)
 - **Day and night keep your layout.** With Day and night switched on, the app could swap to a style with a different layout, so the whole Dashboard changed while you were driving. Now the day and night styles always share one layout, and only the colours change.
 - **A day or night look for every layout.** Race telemetry, Digital cockpit, Cyberpunk, Retro digital and Hairline each get a light day look, and Rally stage gets a dark night look. Day and night switches between a layout's two looks, and you can also pick any of them in Style to use all the time. If you pick a day or night style with another layout, the other one moves to that layout too, and the app tells you.

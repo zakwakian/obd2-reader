@@ -81,7 +81,8 @@ class ObdWidget : AppWidgetProvider() {
                     manager.updateAppWidget(id, views(app, content, Size.of(manager.getAppWidgetOptions(id))))
                 }
             }
-            android.util.Log.i("OBD2Widget", "widget: ${content.status}; " + content.cells.joinToString("; ") { "${it.label}=${it.value} ${it.sub}".trim() } + "; button ${content.button}")
+            // Status changes only: the live numbers' updates every second would fill the system log.
+            if (readings == null) android.util.Log.i("OBD2Widget", "widget: ${content.status}; " + content.cells.joinToString("; ") { "${it.label}=${it.value} ${it.sub}".trim() } + "; button ${content.button}")
         }
 
         /** The widget's size on the home screen, in cells: 2 × 1, 4 × 1, 2 × 2 or 4 × 2 (and anything bigger). */
@@ -273,12 +274,16 @@ class ObdWidget : AppWidgetProvider() {
 
     /**
      * Follows the connection and redraws the widget: at once when the connection starts, ends or
-     * the codes change, and every few seconds while live readings change.
+     * the codes change, and once a second while live readings change.
      */
     object Feed {
         private var started = false
-        /** How often the widget's live numbers move while connected: often enough to roll smoothly, without flooding the launcher. */
-        private const val TICK_MS = 400L
+        /**
+         * How often the widget's live numbers move while connected. Each update rebuilds the widget in
+         * every size and hands it to the home screen, so once a second: easy on the battery, and still
+         * live (a home-screen widget is glanced at, not watched).
+         */
+        private const val TICK_MS = 1000L
 
         fun start(context: Context) {
             if (started) return
@@ -300,8 +305,8 @@ class ObdWidget : AppWidgetProvider() {
                     }
                 }
             }
-            // While connected, the live numbers ease towards each new reading a few times a second,
-            // so they roll up and down instead of jumping. Paused while the phone's screen is off.
+            // While connected, the live numbers ease towards each new reading once a second, so they
+            // roll up and down instead of jumping. Paused while the phone's screen is off.
             scope.launch {
                 val smoother = com.obdreader.app.obd.WidgetSmoother()
                 val power = app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
