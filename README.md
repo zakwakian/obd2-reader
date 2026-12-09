@@ -2,7 +2,7 @@
 
 A free Android app for cheap ELM327 OBD2 adapters. It shows live engine data, explains your trouble codes in plain English and scores your driving. It also has an Android Auto screen, but Android Auto only shows apps installed from Google Play, and OBD2 Reader isn't on Google Play ([why](#android-auto)). No account, no ads, and it never changes anything in your car.
 
-**[Download the latest APK](https://github.com/CalmAussie/obd2-reader/releases/latest/download/OBD2Reader.apk)** · [Try the demo in your browser](https://raw.githack.com/CalmAussie/obd2-reader/main/preview/index.html) · [Changelog](CHANGELOG.md)
+**[Download the latest APK](https://github.com/zakwakian/obd2-reader/releases/latest/download/OBD2Reader.apk)** · [Try the demo in your browser](https://raw.githack.com/zakwakian/obd2-reader/main/preview/index.html) · [Changelog](CHANGELOG.md)
 
 <p align="center">
   <img src="docs/demo.gif" width="300" alt="Animated demo: choosing the car, the demo car connecting, live readings on the Dashboard, switching between the Retro digital, Rally stage, Hairline, Race telemetry, Digital cockpit, Cyberpunk and British racing styles, the Graphs tab and trouble codes on the Diagnostics tab">
@@ -25,13 +25,13 @@ A free Android app for cheap ELM327 OBD2 adapters. It shows live engine data, ex
 
 You only need the APK. Nothing else to install, and it works offline. It runs on Android 8 or newer.
 
-1. On your phone, tap **[Download the latest APK](https://github.com/CalmAussie/obd2-reader/releases/latest/download/OBD2Reader.apk)**, or scan the QR code.
+1. On your phone, tap **[Download the latest APK](https://github.com/zakwakian/obd2-reader/releases/latest/download/OBD2Reader.apk)**, or scan the QR code.
 2. Open the file. If asked, allow **install unknown apps**, then tap **Install**.
 3. If Play Protect warns you, tap **More details → Install anyway**. Every app from outside the Play Store gets this warning.
 
 **Updates:** the app checks for a new version once a day, even when it isn't open, and shows a notification when one is out. It installs it when you tap **Update**. Your settings and drives are kept. To stop the notification, turn off **New versions** in your phone's notification settings for the app.
 
-**Coming from 2.4.4 or older?** 2.5.0 is signed with a new key, so it can't install over an older version: the update says "Android couldn't replace the installed app". Uninstall OBD2 Reader once, then install 2.5.0 from the [latest release](https://github.com/CalmAussie/obd2-reader/releases/latest). Settings and trip history start fresh; videos, pictures and files you saved to Downloads stay. Updates after that install normally again.
+**Coming from 2.4.4 or older?** 2.5.0 is signed with a new key, so it can't install over an older version: the update says "Android couldn't replace the installed app". Uninstall OBD2 Reader once, then install 2.5.0 from the [latest release](https://github.com/zakwakian/obd2-reader/releases/latest). Settings and trip history start fresh; videos, pictures and files you saved to Downloads stay. Updates after that install normally again.
 
 **Samsung phones:** Auto Blocker (**Settings → Security and privacy**) stops installs from outside the Galaxy Store and Play Store. Turn it off to install or update, then turn it back on if you like.
 
@@ -144,7 +144,7 @@ Android Auto only lists car apps like this one when they were installed from Goo
 
 Everything else works as usual: the Dashboard, Graphs, Diagnostics, the home-screen widget and picture-in-picture.
 
-Any app on Google Play with this name isn't ours. Only install OBD2 Reader from this page's [releases](https://github.com/CalmAussie/obd2-reader/releases/latest).
+Any app on Google Play with this name isn't ours. Only install OBD2 Reader from this page's [releases](https://github.com/zakwakian/obd2-reader/releases/latest).
 
 ## Video overlay
 
@@ -167,7 +167,7 @@ Videos are saved to **Movies → OBD2 Reader**.
 
 ## Feedback
 
-Found a problem or have an idea? Use **Diagnostics → Report a problem** or **Suggest an improvement** in the app, or go straight to the forms: [report a problem](https://github.com/CalmAussie/obd2-reader/issues/new?template=bug_report.yml) · [suggest an improvement](https://github.com/CalmAussie/obd2-reader/issues/new?template=feature_request.yml). You need a free GitHub account. Please leave out your VIN and number plate.
+Found a problem or have an idea? Use **Diagnostics → Report a problem** or **Suggest an improvement** in the app, or go straight to the forms: [report a problem](https://github.com/zakwakian/obd2-reader/issues/new?template=bug_report.yml) · [suggest an improvement](https://github.com/zakwakian/obd2-reader/issues/new?template=feature_request.yml). You need a free GitHub account. Please leave out your VIN and number plate.
 
 ## For developers
 

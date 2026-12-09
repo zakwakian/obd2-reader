@@ -49,8 +49,14 @@ object PhoneMotion {
     private var listener: SensorEventListener? = null
     private var demoJob: Job? = null
     /** The demo car: there's no mount to learn, so its readings show straight away. */
-    private var demoMode = false
+    @Volatile private var demoMode = false
     private var lastPublish = 0L
+
+    /**
+     * The sensor's readings arrive on this thread, not the app's main one, so 50 or more a second
+     * don't keep the main thread busy for the whole drive. [gforce] is only used under its own lock.
+     */
+    private val sensorThread by lazy { android.os.HandlerThread("OBD2Motion").apply { start() } }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** How often the readings are passed on: ten times a second is plenty for a dial or a graph. */
@@ -62,28 +68,29 @@ object PhoneMotion {
         if (started) return
         started = true
         // The mount learned on an earlier drive, so the readings show from the start.
-        gforce.restore(AppPrefs.of(context).getString(AppPrefs.GFORCE_MOUNT, null))
+        val mount = AppPrefs.of(context).getString(AppPrefs.GFORCE_MOUNT, null)
+        synchronized(gforce) { gforce.restore(mount) }
         scope.launch {
             var last: ObdSession.Phase? = null
             ObdSession.state.collect { s ->
                 // A new connection may be another car or mount: the mount learned before is kept but
                 // checked against the first readings, and learned again if the phone sits another way.
                 // Ignition-off stops during a drive keep it as it is.
-                if (s.phase == ObdSession.Phase.CONNECTING && (last == null || last == ObdSession.Phase.IDLE || last == ObdSession.Phase.ERROR)) gforce.newConnection()
+                if (s.phase == ObdSession.Phase.CONNECTING && (last == null || last == ObdSession.Phase.IDLE || last == ObdSession.Phase.ERROR)) synchronized(gforce) { gforce.newConnection() }
                 if (s.phase == ObdSession.Phase.CONNECTED) listen(s.isDemo) else quiet()
                 last = s.phase
             }
         }
         scope.launch {
-            ObdSession.samples.collect { s -> if (s.key == SPEED) gforce.speed(s.value, s.timeMs) }
+            ObdSession.samples.collect { s -> if (s.key == SPEED) synchronized(gforce) { gforce.speed(s.value, s.timeMs) } }
         }
     }
 
     /** A new drive: its peaks start again (what's known about the mount stays). */
-    fun newDrive() = gforce.resetDrive()
+    fun newDrive() = synchronized(gforce) { gforce.resetDrive() }
 
     /** This drive's peaks and harsh moments, for its summary; null if it had no g-force readings. */
-    fun drive(): TripSummary.Motion? = gforce.drive()
+    fun drive(): TripSummary.Motion? = synchronized(gforce) { gforce.drive() }
 
     private fun listen(demo: Boolean) {
         if (listener != null || demoJob != null) return
@@ -96,18 +103,20 @@ object PhoneMotion {
             ObdSession.phoneReadings(mapOf(GForce.FORWARD_KEY to null, GForce.SIDE_KEY to null))
             return
         }
-        _status.value = if (gforce.calibrated) Status.READY else Status.LEARNING
+        _status.value = if (synchronized(gforce) { gforce.calibrated }) Status.READY else Status.LEARNING
         val l = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 // The sensor's clock is the same one the car's readings use (time since the phone started).
                 val t = e.timestamp / 1_000_000
-                gforce.sensor(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble(), t)
+                synchronized(gforce) { gforce.sensor(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble(), t) }
                 publish(t)
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         listener = l
-        sm.registerListener(l, sensor, SensorManager.SENSOR_DELAY_GAME)
+        // Batched up to a tenth of a second where the phone can (readings are passed on ten times a
+        // second anyway), so it can rest between batches with the screen off. Same readings, same times.
+        sm.registerListener(l, sensor, SensorManager.SENSOR_DELAY_GAME, MAX_BATCH_US, android.os.Handler(sensorThread.looper))
     }
 
     private fun quiet() {
@@ -124,25 +133,29 @@ object PhoneMotion {
     private var savedMountLoaded = false
 
     /** Keeps how the phone sits in its mount for the next drive (or forgets it, if it's being learned again). */
+    @Synchronized
     private fun saveMount() {
         val prefs = appContext?.let { AppPrefs.of(it) } ?: return
         if (!savedMountLoaded) { savedMount = prefs.getString(AppPrefs.GFORCE_MOUNT, null); savedMountLoaded = true }
-        val now = gforce.mount()
+        val now = synchronized(gforce) { gforce.mount() }
         if (now == savedMount) return
         savedMount = now
         prefs.edit().apply { if (now == null) remove(AppPrefs.GFORCE_MOUNT) else putString(AppPrefs.GFORCE_MOUNT, now) }.apply()
     }
 
+    @Synchronized
     private fun publish(timeMs: Long) {
         if (timeMs - lastPublish < PUBLISH_MS) return
         lastPublish = timeMs
         // Learned just now: kept straight away, in case the app is closed before the drive ends.
-        if (!demoMode && gforce.calibrated && _status.value == Status.LEARNING) saveMount()
-        val ready = demoMode || gforce.calibrated
+        val calibrated = synchronized(gforce) { gforce.calibrated }
+        if (!demoMode && calibrated && _status.value == Status.LEARNING) saveMount()
+        val ready = demoMode || calibrated
         _status.value = if (ready) Status.READY else Status.LEARNING
         // Until the mount is learned there's nothing to show yet: the readings stay blank, not N/A.
         if (!ready) return
-        ObdSession.phoneReadings(mapOf(GForce.FORWARD_KEY to gforce.forwardG, GForce.SIDE_KEY to gforce.sideG), timeMs)
+        val g = synchronized(gforce) { mapOf(GForce.FORWARD_KEY to gforce.forwardG, GForce.SIDE_KEY to gforce.sideG) }
+        ObdSession.phoneReadings(g, timeMs)
     }
 
     /**
@@ -171,11 +184,12 @@ object PhoneMotion {
                 }
                 val moving = ((v ?: 0.0) / 60.0).coerceIn(0.0, 1.0)
                 val bend = 0.32 * sin(now / 2_600.0) * sin(now / 7_100.0) * moving
-                gforce.direct(accel / GForce.G, bend, now)
+                synchronized(gforce) { gforce.direct(accel / GForce.G, bend, now) }
                 publish(now)
             }
         }
     }
 
     private const val SPEED = "0D"
+    private const val MAX_BATCH_US = 100_000
 }

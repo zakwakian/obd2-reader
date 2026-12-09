@@ -768,7 +768,7 @@ open class MainActivity : AppCompatActivity() {
             savedCar()?.label?.let { q["car"] = it }
             ObdSession.lastAdapterName(this)?.let { q["adapter_name"] = it }
         }
-        val url = "https://github.com/CalmAussie/obd2-reader/issues/new?" + q.entries.joinToString("&") { (k, v) -> "$k=" + java.net.URLEncoder.encode(v, "UTF-8") }
+        val url = "https://github.com/${Updater.REPO}/issues/new?" + q.entries.joinToString("&") { (k, v) -> "$k=" + java.net.URLEncoder.encode(v, "UTF-8") }
         android.util.Log.i("OBD2Feedback", "opening ${q["template"]} (version ${q["version"]})")
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
@@ -838,7 +838,17 @@ open class MainActivity : AppCompatActivity() {
     /** Closing the floating window is minimising, not closing the app: the connection carries on (the notification has Disconnect). */
     override fun onStop() {
         if (isInPictureInPictureMode) com.obdreader.app.session.AppClose.keepConnectionUntil = System.currentTimeMillis() + 5_000
+        // Off screen (the floating window counts as on screen until it's closed): live data eases off.
+        ObdSession.watching(watcher, false)
         super.onStop()
+    }
+
+    /** This screen in [ObdSession.watching]: its own name, so a screen being replaced can't sign off the new one. */
+    private val watcher = "phone@" + System.identityHashCode(this)
+
+    override fun onStart() {
+        super.onStart()
+        ObdSession.watching(watcher, true)
     }
 
     internal lateinit var pipStatus: TextView

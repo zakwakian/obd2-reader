@@ -84,6 +84,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
     /** The picture for one tile. [speed] and [rpm] feed the combined pieces (the cockpit ring and the HUD). */
     /** [slot]: the tile's place in the grid, left to right then top to bottom (the top row carries Race telemetry's shift lights). */
     fun image(r: Reading, speed: Float?, rpm: Float?, rpmMax: Float, redline: Float, speedMax: Float, speedUnit: String, top: Float?, checkEngine: Boolean, slot: Int = -1): CarIcon {
+        lastPicture = null
         val c = context()
         val isRpm = r.key == HEX_RPM
         val isSpeed = r.key == HEX_SPEED
@@ -184,10 +185,18 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         v.layout(0, 0, v.measuredWidth, v.measuredHeight.coerceAtLeast(1))
     }
 
+    /**
+     * The picture behind the last icon [image] or [plate] made, so the car screen can tell whether
+     * anything on it changed since it was last sent (and not send it again if not).
+     */
+    var lastPicture: Bitmap? = null
+        private set
+
     private fun draw(v: View, width: Float): CarIcon {
         measure(v, width)
         val bmp = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         v.draw(Canvas(bmp))
+        lastPicture = bmp
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
     }
 
@@ -211,6 +220,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         canvas.drawBitmap(strip, src, android.graphics.RectF(0f, 0f, width, lh), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
         canvas.translate(0f, lh + space)
         row.draw(canvas)
+        lastPicture = bmp
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
     }
 
