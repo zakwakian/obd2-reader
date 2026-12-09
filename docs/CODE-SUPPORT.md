@@ -17,9 +17,9 @@ Every manufacturer has its own section below, with its manufacturer-specific cod
 - On GitHub, open the outline (the list button at the top right of this page) and type the manufacturer's name into its filter box.
 - Use your browser's find (Ctrl+F, or Find in page on a phone) for a manufacturer, a model or a code such as P1326.
 
-**With manufacturer-specific codes** (33 makes, 307 codes, 419 definitions, because makers reuse code numbers for different faults):
+**With manufacturer-specific codes** (33 makes, 308 codes, 423 definitions, because makers reuse code numbers for different faults):
 
-[Acura](#acura) (7) · [Alfa Romeo](#alfa-romeo) (3) · [Audi](#audi) (2) · [Buick](#buick) (4) · [Cadillac](#cadillac) (25) · [Chevrolet](#chevrolet) (33) · [Chrysler](#chrysler) (11) · [Dodge](#dodge) (15) · [Ford](#ford) (8) · [Genesis](#genesis) (1) · [GMC](#gmc) (29) · [Holden](#holden) (1) · [Honda](#honda) (3) · [Hyundai](#hyundai) (26) · [Infiniti](#infiniti) (6) · [Isuzu](#isuzu) (2) · [Jaguar](#jaguar) (1) · [Jeep](#jeep) (11) · [Kia](#kia) (24) · [Land Rover](#land-rover) (2) · [Lexus](#lexus) (1) · [Lincoln](#lincoln) (8) · [Mazda](#mazda) (4) · [Mercedes-Benz](#mercedes-benz) (2) · [Mitsubishi](#mitsubishi) (4) · [Nissan](#nissan) (19) · [Porsche](#porsche) (86) · [Ram](#ram) (19) · [Saab](#saab) (2) · [Saturn](#saturn) (2) · [Subaru](#subaru) (14) · [Toyota](#toyota) (19) · [Volkswagen](#volkswagen) (30)
+[Acura](#acura) (7) · [Alfa Romeo](#alfa-romeo) (3) · [Audi](#audi) (3) · [Buick](#buick) (4) · [Cadillac](#cadillac) (25) · [Chevrolet](#chevrolet) (33) · [Chrysler](#chrysler) (11) · [Dodge](#dodge) (15) · [Ford](#ford) (8) · [Genesis](#genesis) (1) · [GMC](#gmc) (29) · [Holden](#holden) (1) · [Honda](#honda) (3) · [Hyundai](#hyundai) (26) · [Infiniti](#infiniti) (6) · [Isuzu](#isuzu) (2) · [Jaguar](#jaguar) (1) · [Jeep](#jeep) (11) · [Kia](#kia) (24) · [Land Rover](#land-rover) (2) · [Lexus](#lexus) (1) · [Lincoln](#lincoln) (8) · [Mazda](#mazda) (4) · [Mercedes-Benz](#mercedes-benz) (2) · [Mitsubishi](#mitsubishi) (4) · [Nissan](#nissan) (21) · [Porsche](#porsche) (86) · [Ram](#ram) (19) · [Saab](#saab) (2) · [Saturn](#saturn) (2) · [Subaru](#subaru) (14) · [Toyota](#toyota) (19) · [Volkswagen](#volkswagen) (31)
 
 **All 87 manufacturers, A to Z:**
 
@@ -148,31 +148,32 @@ Manufacturer-specific codes: none yet. A manufacturer-specific code on these car
 
 ### Audi
 
-Manufacturer-specific codes: 2. Each is explained only on the cars listed beside it.
+Manufacturer-specific codes: 3. Each is explained only on the cars listed beside it.
 
 | Code | Name | Cars | Source |
 |---|---|---|---|
 | P119A | Fuel pressure sensor malfunction | A3 2008–2012 (2.0 TFSI turbo)<br>A4 2009–2012 (2.0 TFSI turbo)<br>TT 2009–2012 (2.0 TFSI turbo)<br>A5 2009–2012 (2.0 turbo)<br>Q5 2011–2012 (2.0 TFSI turbo) | Audi TSB 2027306: the maker's own service bulletin, filed with NHTSA |
+| P1545 | Throttle valve control system malfunction | A3 2006–2009 (2.0 TFSI turbo)<br>A4 2005–2008 (2.0 TFSI turbo, 3.2 V6)<br>A6 2005–2008 (3.2 V6)<br>Q7 2007–2009 (3.6 V6)<br>TT 2008 (2.0 TFSI turbo) | Audi technical bulletin 2018260/9: the maker's own service bulletin, filed with NHTSA |
 | P3081 | Engine temperature too low | A5 2018–2020 (3.0 turbo V6)<br>A6 2018–2020 (3.0 turbo V6)<br>S4 2018–2020 (3.0 turbo V6)<br>A8 2019–2020 (3.0 turbo V6)<br>Q5 2018–2020 (3.0 TFSI turbo (SQ5))<br>Q7 2020–2021 (3.0 TFSI) | Audi TSB 2058767/8: the maker's own service bulletin, filed with NHTSA |
 
 | Model | Years | Generic codes | Manufacturer-specific codes |
 |---|---|---|---|
 | A1 | 2010–2026 | Yes | None yet |
-| A3 | 1996–2026 | Yes | 2008–2012: 1 code (depending on the engine) |
-| A4 | 1995–2026 | Yes | 2009–2012: 1 code (depending on the engine) |
+| A3 | 1996–2026 | Yes | 2006–2007: 1 code · 2008–2009: 2 codes · 2010–2012: 1 code (depending on the engine) |
+| A4 | 1995–2026 | Yes | 2005–2012: 1 code (depending on the engine) |
 | A5 | 2007–2026 | Yes | 2009–2012: 1 code · 2018–2020: 1 code (depending on the engine) |
-| A6 | 1994–2026 | Yes | 2018–2020: 1 code (depending on the engine) |
+| A6 | 1994–2026 | Yes | 2005–2008: 1 code · 2018–2020: 1 code (depending on the engine) |
 | A8 | 1994–2026 | Yes | 2019–2020: 1 code (depending on the engine) |
 | Q3 | 2011–2026 | Yes | None yet |
 | Q5 | 2008–2026 | Yes | 2011–2012: 1 code · 2018–2020: 1 code (depending on the engine) |
-| Q7 | 2006–2026 | Yes | 2020–2021: 1 code (depending on the engine) |
+| Q7 | 2006–2026 | Yes | 2007–2009: 1 code · 2020–2021: 1 code (depending on the engine) |
 | R8 | 2007–2024 | Yes | None yet |
 | RS3 | 2011–2026 | Yes | None yet |
 | RS4 | 2000–2026 | Yes | None yet |
 | RS6 | 2002–2026 | Yes | None yet |
 | S3 | 1999–2026 | Yes | None yet |
 | S4 | 1997–2026 | Yes | 2018–2020: 1 code (depending on the engine) |
-| TT | 1998–2023 | Yes | 2009–2012: 1 code (depending on the engine) |
+| TT | 1998–2023 | Yes | 2008–2012: 1 code (depending on the engine) |
 
 [Back to the manufacturer list](#find-your-manufacturer)
 
@@ -347,7 +348,7 @@ Manufacturer-specific codes: 33. Each is explained only on the cars listed besid
 | P1133 | Oxygen sensor insufficient switching (bank 1, sensor 1) | Cobalt 2006 (2.0 supercharged (SS), 2.2 I4)<br>Colorado 2006 (2.8 I4)<br>Malibu 2006 (2.2 I4)<br>TrailBlazer 2006 (4.2 I6) | GM 2006 engine diagnostic parameters: the maker's own published document |
 | P129F | Fuel pump control module: fuel pump speed signal incorrect | Silverado 2022–2025 (3.0 diesel)<br>Suburban 2023–2025 (3.0 diesel)<br>Tahoe 2023–2025 (3.0 diesel) | GM 23-NA-102 (versions 7 and 8): the maker's own service bulletin, filed with NHTSA |
 | P12A6 | Fuel pump control module enable circuit performance | Silverado 2022–2025 (3.0 diesel)<br>Suburban 2023–2025 (3.0 diesel)<br>Tahoe 2023–2025 (3.0 diesel) | GM 23-NA-102 (versions 7 and 8): the maker's own service bulletin, filed with NHTSA |
-| P1467 | EVAP purge pump running too slowly | Silverado 2019 (2.7 turbo) | GM 19-NA-148: the maker's own service bulletin, filed with NHTSA |
+| P1467 | EVAP purge pump running too slowly | Silverado 2019 (2.7 turbo)<br>Silverado 2020 (2.7 turbo) | GM 19-NA-148, PIT5723A: the maker's own service bulletins, filed with NHTSA |
 | P15FF | Battery monitor sensor message counter incorrect | Colorado 2023<br>Corvette 2020<br>Silverado 2022–2023<br>Suburban 2021–2023<br>Tahoe 2021 | GM 22-NA-214: the maker's own service bulletin, filed with NHTSA |
 | P1682 | Ignition 1 switch circuit 2 | Silverado 2019–2021 (5.3 V8, 6.2 V8) | GM 21-NA-032: the maker's own service bulletin, filed with NHTSA |
 | P16A1 | Sensor communication circuit high voltage | Colorado 2015–2022 (2.5 I4) | GM 18-NA-307: the maker's own service bulletin, filed with NHTSA |
@@ -403,7 +404,7 @@ Manufacturer-specific codes: 33. Each is explained only on the cars listed besid
 | Prisma | 2006–2019 | Yes | None yet |
 | S-10 | 1994–2004 | Yes | None yet |
 | Sail | 2010–2026 | Yes | None yet |
-| Silverado | 1999–2026 | Yes | 2019: 2 codes · 2020–2021: 1 code · 2022–2023: 22 codes · 2024–2025: 19 codes (depending on the engine) |
+| Silverado | 1999–2026 | Yes | 2019–2020: 2 codes · 2021: 1 code · 2022–2023: 22 codes · 2024–2025: 19 codes (depending on the engine) |
 | Spark | 2013–2022 | Yes | None yet |
 | Suburban | 1994–2026 | Yes | 2021: 7 codes · 2022: 3 codes · 2023: 22 codes · 2024–2025: 19 codes (depending on the engine) |
 | Tahoe | 1995–2026 | Yes | 2021: 7 codes · 2023–2025: 19 codes (depending on the engine) |
@@ -727,7 +728,7 @@ Manufacturer-specific codes: 29. Each is explained only on the cars listed besid
 | P1133 | Oxygen sensor insufficient switching (bank 1, sensor 1) | Canyon 2006 (2.8 I4)<br>Envoy 2006 (4.2 I6) | GM 2006 engine diagnostic parameters: the maker's own published document |
 | P129F | Fuel pump control module: fuel pump speed signal incorrect | Sierra 2022–2025 (3.0 diesel)<br>Yukon 2023–2025 (3.0 diesel) | GM 23-NA-102 (versions 7 and 8): the maker's own service bulletin, filed with NHTSA |
 | P12A6 | Fuel pump control module enable circuit performance | Sierra 2022–2025 (3.0 diesel)<br>Yukon 2023–2025 (3.0 diesel) | GM 23-NA-102 (versions 7 and 8): the maker's own service bulletin, filed with NHTSA |
-| P1467 | EVAP purge pump running too slowly | Sierra 2019 (2.7 turbo) | GM 19-NA-148: the maker's own service bulletin, filed with NHTSA |
+| P1467 | EVAP purge pump running too slowly | Sierra 2019 (2.7 turbo)<br>Sierra 2020 (2.7 turbo) | GM 19-NA-148, PIT5723A: the maker's own service bulletins, filed with NHTSA |
 | P15FF | Battery monitor sensor message counter incorrect | Canyon 2023<br>Sierra 2022–2023<br>Yukon 2021–2023 | GM 22-NA-214: the maker's own service bulletin, filed with NHTSA |
 | P1682 | Ignition 1 switch circuit 2 | Sierra 2019–2021 (5.3 V8, 6.2 V8) | GM 21-NA-032: the maker's own service bulletin, filed with NHTSA |
 | P1789 | Current transmission range unknown | Sierra 2022–2025 (3.0 diesel)<br>Yukon 2023–2025 (3.0 diesel) | GM 23-NA-102 (versions 7 and 8): the maker's own service bulletin, filed with NHTSA |
@@ -757,7 +758,7 @@ Manufacturer-specific codes: 29. Each is explained only on the cars listed besid
 | Canyon | 2004–2026 | Yes | 2006: 2 codes · 2023: 3 codes (depending on the engine) |
 | Envoy | 2000–2009 | Yes | 2006: 2 codes (depending on the engine) |
 | Savana | 1996–2026 | Yes | None yet |
-| Sierra | 1994–2026 | Yes | 2019: 2 codes · 2020–2021: 1 code · 2022–2023: 22 codes · 2024–2025: 19 codes (depending on the engine) |
+| Sierra | 1994–2026 | Yes | 2019–2020: 2 codes · 2021: 1 code · 2022–2023: 22 codes · 2024–2025: 19 codes (depending on the engine) |
 | Terrain | 2010–2026 | Yes | 2018–2022: 1 code (depending on the engine) |
 | Yukon | 1994–2026 | Yes | 2021–2022: 7 codes · 2023: 25 codes · 2024–2025: 19 codes (depending on the engine) |
 
@@ -882,12 +883,12 @@ Manufacturer-specific codes: 26. Each is explained only on the cars listed besid
 | Code | Name | Cars | Source |
 |---|---|---|---|
 | P1233 | Low pressure fuel system | Sonata / i45 2015–2019 | Hyundai 23-FL-004H: the maker's own service bulletin, filed with NHTSA |
-| P1441 | Purge valve rear hose missing | Santa Fe 2021–2022 (1.6 turbo hybrid) | Hyundai 23-FL-001H: the maker's own service bulletin, filed with NHTSA |
+| P1441 | Fuel vapour flow while purge is off | Santa Fe 2021–2023 (1.6 turbo hybrid)<br>Tucson / ix35 2022–2023 (1.6 turbo hybrid) | Hyundai 23-EE-007H, 23-EE-002H: the maker's own service bulletins, filed with NHTSA |
 | P193B | High-pressure electric oil pump low hydraulic pressure | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA |
 | P193D | Second gearbox oil pump system fault | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA |
 | P193E | Second gearbox oil pump performance | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA |
 | P1990 | Oil pump unit high-voltage input wiring open | Sonata / i45 2016–2017 (2.4 hybrid) | Hyundai 20-01-003H: the maker's own service bulletin, filed with NHTSA |
-| P1A77 | Hybrid starter-generator belt slip | Santa Fe 2021–2022 (1.6 turbo hybrid) | Hyundai 23-FL-001H: the maker's own service bulletin, filed with NHTSA |
+| P1A77 | Starter-generator belt warning | Santa Fe 2021–2023 (1.6 turbo hybrid)<br>Tucson / ix35 2022–2023 (1.6 turbo hybrid) | Hyundai 23-EE-007H, 23-EE-002H: the maker's own service bulletins, filed with NHTSA |
 | P1A90 | DC/DC converter input voltage sensor fault | Ioniq 5 2022–2024<br>Ioniq 6 2023–2025 | Hyundai 26-EV-004H (warranty extension Z14): the maker's own service bulletin, filed with NHTSA |
 | P1AA7 | Drive battery cell voltage deviation | Kona Electric 2019–2023 | Hyundai 23-01-073H-1 (SC9A4): the maker's own service bulletin, filed with NHTSA |
 | P1AA7 | Drive battery abnormal performance: cell voltage deviation | Ioniq 5 2025 | Hyundai 26-EV-002H: the maker's own service bulletin, filed with NHTSA |
@@ -900,7 +901,7 @@ Manufacturer-specific codes: 26. Each is explained only on the cars listed besid
 | P1AD3 | Drive battery abnormal performance: MISD | Ioniq 5 2025 | Hyundai 26-EV-002H: the maker's own service bulletin, filed with NHTSA |
 | P1B77 | High-voltage battery pre-charging fault | Sonata / i45 2016–2017 (2.4 hybrid) | Hyundai 20-01-003H: the maker's own service bulletin, filed with NHTSA |
 | P1BB2 | 12-volt lithium battery cell voltage high | Elantra / Lantra 2021–2023 (1.6 hybrid)<br>Sonata / i45 2020–2022 (2.0 hybrid)<br>Tucson / ix35 2022–2024 (1.6 turbo hybrid) | Hyundai 25-01-010H (SC9B4): the maker's own service bulletin, filed with NHTSA |
-| P1C2D | High-pressure electric oil pump motor position sensor | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA |
+| P1C2D | High-pressure electric oil pump motor position sensor | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2023 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H, 25-AT-001H: the maker's own service bulletins, filed with NHTSA |
 | P1C2E | High-pressure electric oil pump motor control fault | Elantra / Lantra 2022 (2.0 turbo (N))<br>Kona 2022 (2.0 turbo (N))<br>Santa Cruz 2022 (2.5 turbo)<br>Santa Fe 2021–2022 (2.5 turbo)<br>Sonata / i45 2021–2022 (2.5 turbo)<br>Veloster 2020–2022 (2.0 turbo (N)) | Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA |
 | P1E01 | Charger input voltage sensor self-check failed | Ioniq 5 2022–2024<br>Ioniq 6 2023–2025 | Hyundai 26-EV-004H (warranty extension Z14): the maker's own service bulletin, filed with NHTSA |
 | P1E02 | Charger input voltage sensor reading low | Ioniq 5 2022–2024<br>Ioniq 6 2023–2025 | Hyundai 26-EV-004H (warranty extension Z14): the maker's own service bulletin, filed with NHTSA |
@@ -934,13 +935,13 @@ Manufacturer-specific codes: 26. Each is explained only on the cars listed besid
 | Matrix / Lavita | 2001–2010 | Yes | None yet |
 | Palisade | 2018–2026 | Yes | None yet |
 | Santa Cruz | 2021–2026 | Yes | 2022: 6 codes (depending on the engine) |
-| Santa Fe | 2000–2026 | Yes | 2021–2022: 8 codes (depending on the engine) |
+| Santa Fe | 2000–2026 | Yes | 2021–2022: 8 codes · 2023: 3 codes (depending on the engine) |
 | Sonata / i45 | 1994–2026 | Yes | 2015: 1 code · 2016–2017: 3 codes · 2018–2020: 1 code · 2021–2022: 7 codes (depending on the engine) |
 | Staria | 2021–2026 | Yes | None yet |
 | Terracan | 2001–2007 | Yes | None yet |
 | Tiburon / Coupe | 1996–2009 | Yes | None yet |
 | Trajet | 1999–2008 | Yes | None yet |
-| Tucson / ix35 | 2004–2026 | Yes | 2022–2024: 1 code (depending on the engine) |
+| Tucson / ix35 | 2004–2026 | Yes | 2022–2023: 3 codes · 2024: 1 code (depending on the engine) |
 | Veloster | 2011–2022 | Yes | 2020–2022: 6 codes (depending on the engine) |
 | Venue | 2019–2026 | Yes | None yet |
 | Veracruz / ix55 | 2007–2015 | Yes | None yet |
@@ -1058,7 +1059,7 @@ Manufacturer-specific codes: 24. Each is explained only on the cars listed besid
 
 | Code | Name | Cars | Source |
 |---|---|---|---|
-| P1326 | Knock signal range/performance | Cerato / Forte / K3 2012–2013 (2.4 I4)<br>Cerato / Forte / K3 2014–2015 (2.0 I4)<br>Magentis / Optima / K5 2011–2013 (2.0 hybrid)<br>Magentis / Optima / K5 2011–2018 (2.0 turbo, 2.4 I4)<br>Sorento 2011–2018 (2.4 I4)<br>Sorento 2015–2018 (2.0 turbo)<br>Soul 2012–2013 (1.6 I4)<br>Soul 2014–2016 (1.6 I4, 2.0 I4)<br>Sportage 2011–2018 (2.0 turbo)<br>Sportage 2012 (2.4 I4)<br>Sportage 2014–2018 (2.4 I4) | Kia Knock Sensor Detection System bulletin, PI1803, PI1802W/X, SC291YZ: the maker's own service bulletins, filed with NHTSA |
+| P1326 | Knock signal range/performance | Cerato / Forte / K3 2012–2013 (2.4 I4)<br>Cerato / Forte / K3 2014–2015 (2.0 I4)<br>Magentis / Optima / K5 2011–2013 (2.0 hybrid)<br>Magentis / Optima / K5 2011–2018 (2.0 turbo, 2.4 I4)<br>Sorento 2011–2018 (2.4 I4)<br>Sorento 2015–2018 (2.0 turbo)<br>Soul 2012–2013 (1.6 I4)<br>Soul 2014–2016 (1.6 I4, 2.0 I4)<br>Sportage 2011–2018 (2.0 turbo)<br>Sportage 2011 (2.4 I4)<br>Sportage 2012 (2.4 I4)<br>Sportage 2013 (2.4 I4)<br>Sportage 2014–2018 (2.4 I4) | Kia Knock Sensor Detection System bulletin, PI1803, PI1802W/X, SC291YZ, PI2103Y/Z: the maker's own service bulletins, filed with NHTSA |
 | P1441 | Purge valve downstream hose off | Sorento 2021–2023 (1.6 turbo hybrid) | Kia ELE285: the maker's own service bulletin, filed with NHTSA |
 | P1603 | CVT self-learning (P-learning) not completed | Cerato / Forte / K3 2019–2020 (2.0 I4)<br>Seltos 2021 (2.0 I4)<br>Soul 2020–2021 (2.0 I4) | Kia SC199: the maker's own service bulletin, filed with NHTSA |
 | P17A0 | Navigation unit requested the check-engine light | Sorento 2022–2024 (1.6 turbo hybrid)<br>Sportage 2023–2025 (1.6 turbo hybrid) | Kia ELE394: the maker's own service bulletin, filed with NHTSA |
@@ -1076,7 +1077,7 @@ Manufacturer-specific codes: 24. Each is explained only on the cars listed besid
 | P1AAF | Drive battery abnormal voltage change detection fault | Niro EV 2019–2022 | Kia ELE293: the maker's own service bulletin, filed with NHTSA |
 | P1BA8 | Battery heater relay fault | Niro EV 2023 | Kia SA522: the maker's own service bulletin, filed with NHTSA |
 | P1BB2 | 12-volt lithium battery cell voltage high | Niro 2023–2024 (1.6 hybrid)<br>Sportage 2023–2024 (1.6 turbo hybrid) | Kia SA553: the maker's own service bulletin, filed with NHTSA |
-| P1C2D | High-pressure electric oil pump motor position sensor | Magentis / Optima / K5 2021–2022 (2.5 turbo)<br>Sorento 2021–2022 (2.5 turbo) | Kia SC250 (recall 22V-760): the maker's own service bulletin, filed with NHTSA |
+| P1C2D | High-pressure electric oil pump motor position sensor | Magentis / Optima / K5 2021–2022 (2.5 turbo)<br>Sorento 2021–2022 (2.5 turbo)<br>Magentis / Optima / K5 2023 (2.5 turbo)<br>Sorento 2023 (2.5 turbo) | Kia SC250 (recall 22V-760), TRA111 Rev 2: the maker's own service bulletins, filed with NHTSA |
 | P1C2E | High-pressure electric oil pump motor control fault | Magentis / Optima / K5 2021–2023 (2.5 turbo)<br>Sorento 2021–2023 (2.5 turbo) | Kia TRA111: the maker's own service bulletin, filed with NHTSA |
 | P1E01 | Charger input voltage sensor self-check failed | EV9 2024 | Kia SA570: the maker's own service bulletin, filed with NHTSA |
 | P1E02 | Charger input voltage sensor reading low | EV9 2024 | Kia SA570: the maker's own service bulletin, filed with NHTSA |
@@ -1096,7 +1097,7 @@ Manufacturer-specific codes: 24. Each is explained only on the cars listed besid
 | EV6 | 2021–2026 | Few or none (electric) | 2022–2024: 1 code |
 | EV9 | 2023–2026 | Few or none (electric) | 2024: 4 codes |
 | K900 / Quoris | 2012–2025 | Yes | None yet |
-| Magentis / Optima / K5 | 2000–2026 | Yes | 2011–2018: 1 code · 2021–2022: 2 codes · 2023: 1 code (depending on the engine) |
+| Magentis / Optima / K5 | 2000–2026 | Yes | 2011–2018: 1 code · 2021–2023: 2 codes (depending on the engine) |
 | Mohave / Borrego | 2008–2026 | Yes | None yet |
 | Niro | 2016–2026 | Yes | 2023–2024: 1 code (depending on the engine) |
 | Niro EV | 2018–2026 | Few or none (electric) | 2019–2022: 10 codes · 2023: 1 code |
@@ -1109,7 +1110,7 @@ Manufacturer-specific codes: 24. Each is explained only on the cars listed besid
 | Sephia / Spectra / Mentor | 1994–2004 | Yes | None yet |
 | Shuma | 1997–2004 | Yes | None yet |
 | Sonet | 2020–2026 | Yes | None yet |
-| Sorento | 2002–2026 | Yes | 2011–2018: 1 code · 2021: 4 codes · 2022: 5 codes · 2023: 4 codes · 2024: 1 code (depending on the engine) |
+| Sorento | 2002–2026 | Yes | 2011–2018: 1 code · 2021: 4 codes · 2022–2023: 5 codes · 2024: 1 code (depending on the engine) |
 | Soul | 2008–2026 | Yes | 2012–2016: 1 code · 2020–2021: 1 code (depending on the engine) |
 | Sportage | 1994–2026 | Yes | 2011–2018: 1 code · 2023–2024: 2 codes · 2025: 1 code (depending on the engine) |
 | Stinger | 2017–2023 | Yes | None yet |
@@ -1522,7 +1523,7 @@ Manufacturer-specific codes: 4. Each is explained only on the cars listed beside
 
 ### Nissan
 
-Manufacturer-specific codes: 19. Each is explained only on the cars listed beside it.
+Manufacturer-specific codes: 21. Each is explained only on the cars listed beside it.
 
 | Code | Name | Cars | Source |
 |---|---|---|---|
@@ -1534,8 +1535,10 @@ Manufacturer-specific codes: 19. Each is explained only on the cars listed besid
 | C1B01 | Driver assist: camera aiming incomplete | Altima 2017–2018<br>Maxima 2017–2018<br>Murano 2017–2018<br>Pathfinder 2017–2018<br>Pulsar / Sentra 2017–2018<br>Rogue 2017–2018 | Nissan NTB18-008: the maker's own service bulletin, filed with NHTSA |
 | C1B56 | Rear sonar circuit | Altima 2019–2022 | Nissan NTB22-073: the maker's own service bulletin, filed with NHTSA |
 | P11A7 | Variable compression stopper position | Altima 2019–2021 (2.0 VC-Turbo) | Nissan NTB21-110A: the maker's own service bulletin, filed with NHTSA |
-| P17F0 | CVT judder (transmission inspection) | Altima 2013–2016 (2.5 I4)<br>Altima 2013–2017 (3.5 V6)<br>Pathfinder 2013–2017 (3.5 V6)<br>Maxima 2016–2017 (3.5 V6)<br>Murano 2015–2017 (3.5 V6)<br>Rogue 2014–2016 (2.5 I4)<br>Pulsar / Sentra 2013–2017 | Nissan NTB15-084b, NTB17-039h, NTB18-058b: the maker's own service bulletins, filed with NHTSA |
+| P1715 | CVT input speed sensor | Altima 2013–2017 (2.5 I4)<br>Rogue 2014–2016 (2.5 I4)<br>Pulsar / Sentra 2017–2018 (1.6 turbo) | Nissan NTB16-110i, NTB18-077C: the maker's own service bulletins, filed with NHTSA |
+| P17F0 | CVT judder (transmission inspection) | Altima 2013–2016 (2.5 I4)<br>Altima 2013–2017 (3.5 V6)<br>Pathfinder 2013–2017 (3.5 V6)<br>Kicks 2018–2022 (1.6 I4)<br>Maxima 2016–2017 (3.5 V6)<br>Murano 2015–2017 (3.5 V6)<br>Rogue 2014–2016 (2.5 I4)<br>Pulsar / Sentra 2013–2017 | Nissan NTB15-084b, NTB17-039h, NTB18-058b, NTB22-021A: the maker's own service bulletins, filed with NHTSA |
 | P17F1 | CVT judder (control unit inspection) | Altima 2013–2016 (2.5 I4)<br>Altima 2013–2017 (3.5 V6)<br>Pathfinder 2013–2017 (3.5 V6)<br>Maxima 2016–2017 (3.5 V6)<br>Murano 2015–2017 (3.5 V6)<br>Rogue 2014–2016 (2.5 I4) | Nissan NTB15-084b, NTB17-039h: the maker's own service bulletins, filed with NHTSA |
+| P17F2 | CVT judder | Kicks 2018–2022 (1.6 I4) | Nissan NTB22-021A: the maker's own service bulletin, filed with NHTSA |
 | P17F4 | Auxiliary gearbox clutch judder | Kicks 2018–2022 (1.6 I4) | Nissan NTB23-048: the maker's own service bulletin, filed with NHTSA |
 | P1C55 | NOx sensor 1/1 intermittent | Titan 2016 (5.0 V8 diesel) | Nissan PC465: the maker's own service bulletin, filed with NHTSA |
 | P1C56 | NOx sensor 1/2 intermittent | Titan 2016 (5.0 V8 diesel) | Nissan PC465: the maker's own service bulletin, filed with NHTSA |
@@ -1554,12 +1557,12 @@ Manufacturer-specific codes: 19. Each is explained only on the cars listed besid
 | 350Z | 2003–2009 | Yes | 2005–2009: 4 codes |
 | 370Z | 2009–2020 | Yes | 2009–2020: 4 codes |
 | Almera / Sunny | 1995–2026 | Yes | None yet |
-| Altima | 1994–2026 | Yes | 2005–2012: 4 codes · 2013–2015: 7 codes · 2016: 6 codes · 2017: 9 codes · 2018–2021: 7 codes · 2022: 6 codes · 2023: 5 codes · 2024: 4 codes (depending on the engine) |
+| Altima | 1994–2026 | Yes | 2005–2012: 4 codes · 2013–2015: 8 codes · 2016: 7 codes · 2017: 10 codes · 2018–2021: 7 codes · 2022: 6 codes · 2023: 5 codes · 2024: 4 codes (depending on the engine) |
 | Dualis / Qashqai | 2007–2026 | Yes | None yet |
 | Frontier | 1998–2026 | Yes | 2005–2024: 4 codes |
 | GT-R | 2008–2026 | Yes | 2009–2024: 4 codes |
 | Juke | 2010–2026 | Yes | 2011–2017: 4 codes |
-| Kicks | 2016–2026 | Yes | 2018–2020: 5 codes · 2021–2022: 6 codes · 2023: 5 codes · 2024: 4 codes (depending on the engine) |
+| Kicks | 2016–2026 | Yes | 2018–2020: 7 codes · 2021–2022: 8 codes · 2023: 5 codes · 2024: 4 codes (depending on the engine) |
 | Leaf | 2011–2026 | Few or none (electric) | 2011–2017: 4 codes · 2018: 6 codes · 2019: 7 codes · 2020–2024: 5 codes · 2025: 1 code |
 | Maxima | 1994–2023 | Yes | 2005–2015: 4 codes · 2016: 6 codes · 2017: 9 codes · 2018: 7 codes · 2019–2023: 4 codes (depending on the engine) |
 | Micra | 1994–2017 | Yes | None yet |
@@ -1568,9 +1571,9 @@ Manufacturer-specific codes: 19. Each is explained only on the cars listed besid
 | Note | 2005–2020 | Yes | None yet |
 | Pathfinder | 1994–2026 | Yes | 2005–2012: 4 codes · 2013–2016: 6 codes · 2017: 9 codes · 2018: 7 codes · 2019–2021: 4 codes (depending on the engine) |
 | Patrol | 1994–2026 | Yes | None yet |
-| Pulsar / Sentra | 1994–2019 | Yes | 2005–2012: 4 codes · 2013–2016: 5 codes · 2017: 8 codes · 2018: 7 codes · 2019: 4 codes |
+| Pulsar / Sentra | 1994–2019 | Yes | 2005–2012: 4 codes · 2013–2016: 5 codes · 2017: 9 codes · 2018: 8 codes · 2019: 4 codes (depending on the engine) |
 | Quest | 1994–2002 | Yes | None yet |
-| Rogue | 2008–2026 | Yes | 2008–2013: 4 codes · 2014–2015: 7 codes · 2016: 6 codes · 2017–2018: 7 codes · 2019–2020: 4 codes (depending on the engine) |
+| Rogue | 2008–2026 | Yes | 2008–2013: 4 codes · 2014–2015: 8 codes · 2016–2018: 7 codes · 2019–2020: 4 codes (depending on the engine) |
 | Skyline | 1994–2007 | Yes | None yet |
 | Terra | 2018–2026 | Yes | None yet |
 | Tiida | 2006–2013 | Yes | None yet |
@@ -2221,7 +2224,7 @@ Manufacturer-specific codes: 19. Each is explained only on the cars listed besid
 
 ### Volkswagen
 
-Manufacturer-specific codes: 30. Each is explained only on the cars listed beside it.
+Manufacturer-specific codes: 31. Each is explained only on the cars listed beside it.
 
 | Code | Name | Cars | Source |
 |---|---|---|---|
@@ -2244,6 +2247,7 @@ Manufacturer-specific codes: 30. Each is explained only on the cars listed besid
 | P13E2 | Cylinder pressure sensor: malfunction | Beetle 2012–2014 (2.0 diesel)<br>Golf 2010–2014 (2.0 TDI diesel)<br>Jetta 2009–2014 (2.0 diesel)<br>Passat 2012–2014 (2.0 TDI diesel) | VW technical bulletin 2037386: the maker's own service bulletin, filed with NHTSA |
 | P13E3 | Cylinder pressure sensor: malfunction | Beetle 2012–2014 (2.0 diesel)<br>Golf 2010–2014 (2.0 TDI diesel)<br>Jetta 2009–2014 (2.0 diesel)<br>Passat 2012–2014 (2.0 TDI diesel) | VW technical bulletin 2037386: the maker's own service bulletin, filed with NHTSA |
 | P148D | EVAP leak detection pump: implausible frequency | Jetta 2020–2021 (1.4 turbo) | VW technical bulletin 01-22-03: the maker's own service bulletin, filed with NHTSA |
+| P1545 | Throttle valve control system malfunction | Golf 2006–2009 (2.0 TSI turbo (GTI/R))<br>Eos 2006–2009 (2.0 turbo)<br>Jetta 2006–2009 (2.0 turbo)<br>Passat 2006–2009 (2.0 TSI turbo) | VW technical bulletin 2018652/5: the maker's own service bulletin, filed with NHTSA |
 | P1CB5 | Plug and Charge: vehicle certificate could not be installed | ID.4 2023 | VW technical bulletin 01-23-05: the maker's own service bulletin, filed with NHTSA |
 | P1CC3 | External charger malfunction | ID.4 2023 | VW technical bulletin 01-23-05: the maker's own service bulletin, filed with NHTSA |
 | P1CF4 | Charging connector lock blocked (socket A) | ID.4 2023 | VW technical bulletin 01-23-05: the maker's own service bulletin, filed with NHTSA |
@@ -2265,14 +2269,14 @@ Manufacturer-specific codes: 30. Each is explained only on the cars listed besid
 | Bora | 1999–2005 | Yes | None yet |
 | Caddy | 2004–2026 | Yes | None yet |
 | CC | 2008–2017 | Yes | 2008–2017: 2 codes (depending on the engine) |
-| Eos | 2006–2015 | Yes | 2008–2015: 2 codes (depending on the engine) |
+| Eos | 2006–2015 | Yes | 2006–2007: 1 code · 2008–2009: 3 codes · 2010–2015: 2 codes (depending on the engine) |
 | Fox | 2003–2021 | Yes | None yet |
 | Gol | 1994–2023 | Yes | None yet |
-| Golf | 1994–2026 | Yes | 2008–2009: 2 codes · 2010–2014: 18 codes · 2015–2017: 2 codes (depending on the engine) |
+| Golf | 1994–2026 | Yes | 2006–2007: 1 code · 2008–2009: 3 codes · 2010–2014: 18 codes · 2015–2017: 2 codes (depending on the engine) |
 | ID.4 | 2021–2026 | Few or none (electric) | 2023: 8 codes |
-| Jetta | 1994–2026 | Yes | 2008: 2 codes · 2009–2014: 18 codes · 2015: 2 codes · 2016–2017: 3 codes · 2020–2021: 2 codes · 2022: 1 code (depending on the engine) |
+| Jetta | 1994–2026 | Yes | 2006–2007: 1 code · 2008: 3 codes · 2009: 19 codes · 2010–2014: 18 codes · 2015: 2 codes · 2016–2017: 3 codes · 2020–2021: 2 codes · 2022: 1 code (depending on the engine) |
 | Multivan | 2003–2026 | Yes | None yet |
-| Passat | 1994–2026 | Yes | 2008–2011: 2 codes · 2012–2014: 18 codes · 2015–2017: 2 codes (depending on the engine) |
+| Passat | 1994–2026 | Yes | 2006–2007: 1 code · 2008–2009: 3 codes · 2010–2011: 2 codes · 2012–2014: 18 codes · 2015–2017: 2 codes (depending on the engine) |
 | Polo | 1994–2026 | Yes | None yet |
 | Santana | 1994–2022 | Yes | None yet |
 | Saveiro | 1994–2023 | Yes | None yet |

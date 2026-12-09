@@ -120,7 +120,7 @@ class MakerCodesTest {
         val tundra = DtcLibrary.lookup("P1441", "Toyota", 2006, "Tundra", "4.7 V8")
         val santaFe = DtcLibrary.lookup("P1441", "Hyundai", 2021, "Santa Fe", "1.6 turbo hybrid")
         assertTrue(tundra.title, tundra.title.startsWith("Secondary air injection"))
-        assertEquals("Purge valve rear hose missing", santaFe.title)
+        assertEquals("Fuel vapour flow while purge is off", santaFe.title)
         assertTrue(tundra.meaning.startsWith("Toyota's definition"))
         assertTrue(santaFe.meaning.startsWith("Hyundai's definition"))
         // One make, two definitions: GM's 2006 files and its 2022 bulletin name P1101 differently.
@@ -244,11 +244,20 @@ class MakerCodesTest {
         assertFalse(DtcLibrary.lookup("P1603", "Kia", 2020, "Seltos", "2.0 I4").known)
         assertTrue(DtcLibrary.lookup("P1C2E", "Kia", 2023, "Sorento", "2.5 turbo").known)
         assertFalse(DtcLibrary.lookup("P1C2E", "Kia", 2023, "Sorento", "1.6 turbo hybrid").known)
-        // P1441 means a hose fault on both makes, for their own hybrids. Hyundai 23-FL-001H took the Tucson
-        // hybrid back out of 22-FL-003H, so Hyundai's stays on the Santa Fe hybrid.
-        assertTrue(DtcLibrary.lookup("P1441", "Hyundai", 2022, "Santa Fe", "1.6 turbo hybrid").known)
-        assertFalse(DtcLibrary.lookup("P1441", "Hyundai", 2022, "Tucson / ix35", "1.6 turbo hybrid").known)
+        // P1441 on each make's own hybrids: Hyundai 23-EE-007H and 23-EE-002H (which replaced the bulletins that
+        // called it a missing rear hose) name an EVAP flow fault on the Santa Fe and Tucson; Kia a hose fault.
+        assertEquals("Fuel vapour flow while purge is off", DtcLibrary.lookup("P1441", "Hyundai", 2023, "Santa Fe", "1.6 turbo hybrid").title)
+        assertTrue(DtcLibrary.lookup("P1441", "Hyundai", 2022, "Tucson / ix35", "1.6 turbo hybrid").known)
+        assertFalse(DtcLibrary.lookup("P1441", "Hyundai", 2021, "Tucson / ix35", "1.6 turbo hybrid").known)
+        assertFalse(DtcLibrary.lookup("P1441", "Hyundai", 2024, "Santa Fe", "1.6 turbo hybrid").known)
+        assertEquals("Starter-generator belt warning", DtcLibrary.lookup("P1A77", "Hyundai", 2023, "Tucson / ix35", "1.6 turbo hybrid").title)
         assertEquals("Purge valve downstream hose off", DtcLibrary.lookup("P1441", "Kia", 2022, "Sorento", "1.6 turbo hybrid").title)
+        // P1C2D: Kia TRA111 Rev 2 and Hyundai 25-AT-001H add 2023; Kia PI2103Y/Z the 2011-2013 Sportage 2.4.
+        assertTrue(DtcLibrary.lookup("P1C2D", "Kia", 2023, "K5", "2.5 turbo").known)
+        assertTrue(DtcLibrary.lookup("P1C2D", "Hyundai", 2023, "Santa Fe", "2.5 turbo").known)
+        assertFalse(DtcLibrary.lookup("P1C2D", "Hyundai", 2023, "Sonata", "2.5 turbo").known)
+        assertTrue(DtcLibrary.lookup("P1326", "Kia", 2011, "Sportage", "2.4 I4").known)
+        assertTrue(DtcLibrary.lookup("P1326", "Kia", 2013, "Sportage", "2.4 I4").known)
     }
 
     @Test
@@ -328,7 +337,8 @@ class MakerCodesTest {
         assertTrue(DtcLibrary.lookup("P15FF", "Buick", 2022, "Envision", null).known)
         assertFalse(DtcLibrary.lookup("P15FF", "Chevrolet", 2022, "Tahoe", null).known)
         assertTrue(DtcLibrary.lookup("P1467", "GMC", 2019, "Sierra", "2.7 turbo").known)
-        assertFalse(DtcLibrary.lookup("P1467", "GMC", 2020, "Sierra", "2.7 turbo").known)
+        assertTrue(DtcLibrary.lookup("P1467", "GMC", 2020, "Sierra", "2.7 turbo").known)  // GM PIT5723A
+        assertFalse(DtcLibrary.lookup("P1467", "GMC", 2021, "Sierra", "2.7 turbo").known)
         assertTrue(DtcLibrary.lookup("P16A2", "Chevrolet", 2018, "Colorado", "2.5 I4").known)
         assertFalse(DtcLibrary.lookup("P16A2", "GMC", 2018, "Canyon", "2.5 I4").known)
         // Jeep 4xe, Wrangler 3.6 and 2016-2017 Grand Cherokee / Durango.
@@ -393,5 +403,23 @@ class MakerCodesTest {
     @Test
     fun genericCodesAreUnchangedForFord() {
         assertEquals(DtcLibrary.title("P0420"), DtcLibrary.title("P0420", "Ford", 2021))
+    }
+
+    @Test
+    fun roundSevenCodesOnlyForTheCarsTheirBulletinsName() {
+        // Nissan NTB16-110i and NTB18-077C: P1715 on the 4-cylinder Altima, Rogue and the Sentra turbo.
+        assertEquals("CVT input speed sensor", DtcLibrary.title("P1715", "Nissan", 2015, "Altima", "2.5 I4"))
+        assertTrue(DtcLibrary.lookup("P1715", "Nissan", 2018, "Pulsar / Sentra", "1.6 turbo").known)
+        assertFalse(DtcLibrary.lookup("P1715", "Nissan", 2015, "Altima", "3.5 V6").known)
+        assertFalse(DtcLibrary.lookup("P1715", "Nissan", 2017, "Rogue", "2.5 I4").known)
+        // Nissan NTB22-021A: the Kicks gets P17F0 and P17F2.
+        assertTrue(DtcLibrary.title("P17F0", "Nissan", 2020, "Kicks", "1.6 I4").startsWith("CVT judder"))
+        assertEquals("CVT judder", DtcLibrary.title("P17F2", "Nissan", 2020, "Kicks", "1.6 I4"))
+        assertFalse(DtcLibrary.lookup("P17F2", "Nissan", 2023, "Kicks", "1.6 I4").known)
+        // P1545: Volkswagen 2018652 and Audi 2018260, petrol engines only.
+        assertTrue(DtcLibrary.lookup("P1545", "Volkswagen", 2007, "Jetta", "2.0 turbo").known)
+        assertFalse(DtcLibrary.lookup("P1545", "Volkswagen", 2007, "Jetta", "2.5 I5").known)
+        assertTrue(DtcLibrary.lookup("P1545", "Audi", 2006, "A4", "3.2 V6").known)
+        assertFalse(DtcLibrary.lookup("P1545", "Audi", 2010, "A4", "2.0 TFSI turbo").known)
     }
 }

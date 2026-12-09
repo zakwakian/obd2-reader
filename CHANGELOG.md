@@ -2,10 +2,21 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.29 (9 December 2026)
+- **Easier on your phone's battery.** With the app in the background or the screen off, and no drive being recorded, live data now slows to about five updates a second instead of running flat out for a screen nobody can see. Your drive's score, distance, top speed, g-force and alerts keep working as before, and everything is back to full speed the moment you open the app.
+- **The g-force sensor uses less power.** The phone can now bundle its readings while the screen is off, so the app isn't kept busy for the whole drive.
+- **A calmer home-screen widget.** Its live numbers now update once a second instead of every 0.4 seconds.
+- **Android Auto only sends a new screen when something on it changed.** A steady screen (parked, or cruising with nothing moving) is no longer redrawn and resent to the car five times a second.
+
 ## 2.5.28 (5 December 2026)
 - **Day and night keep your layout.** With Day and night switched on, the app could swap to a style with a different layout, so the whole Dashboard changed while you were driving. Now the day and night styles always share one layout, and only the colours change.
 - **A day or night look for every layout.** Race telemetry, Digital cockpit, Cyberpunk, Retro digital and Hairline each get a light day look, and Rally stage gets a dark night look. Day and night switches between a layout's two looks, and you can also pick any of them in Style to use all the time. If you pick a day or night style with another layout, the other one moves to that layout too, and the app tells you.
 - **Android Auto keeps the layout too.** When your car's screen is in night mode and your style is a light one, the car now shows the same layout's night look, not a different style.
+
+## 2.5.27 (5 December 2026)
+- **Two Hyundai hybrid codes brought up to date.** Hyundai replaced the bulletin the app used for P1441 and P1A77 on the 2021–2023 Santa Fe Hybrid and Plug-in Hybrid, and its newer bulletin names them differently: fuel vapour flow while purge is off, and a starter-generator belt warning. Hyundai says both were often set by mistake and fixed them with a software update, and the app now says so. The 2022–2023 Tucson Hybrid and Plug-in Hybrid get the same two codes.
+- **More maker codes for Nissan and Audi.** A CVT input speed sensor code on the 2013–2017 Altima, 2014–2016 Rogue and 2017–2018 Sentra 1.6 turbo, a CVT judder code on the 2018–2022 Kicks, and a throttle control code on 2005–2009 Audi A3, A4, A6, TT and Q7 petrol engines.
+- **Codes that cover more cars.** Each from the maker's own newer bulletin: P1C2D on the 2023 Kia Sorento and K5 and the 2023 Hyundai Santa Fe 2.5 turbo, P1467 on the 2020 Silverado and Sierra 1500 2.7 turbo, P1326 on the 2011 and 2013 Kia Sportage 2.4, the CVT judder code P17F0 on the Nissan Kicks, and P1545 on the 2006–2009 Volkswagen Jetta, Golf GTI, Passat and Eos 2.0 turbo.
 
 ## 2.5.26 (4 December 2026)
 - **Drive history by car.** Each drive now remembers which car it was in. Once your drives cover two or more cars, Drive history has a row of your cars at the top: tap one to see just that car's drives, distance, driving time and score trend, or **All cars** to see them together, each with its car's name underneath. It opens on the car you have chosen.

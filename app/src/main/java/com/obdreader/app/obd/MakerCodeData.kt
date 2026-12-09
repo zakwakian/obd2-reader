@@ -58,7 +58,7 @@ internal object MakerCodeData {
     }
 
     private fun kia(sink: Sink) = with(sink) {
-        // https://static.nhtsa.gov/odi/tsbs/2021/MC-10201615-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2020/MC-10173257-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10159231-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2025/MC-11015268-0001.pdf
+        // https://static.nhtsa.gov/odi/tsbs/2021/MC-10201615-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2020/MC-10173257-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10159231-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2025/MC-11015268-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2023/MC-10237606-0001.pdf
         e("P1326", "Kia", listOf(
                 f(2012, 2013, "Forte", "2.4 I4"),
                 f(2014, 2015, "Forte", "2.0 I4"),
@@ -69,7 +69,9 @@ internal object MakerCodeData {
                 f(2012, 2013, "Soul", "1.6 I4"),
                 f(2014, 2016, "Soul", "1.6 I4|2.0 I4"),
                 f(2011, 2018, "Sportage", "2.0 turbo"),
+                f(2011, 2011, "Sportage", "2.4 I4"),
                 f(2012, 2012, "Sportage", "2.4 I4"),
+                f(2013, 2013, "Sportage", "2.4 I4"),
                 f(2014, 2018, "Sportage", "2.4 I4"),
             ),
             "Knock signal range/performance",
@@ -78,7 +80,7 @@ internal object MakerCodeData {
             listOf("A worn connecting rod bearing", "Low or old engine oil speeding up bearing wear", "Less often, a faulty knock sensor or its wiring"),
             listOf("A flashing check-engine light", "Reduced power, with engine speed held low (limp-home mode)", "A knocking noise from the engine that rises with revs"),
             listOf("Check the engine oil level and top up if it's low", "Avoid high revs and long trips until it's checked", "Ask a Kia dealer to inspect the bearings; in some countries Kia covers this under an extended engine warranty"),
-            "Kia Knock Sensor Detection System bulletin, PI1803, PI1802W/X, SC291YZ: the maker's own service bulletins, filed with NHTSA")
+            "Kia Knock Sensor Detection System bulletin, PI1803, PI1802W/X, SC291YZ, PI2103Y/Z: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2023/MC-10236658-0001.pdf
         e("P1AA6", "Kia", listOf(f(2019, 2022, "Niro EV")),
             "Drive battery abnormal performance detected",
@@ -178,15 +180,15 @@ internal object MakerCodeData {
             listOf("Check-engine light on with the car driving normally", "Navigation or infotainment glitches"),
             listOf("Check for an infotainment or navigation software update", "Ask a Kia dealer to update the software"),
             "Kia ELE394: the maker's own service bulletin, filed with NHTSA")
-        // https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V760-0664.pdf
-        e("P1C2D", "Kia", listOf(f(2021, 2022, "K5|Sorento", "2.5 turbo")),
+        // https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V760-0664.pdf; https://static.nhtsa.gov/odi/tsbs/2024/MC-11010699-0001.pdf
+        e("P1C2D", "Kia", listOf(f(2021, 2022, "K5|Sorento", "2.5 turbo"), f(2023, 2023, "K5|Sorento", "2.5 turbo")),
             "High-pressure electric oil pump motor position sensor",
             "Kia's definition: a fault with the position sensor in the electric pump that supplies high-pressure oil to the 8-speed dual-clutch gearbox.",
             H,
             listOf("A fault in the gearbox's electric oil pump", "Gearbox software that needs updating"),
             listOf("A transmission warning", "Loss of drive, sometimes after a short warning", "The gearbox going into a fail-safe mode"),
             listOf("If a transmission warning appears, pull over safely as soon as you can", "Ask a Kia dealer whether the pump recall or software update has been done on your car"),
-            "Kia SC250 (recall 22V-760): the maker's own service bulletin, filed with NHTSA")
+            "Kia SC250 (recall 22V-760), TRA111 Rev 2: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2023/MC-10245264-0001.pdf
         e("P1BB2", "Kia", listOf(f(2023, 2024, "Niro", "1.6 hybrid"), f(2023, 2024, "Sportage", "1.6 turbo hybrid")),
             "12-volt lithium battery cell voltage high",
@@ -293,24 +295,24 @@ internal object MakerCodeData {
     }
 
     private fun hyundai(sink: Sink) = with(sink) {
-        // https://static.nhtsa.gov/odi/tsbs/2023/MC-10232200-0001.pdf
-        e("P1441", "Hyundai", listOf(f(2021, 2022, "Santa Fe", "1.6 turbo hybrid")),
-            "Purge valve rear hose missing",
-            "Hyundai's definition: a hose at the purge control valve, the valve that lets fuel vapour from the tank into the engine, is disconnected or missing. Hyundai's bulletin calls it the rear hose without saying which side of the valve that is.",
+        // https://static.nhtsa.gov/odi/tsbs/2023/MC-10235557-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2023/MC-10233539-0001.pdf
+        e("P1441", "Hyundai", listOf(f(2021, 2023, "Santa Fe", "1.6 turbo hybrid"), f(2022, 2023, "Tucson", "1.6 turbo hybrid")),
+            "Fuel vapour flow while purge is off",
+            "Hyundai's definition: the fuel vapour (EVAP) system sensed flow when the purge valve should be shut. Hyundai says the code was often set by mistake at a steady speed with a light load.",
             L,
-            listOf("A purge hose that has come off or wasn't refitted after work", "A split hose", "A faulty purge control valve"),
-            listOf("Usually nothing you'd notice", "A fuel smell in some cases"),
-            listOf("Check the hoses at the purge control valve are pushed fully home", "Look for split or kinked vapour hoses", "Have the EVAP system tested if the code returns"),
-            "Hyundai 23-FL-001H: the maker's own service bulletin, filed with NHTSA")
-        // https://static.nhtsa.gov/odi/tsbs/2023/MC-10232200-0001.pdf
-        e("P1A77", "Hyundai", listOf(f(2021, 2022, "Santa Fe", "1.6 turbo hybrid")),
-            "Hybrid starter-generator belt slip",
-            "Hyundai's definition: the belt that drives the hybrid starter-generator is slipping. That unit restarts the engine and helps charge the hybrid battery.",
+            listOf("Engine computer software, which Hyundai updated because the code could be set by mistake", "A purge control valve that leaks or sticks open", "A loose, split or disconnected vapour hose"),
+            listOf("Check-engine light on", "Usually no change in how the car drives"),
+            listOf("Ask a Hyundai dealer whether the software update in their bulletin has been done", "Check the fuel cap is on tight", "If the code comes back after the update, have the purge valve and vapour hoses checked"),
+            "Hyundai 23-EE-007H, 23-EE-002H: the maker's own service bulletins, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2023/MC-10235557-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2023/MC-10233539-0001.pdf
+        e("P1A77", "Hyundai", listOf(f(2021, 2023, "Santa Fe", "1.6 turbo hybrid"), f(2022, 2023, "Tucson", "1.6 turbo hybrid")),
+            "Starter-generator belt warning",
+            "Hyundai's definition: \"check generator belt\", a warning about the belt that drives the hybrid starter-generator, which restarts the engine and helps charge the hybrid battery. Hyundai says the code was often set by mistake when the engine stopped.",
             M,
-            listOf("A worn or stretched belt", "A weak belt tensioner", "Oil or coolant on the belt"),
-            listOf("A squeal from the engine bay on start-up", "Rough or slow engine restarts", "A hybrid system warning"),
-            listOf("Look at the belt for cracks, glazing or fluid on it", "Have the belt and tensioner checked and replaced if worn", "Fix any leak that's wetting the belt"),
-            "Hyundai 23-FL-001H: the maker's own service bulletin, filed with NHTSA")
+            listOf("Engine computer software, which Hyundai updated because the code could be set by mistake", "A worn, stretched or glazed belt", "A weak belt tensioner, or oil or coolant on the belt"),
+            listOf("Check-engine light or a hybrid system warning", "Often nothing else, since Hyundai says the code can be set by mistake", "A squeal from the engine bay if the belt really is slipping"),
+            listOf("Ask a Hyundai dealer whether the software update in their bulletin has been done", "Look at the belt for cracks, glazing or fluid on it", "If the code comes back after the update, have the belt and tensioner checked"),
+            "Hyundai 23-EE-007H, 23-EE-002H: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2023/MC-10238402-0001.pdf
         e("P1233", "Hyundai", listOf(f(2015, 2019, "Sonata")),
             "Low pressure fuel system",
@@ -369,10 +371,11 @@ internal object MakerCodeData {
             listOf("A warning light on the dash", "Often no change in how the car drives"),
             listOf("Note when the warning appears, for example after parking in hot weather", "Ask a Hyundai dealer whether the battery software update in their campaign for these cars has been done", "Have the 12-volt battery checked by a dealer; lithium 12-volt batteries need the maker's test tools"),
             "Hyundai 25-01-010H (SC9B4): the maker's own service bulletin, filed with NHTSA")
-        // https://static.nhtsa.gov/odi/tsbs/2022/MC-10217250-0001.pdf; https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V746-7209.pdf
+        // https://static.nhtsa.gov/odi/tsbs/2022/MC-10217250-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2025/MC-11018891-0001.pdf; https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V746-7209.pdf
         e("P1C2D", "Hyundai", listOf(
                 f(2022, 2022, "Elantra|Kona", "2.0 turbo (N)"),
                 f(2022, 2022, "Santa Cruz", "2.5 turbo"),
+                f(2023, 2023, "Santa Fe", "2.5 turbo"),
                 f(2021, 2022, "Santa Fe|Sonata", "2.5 turbo"),
                 f(2020, 2022, "Veloster", "2.0 turbo (N)"),
             ),
@@ -382,7 +385,7 @@ internal object MakerCodeData {
             listOf("A fault in the gearbox's electric oil pump or its wiring", "Gearbox computer software, which Hyundai updated for these cars"),
             listOf("A transmission warning on the dash", "Rough or harsh gear changes, hesitation or loss of drive", "The gearbox going into a fail-safe mode"),
             listOf("If a transmission warning appears, pull over safely as soon as you can", "Ask a Hyundai dealer whether the gearbox software recall and bulletin for these cars have been done"),
-            "Hyundai 22-AT-009H: the maker's own service bulletin, filed with NHTSA")
+            "Hyundai 22-AT-009H, 25-AT-001H: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2022/MC-10217250-0001.pdf
         e("P1C2E", "Hyundai", listOf(
                 f(2022, 2022, "Elantra|Kona", "2.0 turbo (N)"),
@@ -1738,24 +1741,24 @@ internal object MakerCodeData {
             listOf("Usually nothing you'd notice when it's only stored as history", "Warning lights or messages if it's current"),
             listOf("Check whether the code is current or history only", "Have it cleared with a scan tool that can clear codes (this app only reads) and see whether it comes back", "If it's current or keeps returning, have the 12-volt battery tested and ask a GM dealer to diagnose it"),
             "GM 23-NA-206: the maker's own service bulletin, filed with NHTSA")
-        // https://static.nhtsa.gov/odi/tsbs/2019/MC-10166615-9999.pdf
-        e("P1467", "Chevrolet", listOf(f(2019, 2019, "Silverado", "2.7 turbo")),
+        // https://static.nhtsa.gov/odi/tsbs/2019/MC-10166615-9999.pdf; https://static.nhtsa.gov/odi/tsbs/2022/MC-10224286-9999.pdf
+        e("P1467", "Chevrolet", listOf(f(2019, 2019, "Silverado", "2.7 turbo"), f(2020, 2020, "Silverado", "2.7 turbo")),
             "EVAP purge pump running too slowly",
-            "GM's definition: the electric pump that pushes fuel vapour from the charcoal canister into the engine is running slower than commanded. GM's bulletin covers 2019 Silverado and Sierra 1500s with the 2.7 litre turbo.",
+            "GM's definition: the electric pump that pushes fuel vapour from the charcoal canister into the engine is running slower than commanded. GM's bulletins cover 2019 and 2020 Silverado and Sierra 1500s with the 2.7 litre turbo.",
             M,
-            listOf("Engine computer software, which GM updated for this code", "A faulty purge pump or its wiring if it comes back after the update"),
+            listOf("Engine computer software, which GM updated for this code", "Liquid fuel in the purge pump from filling the tank past the first click, which GM names as a cause", "A faulty purge pump or its wiring"),
             listOf("Check-engine light on", "Usually no change in how it drives"),
-            listOf("Check the fuel cap is tight", "Ask a GM dealer whether the engine computer update in their bulletin has been done"),
-            "GM 19-NA-148: the maker's own service bulletin, filed with NHTSA")
-        // https://static.nhtsa.gov/odi/tsbs/2019/MC-10166615-9999.pdf
-        e("P1467", "GMC", listOf(f(2019, 2019, "Sierra", "2.7 turbo")),
+            listOf("Stop filling at the first click of the fuel nozzle", "Check the fuel cap is tight", "Ask a GM dealer whether the software update and the purge pump and canister updates in their bulletins have been done"),
+            "GM 19-NA-148, PIT5723A: the maker's own service bulletins, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2019/MC-10166615-9999.pdf; https://static.nhtsa.gov/odi/tsbs/2022/MC-10224286-9999.pdf
+        e("P1467", "GMC", listOf(f(2019, 2019, "Sierra", "2.7 turbo"), f(2020, 2020, "Sierra", "2.7 turbo")),
             "EVAP purge pump running too slowly",
-            "GM's definition: the electric pump that pushes fuel vapour from the charcoal canister into the engine is running slower than commanded. GM's bulletin covers 2019 Silverado and Sierra 1500s with the 2.7 litre turbo.",
+            "GM's definition: the electric pump that pushes fuel vapour from the charcoal canister into the engine is running slower than commanded. GM's bulletins cover 2019 and 2020 Silverado and Sierra 1500s with the 2.7 litre turbo.",
             M,
-            listOf("Engine computer software, which GM updated for this code", "A faulty purge pump or its wiring if it comes back after the update"),
+            listOf("Engine computer software, which GM updated for this code", "Liquid fuel in the purge pump from filling the tank past the first click, which GM names as a cause", "A faulty purge pump or its wiring"),
             listOf("Check-engine light on", "Usually no change in how it drives"),
-            listOf("Check the fuel cap is tight", "Ask a GM dealer whether the engine computer update in their bulletin has been done"),
-            "GM 19-NA-148: the maker's own service bulletin, filed with NHTSA")
+            listOf("Stop filling at the first click of the fuel nozzle", "Check the fuel cap is tight", "Ask a GM dealer whether the software update and the purge pump and canister updates in their bulletins have been done"),
+            "GM 19-NA-148, PIT5723A: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2023/MC-10235583-0001.pdf
         e("P16A1", "Chevrolet", listOf(f(2015, 2022, "Colorado", "2.5 I4")),
             "Sensor communication circuit high voltage",
@@ -1898,10 +1901,11 @@ internal object MakerCodeData {
     }
 
     private fun nissan(sink: Sink) = with(sink) {
-        // https://static.nhtsa.gov/odi/tsbs/2016/SB-10075090-5448.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10167365-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10154723-9999.pdf
+        // https://static.nhtsa.gov/odi/tsbs/2016/SB-10075090-5448.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10167365-0001.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10154723-9999.pdf; https://static.nhtsa.gov/odi/tsbs/2023/MC-10232664-0001.pdf
         e("P17F0", "Nissan", listOf(
                 f(2013, 2016, "Altima", "2.5 I4"),
                 f(2013, 2017, "Altima|Pathfinder", "3.5 V6"),
+                f(2018, 2022, "Kicks", "1.6 I4"),
                 f(2016, 2017, "Maxima", "3.5 V6"),
                 f(2015, 2017, "Murano", "3.5 V6"),
                 f(2014, 2016, "Rogue", "2.5 I4"),
@@ -1913,7 +1917,7 @@ internal object MakerCodeData {
             listOf("Wear inside the CVT, such as the belt and pulleys", "Old or wrong CVT fluid"),
             listOf("A shudder or vibration when pulling away or at light throttle", "Revs rising and falling on their own", "The gearbox feeling like it's slipping"),
             listOf("Note when the shudder happens, such as speed and how warm the car is", "Have the CVT fluid level and condition checked", "Ask a Nissan dealer to test it; Nissan's fix for this code is transmission repair or replacement"),
-            "Nissan NTB15-084b, NTB17-039h, NTB18-058b: the maker's own service bulletins, filed with NHTSA")
+            "Nissan NTB15-084b, NTB17-039h, NTB18-058b, NTB22-021A: the maker's own service bulletins, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2016/SB-10075090-5448.pdf; https://static.nhtsa.gov/odi/tsbs/2019/MC-10167365-0001.pdf
         e("P17F1", "Nissan", listOf(
                 f(2013, 2016, "Altima", "2.5 I4"),
@@ -2240,6 +2244,28 @@ internal object MakerCodeData {
             listOf("Check-engine light on", "Usually no change in how it drives"),
             listOf("Check the NOx sensor wiring and connector, away from hot exhaust parts", "Ask a Nissan dealer whether the engine computer update (PC465) was done"),
             "Nissan PC465: the maker's own service bulletin, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2018/MC-10143828-9999.pdf; https://static.nhtsa.gov/odi/tsbs/2021/MC-10199124-0001.pdf
+        e("P1715", "Nissan", listOf(
+                f(2013, 2017, "Altima", "2.5 I4"),
+                f(2014, 2016, "Rogue", "2.5 I4"),
+                f(2017, 2018, "Sentra", "1.6 turbo"),
+            ),
+            "CVT input speed sensor",
+            "Nissan's definition: a fault with the input speed sensor of the CVT automatic, which tells the gearbox computer how fast the transmission's input is turning. Nissan's bulletins for these cars cover it when it's stored together with P0776, a pressure control solenoid code.",
+            M,
+            listOf("A faulty input speed sensor, or its wiring or connector", "A fault inside the CVT, when it's stored with P0776"),
+            listOf("Check-engine light on", "Hesitation or a lack of power", "The CVT behaving unusually"),
+            listOf("Note any other codes stored with it, such as P0776", "Have the CVT fluid level and condition checked", "Ask a Nissan dealer about their bulletin for this code on your car"),
+            "Nissan NTB16-110i, NTB18-077C: the maker's own service bulletins, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2023/MC-10232664-0001.pdf
+        e("P17F2", "Nissan", listOf(f(2018, 2022, "Kicks", "1.6 I4")),
+            "CVT judder",
+            "Nissan's definition: the gearbox computer has detected judder (a shudder) in the CVT automatic. Nissan labels this one T/C inspection without spelling it out; its bulletin for these cars replaces the CVT when this code is stored.",
+            M,
+            listOf("Wear or damage inside the CVT", "Old or wrong CVT fluid"),
+            listOf("A shudder or vibration when pulling away or at light throttle", "Revs rising and falling on their own", "The gearbox feeling like it's slipping"),
+            listOf("Note when the shudder happens, such as speed and how warm the car is", "Have the CVT fluid level and condition checked", "Ask a Nissan dealer to test it; Nissan's bulletin for these cars replaces the CVT for this code"),
+            "Nissan NTB22-021A: the maker's own service bulletin, filed with NHTSA")
     }
 
     private fun mazda(sink: Sink) = with(sink) {
@@ -2452,6 +2478,19 @@ internal object MakerCodeData {
             listOf("Check-engine light on", "A fuel pump nozzle that keeps clicking off, in some cases"),
             listOf("Ask a Volkswagen dealer whether the engine software update in bulletin 01-22-03 has been done", "If the code returns after the update, have the tank vent valve and vapour lines checked"),
             "VW technical bulletin 01-22-03: the maker's own service bulletin, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2016/MC-10106512-9340.pdf
+        e("P1545", "Volkswagen", listOf(
+                f(2006, 2009, "Golf", "2.0 TSI turbo (GTI/R)"),
+                f(2006, 2009, "Jetta|Eos", "2.0 turbo"),
+                f(2006, 2009, "Passat", "2.0 TSI turbo"),
+            ),
+            "Throttle valve control system malfunction",
+            "Volkswagen's definition: the electronic throttle isn't responding the way the engine computer expects.",
+            H,
+            listOf("Poor contact in the wiring between the engine computer and the throttle body, the cause named in Volkswagen's bulletin", "A worn or dirty throttle body", "A loose connector at the throttle body"),
+            listOf("A check-engine or EPC light", "Reduced power (limp-home mode)", "An uneven idle"),
+            listOf("Check the connector at the throttle body is clean and fully seated", "Have the wiring between the engine computer and the throttle body tested", "Volkswagen says to replace the throttle body if the fault returns after the wiring is repaired"),
+            "VW technical bulletin 2018652/5: the maker's own service bulletin, filed with NHTSA")
         // https://static.nhtsa.gov/odi/tsbs/2023/MC-10233278-0001.pdf
         e("P1CC3", "Volkswagen", listOf(f(2023, 2023, "ID.4")),
             "External charger malfunction",
@@ -2515,6 +2554,21 @@ internal object MakerCodeData {
             listOf("Often nothing at all", "Plug and Charge not working, so the charger asks for an app or card instead"),
             listOf("Start the charge with the app or a card instead", "If Plug and Charge never works, ask a Volkswagen dealer to check the car's software and certificate"),
             "VW technical bulletin 01-23-05: the maker's own service bulletin, filed with NHTSA")
+        // https://static.nhtsa.gov/odi/tsbs/2015/MC-10119941-9999.pdf
+        e("P1545", "Audi", listOf(
+                f(2006, 2009, "A3", "2.0 TFSI turbo"),
+                f(2005, 2008, "A4", "2.0 TFSI turbo|3.2 V6"),
+                f(2005, 2008, "A6", "3.2 V6"),
+                f(2007, 2009, "Q7", "3.6 V6"),
+                f(2008, 2008, "TT", "2.0 TFSI turbo"),
+            ),
+            "Throttle valve control system malfunction",
+            "Audi's definition: the electronic throttle isn't responding the way the engine computer expects.",
+            H,
+            listOf("A worn or dirty throttle body", "Damaged wiring or a loose connector at the throttle body"),
+            listOf("A check-engine or EPC light", "Reduced power (limp-home mode)", "An uneven idle"),
+            listOf("Check the connector at the throttle body is clean and fully seated", "Have the wiring between the engine computer and the throttle body tested", "Ask an Audi dealer to test the throttle body if the code returns"),
+            "Audi technical bulletin 2018260/9: the maker's own service bulletin, filed with NHTSA")
     }
 
     private fun subaru(sink: Sink) = with(sink) {

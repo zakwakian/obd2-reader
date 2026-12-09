@@ -1,0 +1,38 @@
+package com.obdreader.app.obd
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PollPaceTest {
+    @Test fun rushesWhileATabShowsChosenReadings() {
+        assertEquals(PollPace.FOCUSED_REST_MS, PollPace.restMs(focused = true, watched = true, recording = false, roundMs = 50))
+    }
+
+    @Test fun usualRestWhileWatchedWithoutAFocus() {
+        assertEquals(PollPace.REST_MS, PollPace.restMs(focused = false, watched = true, recording = false, roundMs = 50))
+    }
+
+    @Test fun aFocusLeftBehindDoesNotRushWhenNobodyWatches() {
+        // The app went to the background on the Graphs tab: nobody sees the graphs, so no rush.
+        assertEquals(150L, PollPace.restMs(focused = true, watched = false, recording = false, roundMs = 50))
+    }
+
+    @Test fun recordingKeepsTheUsualPaceWithTheScreenOff() {
+        assertEquals(PollPace.REST_MS, PollPace.restMs(focused = false, watched = false, recording = true, roundMs = 50))
+    }
+
+    @Test fun easesOffToAboutFiveRoundsASecondWhenNobodyWatches() {
+        assertEquals(150L, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = 50))
+        assertEquals(120L, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = 80))
+    }
+
+    @Test fun aSlowRoundStillGetsTheUsualRest() {
+        // K-line cars take longer than the whole round already: never less rest than usual.
+        assertEquals(PollPace.REST_MS, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = 400))
+        assertEquals(PollPace.REST_MS, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = 180))
+    }
+
+    @Test fun aClockGoingBackwardsIsTreatedAsAnInstantRound() {
+        assertEquals(PollPace.UNWATCHED_ROUND_MS, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = -5))
+    }
+}

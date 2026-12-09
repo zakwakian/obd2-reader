@@ -33,6 +33,7 @@ import com.obdreader.app.obd.ObdTransport
 import com.obdreader.app.obd.Pid
 import com.obdreader.app.obd.Boost
 import com.obdreader.app.obd.Pids
+import com.obdreader.app.obd.PollPace
 import com.obdreader.app.obd.ReconnectPolicy
 import com.obdreader.app.obd.DtcLibrary
 import com.obdreader.app.obd.VehicleCatalog
@@ -183,6 +184,21 @@ object ObdSession {
      */
     @Volatile
     var focus: Set<String> = emptySet()
+
+    /**
+     * What is showing live readings right now: the phone screen, the Android Auto screen. With
+     * none, and no drive being recorded, live data eases off ([PollPace]) instead of running flat
+     * out for a screen nobody can see.
+     */
+    private val viewers: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+
+    /** [who] started ([on]) or stopped showing live readings. */
+    fun watching(who: String, on: Boolean) {
+        if (on) viewers.add(who) else viewers.remove(who)
+    }
+
+    /** Whether anything is showing live readings. */
+    val watched: Boolean get() = viewers.isNotEmpty()
 
     val isActive: Boolean get() = job?.isActive == true
 
@@ -985,7 +1001,11 @@ object ObdSession {
         var nextCodeCheck = SystemClock.elapsedRealtime() + FIRST_CODE_CHECK_MS
 
         while (currentCoroutineContext().isActive) {
-            val focused = focus
+            val roundStart = SystemClock.elapsedRealtime()
+            val seen = watched
+            // A tab's chosen readings only matter while it's on screen: in the background every
+            // reading takes its usual turn, so the drive's score and alerts still get their readings.
+            val focused = if (seen) focus else emptySet()
             val slowTurn = cycle % 5 == 0
             val extraTurn = if (focused.isNotEmpty()) cycle % 10 == 0 else slowTurn
             val turnTaking = if (extras.isEmpty() || !extraTurn) emptyList() else {
@@ -1092,7 +1112,10 @@ object ObdSession {
                 }
             }
             cycle++
-            delay(if (focused.isNotEmpty()) 10 else 40)
+            delay(PollPace.restMs(
+                focused = focused.isNotEmpty(), watched = seen, recording = LogRecorder.active.value != null,
+                roundMs = SystemClock.elapsedRealtime() - roundStart,
+            ))
         }
     }
 

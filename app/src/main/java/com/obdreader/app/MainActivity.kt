@@ -838,7 +838,17 @@ open class MainActivity : AppCompatActivity() {
     /** Closing the floating window is minimising, not closing the app: the connection carries on (the notification has Disconnect). */
     override fun onStop() {
         if (isInPictureInPictureMode) com.obdreader.app.session.AppClose.keepConnectionUntil = System.currentTimeMillis() + 5_000
+        // Off screen (the floating window counts as on screen until it's closed): live data eases off.
+        ObdSession.watching(watcher, false)
         super.onStop()
+    }
+
+    /** This screen in [ObdSession.watching]: its own name, so a screen being replaced can't sign off the new one. */
+    private val watcher = "phone@" + System.identityHashCode(this)
+
+    override fun onStart() {
+        super.onStart()
+        ObdSession.watching(watcher, true)
     }
 
     internal lateinit var pipStatus: TextView
