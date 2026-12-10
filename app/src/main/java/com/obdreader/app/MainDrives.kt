@@ -34,6 +34,11 @@ internal fun MainActivity.renderRecording(r: LogRecorder.Recording?) {
     recordBtn.kind = if (r == null) SkewButton.Kind.PRIMARY else SkewButton.Kind.DANGER
     graphRecordBtn.isEnabled = recordBtn.isEnabled
     graphRecordBtn.text = recordBtn.text
+    // While recording it's a stop button, in the danger colour like the Dashboard's red one.
+    val graphColour = themeColor(if (r == null) R.attr.obdAccentText else R.attr.obdDangerText)
+    graphRecordBtn.setIconResource(if (r == null) R.drawable.ic_record else R.drawable.ic_stop)
+    graphRecordBtn.setTextColor(graphColour)
+    graphRecordBtn.iconTint = android.content.res.ColorStateList.valueOf(if (r == null) themeColor(R.attr.obdAccent) else graphColour)
     recordStatus.text = if (r == null) getString(R.string.record_hint) else {
         val secs = (System.currentTimeMillis() - r.startedMs) / 1000
         String.format(Locale.US, "Recording %d:%02d, %,d rows%s. Saved as %s", secs / 60, secs % 60, r.rows, if (r.withLocation) ", with route" else "", r.file.name)
