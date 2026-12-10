@@ -2,6 +2,12 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.30 (10 December 2026)
+- **Record drive on the Graphs tab.** Once you're connected, Record drive now also shows on the Graphs tab, under Saved drives, so you can start or stop a recording while watching the graphs. It works just like the one on the Dashboard.
+- **Smoother graphs that use less battery.** The Graphs tab now redraws each chart only as often as its line moves, instead of on every screen refresh, and works out the numbers above each chart only when they change. The line scrolls just as smoothly.
+- **A lighter adapter log.** With the log open on the Diagnostics tab, the app now hides your VIN in it once for each refresh, a few times a second, instead of again for every new line, and it does that work away from the screen.
+- **A steadier Digital cockpit.** The three glass panels no longer make the whole screen work out its layout again each time a number rolls.
+
 ## 2.5.29 (9 December 2026)
 - **Easier on your phone's battery.** With the app in the background or the screen off, and no drive being recorded, live data now slows to about five updates a second instead of running flat out for a screen nobody can see. Your drive's score, distance, top speed, g-force and alerts keep working as before, and everything is back to full speed the moment you open the app.
 - **The g-force sensor uses less power.** The phone can now bundle its readings while the screen is off, so the app isn't kept busy for the whole drive.

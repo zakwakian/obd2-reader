@@ -94,6 +94,10 @@ internal fun MainActivity.setupGraphs() {
         if (LogRecorder.active.value != null) LogRecorder.stop() else startRecording()
     }
     findViewById<View>(R.id.savedLogsButton).setOnClickListener { showSavedDrives() }
+    graphRecordBtn = findViewById(R.id.graphRecordButton)
+    graphRecordBtn.setOnClickListener {
+        if (LogRecorder.active.value != null) LogRecorder.stop() else startRecording()
+    }
     buildGraphs(graphChosen)
 }
 internal fun MainActivity.graphLabel(key: String): String =

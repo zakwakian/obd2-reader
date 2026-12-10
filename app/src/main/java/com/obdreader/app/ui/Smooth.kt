@@ -66,12 +66,18 @@ fun View.keepAnimating(moving: Boolean) {
 /**
  * Rolls a TextView's number to each new reading, frame by frame, using [format] for the text.
  * Used for the big telemetry numbers and the cockpit's glass panels.
+ *
+ * With [steadyWidth], the view (which must sit in a layout that sizes it to its text) is given
+ * its text's exact width, changed only when the width changes. A view sized to its text otherwise
+ * lays out the whole screen again for every new number, every frame while it rolls; with digits
+ * all the same width, the width only changes when the number gains or loses a digit.
  */
 class SmoothText(
     private val view: TextView,
     private val blank: String,
     tauMs: Float = 110f,
     settle: Float = 0.05f,
+    private val steadyWidth: Boolean = false,
     private val format: (Float) -> String,
 ) {
     private val value = SmoothValue(tauMs, settle)
@@ -103,12 +109,21 @@ class SmoothText(
     fun showText(text: String) {
         fixed = text
         value.set(null)
-        if (view.text.toString() != text) view.text = text
+        put(text)
     }
 
     private fun show() {
         // Fixed text (N/A) stays put even if a frame was already queued.
-        val text = fixed ?: if (value.target == null) blank else format(value.shown)
-        if (view.text.toString() != text) view.text = text
+        put(fixed ?: if (value.target == null) blank else format(value.shown))
+    }
+
+    private fun put(text: String) {
+        if (view.text.toString() == text) return
+        if (steadyWidth) {
+            val lp = view.layoutParams
+            val w = kotlin.math.ceil(view.paint.measureText(text)).toInt() + view.compoundPaddingLeft + view.compoundPaddingRight
+            if (lp != null && lp.width != w) { lp.width = w; view.layoutParams = lp }
+        }
+        view.text = text
     }
 }

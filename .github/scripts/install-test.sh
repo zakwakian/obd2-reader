@@ -1258,6 +1258,11 @@ else
   log "graph order: drag not checked (no touch events on this emulator)"
 fi
 XY=$(view_center graphPause); [ -n "$XY" ] && adb shell input tap $XY; sleep 1
+# 2.5.30: Record drive on the Graphs tab too, under Saved drives, while connected.
+XY=$(view_center_bottom graphRecordButton pageGraphs)
+shot 3d-graphs-record
+if [ -n "$XY" ] && [ "$(view_flag graphRecordButton)" = V ]; then log "record drive: on Graphs under Saved drives while connected"; else log "record drive: FAILED (not on Graphs while connected)"; FAIL=1; fi
+scroll_top
 # Video overlay: record a short drive on the Dashboard (Record drive shows once connected), then make an overlay video from it.
 tap_tab Dashboard; sleep 2; scroll_top
 # Route: allow location up front (so the "save the route?" question is skipped) and feed the

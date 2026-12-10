@@ -32,17 +32,21 @@ internal fun MainActivity.renderRecording(r: LogRecorder.Recording?) {
     showRecordGroup(ObdSession.state.value.isConnected)
     recordBtn.text = getString(if (r == null) R.string.record_drive else R.string.stop_recording)
     recordBtn.kind = if (r == null) SkewButton.Kind.PRIMARY else SkewButton.Kind.DANGER
+    graphRecordBtn.isEnabled = recordBtn.isEnabled
+    graphRecordBtn.text = recordBtn.text
     recordStatus.text = if (r == null) getString(R.string.record_hint) else {
         val secs = (System.currentTimeMillis() - r.startedMs) / 1000
         String.format(Locale.US, "Recording %d:%02d, %,d rows%s. Saved as %s", secs / 60, secs % 60, r.rows, if (r.withLocation) ", with route" else "", r.file.name)
     }
 }
-/** Record drive lives on the Dashboard, shown only while connected (or recording, so it can be stopped). */
+/**
+ * Record drive lives on the Dashboard, and on the Graphs tab under Saved drives, shown only while
+ * connected (or recording, so it can be stopped).
+ */
 internal fun MainActivity.showRecordGroup(connected: Boolean) {
     val show = connected || LogRecorder.active.value != null
-    val v = findViewById<View>(R.id.recordGroup)
     val want = if (show) View.VISIBLE else View.GONE
-    if (v.visibility != want) v.visibility = want
+    for (v in listOf(findViewById<View>(R.id.recordGroup), graphRecordBtn)) if (v.visibility != want) v.visibility = want
 }
 /** Lists recorded drives: tap one to share it, or delete it. */
 internal fun MainActivity.showSavedDrives() {
@@ -50,7 +54,7 @@ internal fun MainActivity.showSavedDrives() {
     if (files.isEmpty()) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.saved_drives)
-            .setMessage("No drives recorded yet. Connect, then tap Record drive on the Dashboard.")
+            .setMessage("No drives recorded yet. Connect, then tap Record drive here or on the Dashboard.")
             .setPositiveButton("OK", null)
             .show()
         return
