@@ -63,7 +63,7 @@ After the first time, it reconnects by itself. Help is also inside the app, unde
 - **Trip summary and history:** distance, times, top speed, peak g-force and your score's trend.
 - **G-force:** with the phone in a mount, forward and sideways g on the Dashboard and a g-meter on Race telemetry, from the phone's own motion sensor.
 - **Same route as last time:** drive a recorded route again and see how you compare.
-- **Record drives:** save them as CSV files for Excel or Google Sheets.
+- **Record drives:** from the Dashboard or the Graphs tab, saved as CSV files for Excel or Google Sheets.
 - **Video overlay:** turn a recorded drive into a gauge video for your dash-cam footage ([how](#video-overlay)).
 - **Drive cards:** a picture of your drive for Shorts, TikTok, Reels or Instagram.
 - **Performance timers:** 0–100 km/h, 80–120 km/h and the quarter mile (or 0–60 mph and 50–70 mph).

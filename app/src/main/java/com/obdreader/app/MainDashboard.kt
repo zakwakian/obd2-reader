@@ -176,7 +176,8 @@ internal fun MainActivity.setupDashboard() {
         row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
             if (i > 0) marginStart = dp(8f).toInt()
         })
-        glass[key] = SmoothText(value, getString(R.string.dash), settle = if (r.decimals > 0) 0.01f else 0.05f) {
+        // Steady width: the panels don't lay the screen out again for each rolling number.
+        glass[key] = SmoothText(value, getString(R.string.dash), settle = if (r.decimals > 0) 0.01f else 0.05f, steadyWidth = true) {
             String.format(Locale.US, "%.${r.decimals}f", it)
         }
     }

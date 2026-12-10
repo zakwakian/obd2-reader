@@ -146,7 +146,7 @@ object ObdSession {
 
     /** The decoded codes followed by the raw adapter conversation, as shown and shared. */
     fun fullLog(codes: List<String> = _codeLog.value, lines: List<String> = _log.value): List<String> =
-        if (codes.isEmpty()) lines else codes + "" + lines
+        com.obdreader.app.obd.LogWindow.join(codes, lines)
 
     private val _samples = MutableSharedFlow<Sample>(extraBufferCapacity = 512)
     /** Every reading as it arrives, with its time. */
@@ -1150,6 +1150,6 @@ object ObdSession {
     }
 
     private fun appendLog(line: String) {
-        _log.update { (it + line).takeLast(MAX_LOG_LINES) }
+        _log.update { com.obdreader.app.obd.LogWindow.append(it, line, MAX_LOG_LINES) }
     }
 }
