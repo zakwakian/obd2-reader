@@ -617,6 +617,11 @@ PY
     diag_top; sleep 1; shot "5d-$SLUG-diagnostics"
     tap_tab Dashboard; sleep 2; scroll_top; sleep 3
   fi
+  # 2.5.30: Record drive under Saved drives on Graphs, in the light Pit lane style.
+  if [ $PASS = normal ] && [ "$STYLE" = "Pit lane" ]; then
+    tap_tab Graphs; sleep 3; view_center_bottom graphRecordButton pageGraphs > /dev/null; shot "5g-$SLUG-graphs-record"
+    scroll_top; tap_tab Dashboard; sleep 2; scroll_top; sleep 3
+  fi
   # Digital cockpit: a sheet must be solid (it was see-through glass before 2.5.11).
   if [ $PASS = normal ] && [ "$STYLE" = "Digital cockpit" ]; then
     if tap_text "Style"; then sleep 2; shot 5c1-cockpit-sheet; adb shell input keyevent KEYCODE_BACK; sleep 2
@@ -1258,6 +1263,11 @@ else
   log "graph order: drag not checked (no touch events on this emulator)"
 fi
 XY=$(view_center graphPause); [ -n "$XY" ] && adb shell input tap $XY; sleep 1
+# 2.5.30: Record drive on the Graphs tab too, under Saved drives, while connected.
+XY=$(view_center_bottom graphRecordButton pageGraphs)
+shot 3d-graphs-record
+if [ -n "$XY" ] && [ "$(view_flag graphRecordButton)" = V ]; then log "record drive: on Graphs under Saved drives while connected"; else log "record drive: FAILED (not on Graphs while connected)"; FAIL=1; fi
+scroll_top
 # Video overlay: record a short drive on the Dashboard (Record drive shows once connected), then make an overlay video from it.
 tap_tab Dashboard; sleep 2; scroll_top
 # Route: allow location up front (so the "save the route?" question is skipped) and feed the
@@ -1294,6 +1304,9 @@ gps_hold 151.2188 -33.8836   # where the fed route ends, until Stop recording
 adb shell dumpsys location > "$OUT/location-background.txt" 2>/dev/null
 adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 5
 shot 8a0-back-from-minimised
+# 2.5.30: while recording, the Graphs tab's Record drive is a red Stop recording button.
+tap_tab Graphs; sleep 2; view_center_bottom graphRecordButton pageGraphs > /dev/null; shot 3e-graphs-recording
+scroll_top; tap_tab Dashboard; sleep 2
 adb logcat -d -s OBD2Close:I OBD2Pip:I AndroidRuntime:E > "$OUT/record-close.txt" 2>/dev/null
 scroll_top; echo "record $(view_center recordButton) connect $(view_center connectButton) demo $(view_flag demoButton)" > "$OUT/record-stop.txt"
 record_set off; gps_release; sleep 1

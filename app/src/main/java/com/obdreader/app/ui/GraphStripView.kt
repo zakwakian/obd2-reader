@@ -18,7 +18,9 @@ import kotlin.math.min
 
 /**
  * One live strip chart on the Graphs tab: the reading's name and current value, its minimum and
- * maximum over the window, and a scrolling line that redraws every frame for smooth motion.
+ * maximum over the window, and a scrolling line that moves smoothly. It redraws as often as the
+ * line moves by about a pixel (every frame for the 10-second window on most phones, less often
+ * for the longer ones), not on every screen refresh regardless.
  * The vertical scale follows the data, so small changes are easy to see.
  */
 class GraphStripView(
@@ -82,6 +84,17 @@ class GraphStripView(
     private val rect = RectF()
     private val path = Path()
     private val area = Path()
+
+    // The numbers' text, kept while the numbers stay the same (they change a few times a
+    // second; the chart redraws far more often than that).
+    private var shownCurrent = Double.NaN
+    private var currentText = "—"
+    private var shownMin = Double.NaN
+    private var shownMax = Double.NaN
+    private var rangeText = ""
+
+    /** The next redraw while the chart scrolls; only one is ever waiting. */
+    private val nextFrame = Runnable { invalidate() }
 
     // Reused every frame (this view redraws up to 60 times a second).
     private var times = LongArray(256)
@@ -154,13 +167,21 @@ class GraphStripView(
         }
 
         canvas.drawText(label, pad, pad + 12 * d, labelPaint)
-        val current = if (n > 0) values[n - 1] else null
+        val current = if (n > 0) values[n - 1] else Double.NaN
+        if (current.compareTo(shownCurrent) != 0) {
+            shownCurrent = current
+            currentText = if (n > 0) fmt(current) else "—"
+        }
         val unitW = unitPaint.measureText(unit)
         canvas.drawText(unit, w - pad, pad + 20 * d, unitPaint)
         valuePaint.color = text
-        canvas.drawText(current?.let { fmt(it) } ?: "—", w - pad - unitW - 5 * d, pad + 20 * d, valuePaint)
+        canvas.drawText(currentText, w - pad - unitW - 5 * d, pad + 20 * d, valuePaint)
         if (n > 0) {
-            canvas.drawText("Min ${fmt(vMin)}   Max ${fmt(vMax)}", pad, pad + 30 * d, smallPaint)
+            if (vMin.compareTo(shownMin) != 0 || vMax.compareTo(shownMax) != 0) {
+                shownMin = vMin; shownMax = vMax
+                rangeText = "Min ${fmt(vMin)}   Max ${fmt(vMax)}"
+            }
+            canvas.drawText(rangeText, pad, pad + 30 * d, smallPaint)
         }
 
         val extra = hintHeight(width).toFloat()
@@ -217,10 +238,17 @@ class GraphStripView(
             canvas.drawText(if (notReported) "N/A: your car doesn't report this" else "Waiting for readings…", w / 2, (top + bottom) / 2, smallPaint)
             smallPaint.textAlign = Paint.Align.LEFT
         }
-        // Keep scrolling smoothly while the chart is on screen and has data; with nothing to show,
-        // just check twice a second so an idle Graphs tab doesn't use the battery.
+        // Keep scrolling while the chart is on screen and has data, redrawing each time the line
+        // has moved about a pixel; with nothing to show, just check twice a second so an idle
+        // Graphs tab doesn't use the battery.
+        removeCallbacks(nextFrame)
         if (!paused && isShown) {
-            if (n > 0) postInvalidateOnAnimation() else postInvalidateDelayed(500)
+            postOnAnimationDelayed(nextFrame, if (n > 0) com.obdreader.app.obd.ChartPace.frameMs(windowMs, right - left) else 500L)
         }
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(nextFrame)
+        super.onDetachedFromWindow()
     }
 }

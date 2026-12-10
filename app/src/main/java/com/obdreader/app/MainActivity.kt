@@ -105,6 +105,8 @@ open class MainActivity : AppCompatActivity() {
     internal lateinit var graphRate: TextView
     internal lateinit var recordBtn: SkewButton
     internal lateinit var recordStatus: TextView
+    /** Record drive again on the Graphs tab, under Saved drives (shown while connected, like the Dashboard's). */
+    internal lateinit var graphRecordBtn: MaterialButton
     internal lateinit var shareReportBtn: MaterialButton
     internal val graphStrips = mutableListOf<GraphStripView>()
     internal var graphWindowMs = 30_000L
@@ -546,13 +548,22 @@ open class MainActivity : AppCompatActivity() {
                 launch { ObdSession.state.collect { render(it); onStateForPip(it) } }
                 launch {
                     // Live polling adds dozens of lines a second; redraw the log at most four
-                    // times a second, and only while it's open.
+                    // times a second, and only while it's open. Only the newest log is kept while
+                    // waiting (conflate), and the VIN is hidden in it once per redraw, away from
+                    // the screen's thread, rather than for every line that arrives.
                     combine(ObdSession.codeLog, ObdSession.log, logShown) { codes, lines, shown ->
-                        if (shown) com.obdreader.app.obd.VinPrivacy.scrubLog(ObdSession.fullLog(codes, lines), vinMode(), Exports.knownVins(this@MainActivity, ObdSession.state.value.vin)) else null
+                        if (shown) codes to lines else null
                     }
                         .conflate()
-                        .collect { lines ->
-                            if (lines != null) logText.text = styledLog(lines)
+                        .collect { log ->
+                            if (log != null) {
+                                val mode = vinMode()
+                                val vins = Exports.knownVins(this@MainActivity, ObdSession.state.value.vin)
+                                val lines = withContext(Dispatchers.Default) {
+                                    com.obdreader.app.obd.VinPrivacy.scrubLog(ObdSession.fullLog(log.first, log.second), mode, vins)
+                                }
+                                logText.text = styledLog(lines)
+                            }
                             delay(LOG_REFRESH_MS)
                         }
                 }
@@ -877,6 +888,7 @@ open class MainActivity : AppCompatActivity() {
             else -> getString(R.string.graphs_hint)
         })
         recordBtn.isEnabled = s.isConnected || LogRecorder.active.value != null
+        graphRecordBtn.isEnabled = recordBtn.isEnabled
         showRecordGroup(s.isConnected)
 
         if (s.phase != lastPhase) {
