@@ -72,7 +72,7 @@ jobs:
     if: needs.release.outputs.tag != ''
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.api == 37 }}
-    timeout-minutes: 130
+    timeout-minutes: 165
     strategy:
       fail-fast: false
       matrix:
@@ -97,11 +97,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Install and run on Android API ${{ matrix.api }}
-        # A normal run takes 45 to 90 minutes (Android 10 is the slowest, so the limit is 120). Android 17's emulator sometimes hangs instead of failing,
+        # A normal run takes 90 to 105 minutes (Android 10 is the slowest), but on a slow GitHub machine
+        # Android 10 has taken over two hours, so the limit is 150 (the WIP tour allows 160). Android 17's emulator sometimes hangs instead of failing,
         # which would hold up the reports from every other phone, so it gets a shorter limit. The limit
         # is on this step, not the job, so running out counts as that job failing (which Android 17 is
         # allowed to do) rather than cancelling the whole run.
-        timeout-minutes: ${{ matrix.api == 37 && 20 || 120 }}
+        timeout-minutes: ${{ matrix.api == 37 && 20 || 150 }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api == 37 && '37.0' || matrix.api }}
