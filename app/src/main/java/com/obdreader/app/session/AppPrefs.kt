@@ -26,6 +26,8 @@ object AppPrefs {
     const val HOST = "wifi_host"
     const val PORT = "wifi_port"
     const val AUTO_RECONNECT = "auto_reconnect"
+    /** "Faster live data": tell the adapter how many answers to expect on CAN cars ([com.obdreader.app.obd.ElmClient.fasterLiveData]). Off unless turned on. */
+    const val FASTER_LIVE_DATA = "faster_live_data"
     const val ALERTS = "alerts"
     const val UNITS_MPH = "units_mph"
     const val UNITS_FAHRENHEIT = "units_fahrenheit"
@@ -63,6 +65,8 @@ object AppPrefs {
 
     /** "Reconnect automatically": on unless the user turns it off. */
     fun autoReconnect(prefs: SharedPreferences): Boolean = prefs.getBoolean(AUTO_RECONNECT, true)
+
+    fun fasterLiveData(prefs: SharedPreferences): Boolean = prefs.getBoolean(FASTER_LIVE_DATA, false)
 
     fun recordReplies(prefs: SharedPreferences): Boolean = prefs.getBoolean(RECORD_REPLIES, false)
 

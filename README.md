@@ -55,6 +55,7 @@ After the first time, it reconnects by itself. Help is also inside the app, unde
 - **Day and night:** a day style and a night style in the same layout, switched at sunrise and sunset, with the phone's dark mode or by the light sensor. Only the colours change, never the layout.
 - **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style. You choose which readings it shows. Android Auto only shows apps installed from Google Play, and OBD2 Reader isn't on Google Play, so it doesn't appear there: [see why](#android-auto).
 - **Picture-in-picture (optional):** keep your readings in a small window over other apps.
+- **Faster live data (optional):** on newer cars that use CAN, readings can update more often. Off to start with; turn it on under **Diagnostics → Car and connection**.
 - **Home-screen widget:** live readings while connected, the last drive and battery reading when not.
 - **Alerts:** a hot engine, a battery not charging, or a new trouble code mid-drive. New codes notify quietly.
 
