@@ -133,6 +133,16 @@ class FasterLiveDataTest {
     }
 
     @Test
+    fun theCountComesOffForEverythingThatReadsRequests() {
+        assertEquals("010C", ElmParser.withoutAnswerCount("010C1"))
+        assertEquals("010C0DA6", ElmParser.withoutAnswerCount("010C0DA62"))
+        assertEquals("010C", ElmParser.withoutAnswerCount("010C"))
+        assertEquals("ATSP6", ElmParser.withoutAnswerCount("ATSP6"))
+        assertEquals("22F190", ElmParser.withoutAnswerCount("22F190"))
+        assertEquals("0902", ElmParser.withoutAnswerCount("0902"))
+    }
+
+    @Test
     fun framesAreCountedFromTheReply() {
         assertEquals(1, ElmParser.frameCount(listOf("410C1AF8")))
         assertEquals(2, ElmParser.frameCount(listOf("410C1AF8", "410C1AF0")))

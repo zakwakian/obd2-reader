@@ -90,7 +90,8 @@ object VinPrivacy {
 
     /** A request ("01A6", "010C0DA6", "22DD01") that asks for the odometer: one of [ODOMETER_REQUESTS], or a standard request that includes PID A6, alone or with others. */
     fun isOdometerCommand(command: String): Boolean {
-        val cmd = command.replace(" ", "").uppercase(java.util.Locale.US)
+        // A counted live request (Faster live data, "01A61") asks for the same readings.
+        val cmd = ElmParser.withoutAnswerCount(command.replace(" ", "").uppercase(java.util.Locale.US))
         if (cmd in ODOMETER_REQUESTS) return true
         return cmd.startsWith("01") && cmd.length >= 4 && cmd.length % 2 == 0 && "A6" in cmd.drop(2).chunked(2)
     }

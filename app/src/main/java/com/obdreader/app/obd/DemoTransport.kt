@@ -41,10 +41,8 @@ class DemoTransport(
     override fun exchange(command: String, timeoutMs: Long): String {
         if (!open) throw java.io.IOException("Demo disconnected")
         Thread.sleep(25)
-        val typed = command.uppercase(Locale.US).replace(" ", "")
-        // "Faster live data" adds how many answers to expect (one hex digit) to live requests,
-        // which makes them an odd length. The demo car answers at once either way.
-        val cmd = if (typed.startsWith("01") && typed.length >= 5 && typed.length % 2 == 1) typed.dropLast(1) else typed
+        // "Faster live data" adds how many answers to expect to live requests; the demo car answers at once either way.
+        val cmd = ElmParser.withoutAnswerCount(command.uppercase(Locale.US).replace(" ", ""))
         val body = when {
             cmd == "ATZ" -> "\r\rELM327 v1.5"
             cmd == "ATI" -> "ELM327 v1.5"
