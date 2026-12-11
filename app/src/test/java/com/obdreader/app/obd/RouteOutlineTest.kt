@@ -85,6 +85,10 @@ class RouteOutlineTest {
         assertNull(RouteOutline.decode(text + "abc,def\n", 1, 2))
         assertNull(RouteOutline.decode(text + "95.0,10.0\n", 1, 2))
         assertNull(RouteOutline.decode(text.replace("stats=", "stats=1,2,"), 1, 2))
+        assertNull(RouteOutline.decode(text.replace("stats=", "stats=-5"), 1, 2))
+        assertNull(RouteOutline.decode(text + "NaN,10.0\n", 1, 2))
+        val noRoute = RouteOutline.encode(RouteOutline.of(listOf("Time,Seconds,Speed (km/h)", "t,0,0", "t,1,10", "t,2,20")), 1, 2)!!
+        assertNull(RouteOutline.decode(noRoute.replace(Regex("stats=.*"), "stats=1,1,0,NaN,"), 1, 2))
     }
 
     @Test

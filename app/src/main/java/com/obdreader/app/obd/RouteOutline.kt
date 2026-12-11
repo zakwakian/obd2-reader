@@ -47,22 +47,26 @@ object RouteOutline {
      * version of the recording (another size or last change than [sourceLength] and [sourceModified]).
      */
     fun decode(text: String, sourceLength: Long, sourceModified: Long): Outline? {
-        val lines = text.split('\n')
-        if (lines.size < 3 || lines[0] != MAGIC) return null
-        if (lines[1] != "source=$sourceLength,$sourceModified") return null
-        if (!lines[2].startsWith("stats=")) return null
-        val statsText = lines[2].removePrefix("stats=")
+        val lines = text.lineSequence().iterator()
+        if (!lines.hasNext() || lines.next() != MAGIC) return null
+        if (!lines.hasNext() || lines.next() != "source=$sourceLength,$sourceModified") return null
+        if (!lines.hasNext()) return null
+        val statsLine = lines.next()
+        if (!statsLine.startsWith("stats=")) return null
+        val statsText = statsLine.removePrefix("stats=")
         val stats = if (statsText.isEmpty()) null else {
             val f = statsText.split(',')
             if (f.size != 5) return null
+            fun count(t: String) = t.toIntOrNull()?.takeIf { it >= 0 }
+            fun speed(t: String) = t.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
             RouteCompare.Stats(
-                f[0].toIntOrNull() ?: return null, f[1].toIntOrNull() ?: return null, f[2].toIntOrNull() ?: return null,
-                if (f[3].isEmpty()) null else f[3].toDoubleOrNull() ?: return null,
-                if (f[4].isEmpty()) null else f[4].toDoubleOrNull() ?: return null,
+                count(f[0]) ?: return null, count(f[1]) ?: return null, count(f[2]) ?: return null,
+                if (f[3].isEmpty()) null else speed(f[3]) ?: return null,
+                if (f[4].isEmpty()) null else speed(f[4]) ?: return null,
             )
         }
         val points = ArrayList<Pair<Double, Double>>()
-        for (line in lines.drop(3)) {
+        for (line in lines) {
             if (line.isEmpty()) continue
             if (points.size >= MAX_POINTS) return null
             val comma = line.indexOf(',')
