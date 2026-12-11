@@ -955,11 +955,11 @@ open class MainActivity : AppCompatActivity() {
                 when (key) {
                     RPM_KEY -> {
                         setRpm(value?.toFloat())
-                        if (value == null && s.isConnected) teleRpmText.showText("N/A")
+                        if (value == null && s.isConnected) teleRpmText?.showText("N/A")
                     }
                     SPEED_KEY -> {
                         setSpeed(Units.value(key, value)?.toFloat())
-                        if (value == null && s.isConnected) { decals[SPEED_KEY]?.setUnsupported(); teleSpeedText.showText("N/A") }
+                        if (value == null && s.isConnected) { decals[SPEED_KEY]?.setUnsupported(); teleSpeedText?.showText("N/A") }
                     }
                     else -> {
                         val shown = Units.value(key, value) // °F where chosen

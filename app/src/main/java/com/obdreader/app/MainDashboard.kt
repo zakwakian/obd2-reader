@@ -22,6 +22,8 @@ import com.obdreader.app.obd.Units
 import com.obdreader.app.session.LiveHistory
 import com.obdreader.app.session.ObdSession
 import com.obdreader.app.ui.Channels
+import com.obdreader.app.ui.CockpitRingView
+import com.obdreader.app.ui.CyberHudView
 import com.obdreader.app.ui.CyberChipView
 import com.obdreader.app.ui.DashLayout
 import com.obdreader.app.ui.DecalView
