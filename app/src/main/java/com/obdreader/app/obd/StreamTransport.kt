@@ -7,6 +7,10 @@ import java.io.OutputStream
 /**
  * Shared request/response logic for adapters that expose a plain byte stream
  * (Bluetooth Classic RFCOMM and Wi-Fi TCP).
+ *
+ * A background thread reads the stream as bytes arrive and hands them to a [PromptBuffer], so a
+ * command gets its reply the moment the adapter's '>' prompt comes in, without checking the link
+ * over and over while it waits.
  */
 abstract class StreamTransport : ObdTransport {
 
@@ -19,67 +23,87 @@ abstract class StreamTransport : ObdTransport {
     /** The most one reply may be, and the most leftover bytes dropped before a command ([MAX_REPLY_CHARS]). */
     protected open val maxReplyChars: Int = MAX_REPLY_CHARS
 
-    /** Set when a command timed out: its reply may still be on the way. */
-    @Volatile private var lateReplyOwed = false
+    /** Reads one connection's stream on its own thread, into its own buffer. */
+    private inner class Reader(val stream: InputStream) : Runnable {
+        val replies = PromptBuffer(lateReplyWaitMs, maxReplyChars)
+
+        /** Why the stream stopped, once it has. */
+        @Volatile var failure: String? = null
+
+        /** True from the moment a read returns bytes until they are in [replies]. */
+        @Volatile var handingOver = false
+
+        override fun run() {
+            val chunk = ByteArray(256)
+            try {
+                while (true) {
+                    val n = stream.read(chunk)
+                    if (n < 0) {
+                        failure = "Adapter closed the connection"
+                        break
+                    }
+                    if (n == 0) continue
+                    handingOver = true
+                    replies.append(chunk.copyOf(n))
+                    handingOver = false
+                }
+            } catch (e: IOException) {
+                failure = if (input !== stream) "Disconnected" else (e.message ?: "Adapter closed the connection")
+            } finally {
+                handingOver = false
+                replies.wake()
+            }
+        }
+
+        /** What a command waiting on this connection should fail with, if anything. */
+        fun problem(): String? = if (input !== stream) "Disconnected" else failure
+    }
+
+    @Volatile private var reader: Reader? = null
+
+    /** The reader for the current connection, started the first time a command is sent on it. */
+    @Synchronized
+    private fun readerFor(inp: InputStream): Reader {
+        reader?.let { if (it.stream === inp) return it }
+        val r = Reader(inp)
+        reader = r
+        Thread(r, "obd-adapter-reader").apply { isDaemon = true }.start()
+        return r
+    }
 
     override fun exchange(command: String, timeoutMs: Long): String {
         val inp = input ?: throw IOException("Not connected")
         val out = output ?: throw IOException("Not connected")
+        val r = readerFor(inp)
 
-        if (lateReplyOwed) {
-            lateReplyOwed = false
-            skipLateReply(inp)
-        }
-        // Discard anything else left over from a previous, timed-out command. An adapter that keeps
-        // sending would keep this loop going forever, so stop after a reply's worth of bytes.
-        var dropped = 0
-        while (inp.available() > 0) {
-            if (inp.read() < 0) throw IOException("Adapter closed the connection")
-            if (++dropped > maxReplyChars) throw IOException(TOO_MUCH_FROM_ADAPTER)
-        }
+        settle(r)
+        // Drops a timed-out command's late reply (waiting a moment for it) and anything else left
+        // over. An adapter that keeps sending fills the buffer and is refused.
+        r.replies.prepare { r.problem() }
 
         out.write((command + "\r").toByteArray(Charsets.US_ASCII))
         out.flush()
 
-        val response = StringBuilder()
-        val buffer = ByteArray(256)
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (input == null) throw IOException("Disconnected")
-            if (inp.available() > 0) {
-                val n = inp.read(buffer)
-                if (n < 0) throw IOException("Adapter closed the connection")
-                for (i in 0 until n) {
-                    val c = (buffer[i].toInt() and 0xFF).toChar()
-                    if (c == '>') return response.toString()
-                    if (response.length >= maxReplyChars) throw IOException(TOO_MUCH_FROM_ADAPTER)
-                    response.append(c)
-                }
-            } else {
-                Thread.sleep(8)
-            }
-        }
-        lateReplyOwed = true
-        throw AdapterTimeoutException("No reply to '$command'")
+        return r.replies.awaitReply(command, timeoutMs) { r.problem() }
     }
 
     /**
-     * Reads and drops a late reply, up to and including its prompt, waiting at most [lateReplyWaitMs]
-     * and dropping at most [maxReplyChars].
+     * Gives the reader a moment (at most [SETTLE_MS]) to take in bytes that are already waiting, so
+     * leftovers from before this command are dropped with the rest instead of read as its reply.
+     * Nearly always there are none and this returns at once.
      */
-    private fun skipLateReply(inp: InputStream) {
-        val deadline = System.currentTimeMillis() + lateReplyWaitMs
-        var dropped = 0
-        while (System.currentTimeMillis() < deadline) {
-            if (input == null) throw IOException("Disconnected")
-            if (inp.available() > 0) {
-                val c = inp.read()
-                if (c < 0) throw IOException("Adapter closed the connection")
-                if (c == '>'.code) return
-                if (++dropped > maxReplyChars) throw IOException(TOO_MUCH_FROM_ADAPTER)
-            } else {
-                Thread.sleep(8)
-            }
+    private fun settle(r: Reader) {
+        val deadline = System.currentTimeMillis() + SETTLE_MS
+        while (r.failure == null && (r.handingOver || availableOrZero(r.stream) > 0)) {
+            if (System.currentTimeMillis() >= deadline) return
+            Thread.sleep(1)
         }
+    }
+
+    private fun availableOrZero(stream: InputStream): Int =
+        try { stream.available() } catch (e: IOException) { 0 }
+
+    private companion object {
+        const val SETTLE_MS = 50L
     }
 }

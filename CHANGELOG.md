@@ -2,6 +2,11 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.31 (11 December 2026)
+- **Live data arrives sooner with Bluetooth and Wi-Fi adapters.** The app now picks up each answer from the adapter the moment it arrives, instead of checking for it every few thousandths of a second. Readings can update a little faster, and the phone does less work while it waits.
+- **A closed connection is noticed straight away.** If the adapter ends the connection while the app is waiting for an answer, the app now notices at once instead of waiting out the full time limit first.
+- **A quicker start after reconnecting.** If the adapter hadn't answered the last question before the connection dropped, the app no longer waits up to a second for that old answer once it has reconnected.
+
 ## 2.5.30 (10 December 2026)
 - **Record drive on the Graphs tab.** Once you're connected, Record drive now also shows on the Graphs tab, under Saved drives, so you can start or stop a recording while watching the graphs. It works just like the one on the Dashboard.
 - **Smoother graphs that use less battery.** The Graphs tab now redraws each chart only as often as its line moves, instead of on every screen refresh, and works out the numbers above each chart only when they change. The line scrolls just as smoothly.
