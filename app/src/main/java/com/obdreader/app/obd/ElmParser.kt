@@ -55,6 +55,16 @@ object ElmParser {
         }
     }
 
+    /**
+     * How many CAN frames a reply came in (headers off): each "N:" line of a multi-frame answer is
+     * one, and so is each single-frame answer line. The length line before a multi-frame answer
+     * ("00E") and messages such as NO DATA aren't frames.
+     */
+    fun frameCount(lines: List<String>): Int = lines.count { line ->
+        val compact = line.replace(" ", "")
+        FRAME.containsMatchIn(compact) || (hexOnly(compact)?.let { it.length % 2 == 0 } ?: false)
+    }
+
     private fun dataAfter(payload: String, header: String): String? {
         var idx = payload.indexOf(header)
         while (idx >= 0 && idx % 2 != 0) idx = payload.indexOf(header, idx + 1)

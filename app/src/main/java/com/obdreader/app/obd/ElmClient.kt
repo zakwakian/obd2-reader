@@ -21,6 +21,23 @@ class ElmClient(
     var isCan: Boolean = false
         private set
 
+    /**
+     * "Faster live data" (off unless the user turns it on). On CAN cars, live readings then tell the
+     * adapter how many answers to wait for (a digit after the request, ELM327 v1.3 and newer), so it
+     * hands them over as soon as they're in instead of waiting to see whether more modules answer.
+     * Read before each live request, so switching it applies straight away.
+     */
+    var fasterLiveData: () -> Boolean = { false }
+
+    /** What a live request got the normal way: how many frames came back and how many readings they held. */
+    private data class Learned(val frames: Int, val readings: Int)
+
+    /** Per live request, what it got the normal way, or [NOT_COUNTED] if counting doesn't suit it. */
+    private val learned = HashMap<String, Learned>()
+
+    /** Live requests whose counted reply came back short (an adapter that doesn't count properly). */
+    private var countMisses = 0
+
     suspend fun command(cmd: String, timeoutMs: Long = 3000): List<String> = mutex.withLock { send(cmd, timeoutMs) }
 
     /**
@@ -182,7 +199,11 @@ class ElmClient(
     }
 
     suspend fun readPid(pid: Pid): Double? {
-        val bytes = ElmParser.extractData(command("01" + pid.hex), "41" + pid.hex) ?: return null
+        val header = "41" + pid.hex
+        val lines = live("01" + pid.hex) { got ->
+            if ((ElmParser.extractData(got, header)?.size ?: 0) >= pid.bytes) 1 else 0
+        }
+        val bytes = ElmParser.extractData(lines, header) ?: return null
         if (bytes.size < pid.bytes) return null
         return pid.decode(bytes).takeIf { !it.isNaN() }
     }
@@ -193,8 +214,9 @@ class ElmClient(
      */
     suspend fun readPids(pids: List<Pid>): Map<Pid, Double> {
         require(pids.size in 1..MAX_MULTI_PIDS)
-        val lines = command("01" + pids.joinToString("") { it.hex })
-        val raw = ElmParser.parseMultiPid(lines, pids.associate { it.number to it.bytes })
+        val lengths = pids.associate { it.number to it.bytes }
+        val lines = live("01" + pids.joinToString("") { it.hex }) { ElmParser.parseMultiPid(it, lengths).size }
+        val raw = ElmParser.parseMultiPid(lines, lengths)
         // NaN means the answer says the reading isn't there (an exhaust bank with no sensor fitted).
         return pids.mapNotNull { p -> raw[p.number]?.let { p to p.decode(it) }?.takeIf { !it.second.isNaN() } }.toMap()
     }
@@ -246,12 +268,54 @@ class ElmClient(
         return FreezeFrame(code, readings, fuel)
     }
 
+    /**
+     * Sends a live-data [request]. With [fasterLiveData] on, on a CAN car, the first time a request
+     * is sent it goes the normal way, and the app notes how many frames came back and how many
+     * readings they held ([readings] counts them). After that it goes with the frame count added,
+     * so the adapter can hand the answer over as soon as it's in. If a counted answer ever holds
+     * fewer readings, the request is sent again the normal way at once: if that one has more, the
+     * request stops being counted (and after [MAX_COUNT_MISSES] such requests, none are). So a
+     * reading is never lost to the count; at worst one request takes twice as long.
+     */
+    private suspend fun live(request: String, readings: (List<String>) -> Int): List<String> {
+        if (!isCan || countMisses >= MAX_COUNT_MISSES || !fasterLiveData()) return command(request)
+        val known = learned[request]
+        if (known == null) {
+            val lines = command(request)
+            val frames = ElmParser.frameCount(lines)
+            val found = readings(lines)
+            // Only learnt from a full answer; a single hex digit can count up to 15 frames.
+            if (found > 0) learned[request] = if (frames in 1..15) Learned(frames, found) else NOT_COUNTED
+            return lines
+        }
+        if (known === NOT_COUNTED) return command(request)
+        val counted = try {
+            command(request + Integer.toHexString(known.frames).uppercase(Locale.US))
+        } catch (e: AdapterTimeoutException) {
+            emptyList()
+        }
+        val countedReadings = readings(counted)
+        if (countedReadings >= known.readings) return counted
+        val normal = command(request)
+        if (readings(normal) > countedReadings) {
+            learned[request] = NOT_COUNTED
+            countMisses++
+            logger("= Faster live data doesn't suit this request on this adapter, so it's sent the normal way")
+        }
+        return normal
+    }
+
     /** Asks the car whether it's awake (used while waiting for the ignition). */
     suspend fun probe(): Boolean = ElmParser.extractData(command("0100", 2000), "4100") != null
 
     companion object {
         /** The most PIDs a CAN car answers in one mode 01 request. */
         const val MAX_MULTI_PIDS = 6
+
+        /** After this many live requests come back short when counted, counting stops for the connection. */
+        const val MAX_COUNT_MISSES = 3
+
+        private val NOT_COUNTED = Learned(0, 0)
     }
 
     /** "ISO 15765-4 CAN (11-bit, 500 kbaud)" becomes "CAN 11-bit, 500 kbaud"; other names are already short. */

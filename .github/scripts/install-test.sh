@@ -425,7 +425,7 @@ PY
   log "diagnostics sections: opened $opened"
   for k in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 540 700 540 2000 120; done; sleep 1
   # Each section lists its rows in alphabetical order (Your car stays first), and Alerts is under Deeper checks. Top section first: find_scrolled only scrolls down.
-  if find_scrolled 'Your car · Adapter log · Hide VIN · Protocol · Reconnect automatically' "$OUT/ui-order.xml"; then log "diagnostics sections: Your car first"
+  if find_scrolled 'Your car · Adapter log · Faster live data · Hide VIN · Protocol · Reconnect automatically' "$OUT/ui-order.xml"; then log "diagnostics sections: Your car first"
   else log "diagnostics sections: FAILED (Your car not first, or Car and connection not in order)"; FAIL=1; fi
   if find_scrolled 'Alerts · Code history · Codes from other modules · Codes recently cleared? · Custom readings' "$OUT/ui-order.xml"; then log "diagnostics sections: in alphabetical order, Alerts under Deeper checks"
   else log "diagnostics sections: FAILED (Deeper checks not in order, or Alerts not in it)"; FAIL=1; fi
@@ -1658,6 +1658,11 @@ if adb shell pm list features 2>/dev/null | grep -q picture_in_picture; then
   diag_top
   if tap_scrolled "Picture-in-picture"; then PIPON=yes; sleep 1; shot 13c-pip-switch; else log "picture-in-picture: FAILED (switch not found)"; FAIL=1; fi
 fi
+# Faster live data: switch it on. The demo car is on CAN, so the rest of the tour's live readings
+# (Dashboard readouts, graphs, Android Auto) go with the count added; they must all still show.
+diag_top
+if tap_scrolled "Faster live data"; then sleep 1; shot 13d-faster-live-data; log "faster live data: switched on"
+else log "faster live data: FAILED (switch not found)"; FAIL=1; fi
 # Dashboard readouts: swap fuel for intake air, and the Dashboard shows it.
 diag_top
 if tap_scrolled "Dashboard readouts" && tap_contains "Readout 2" && { sleep 1; shot 11a-readout-picker; true; } && tap_text "Intake air" && tap_text "Save"; then

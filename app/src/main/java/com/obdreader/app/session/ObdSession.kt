@@ -312,6 +312,7 @@ object ObdSession {
         val prefs = AppPrefs.of(app)
         transport = t
         val c = ElmClient(t) { line -> appendLog(line) }
+        c.fasterLiveData = { AppPrefs.fasterLiveData(prefs) }
         try {
             withContext(Dispatchers.IO) { t.open() }
         } catch (e: ObdException) {

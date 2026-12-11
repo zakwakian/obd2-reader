@@ -459,6 +459,15 @@ open class MainActivity : AppCompatActivity() {
             setOnClickListener { findViewById<MaterialSwitch>(R.id.reconnectSwitch).toggle() }
             readAsSwitch(findViewById(R.id.reconnectSwitch))
         }
+        findViewById<MaterialSwitch>(R.id.fasterSwitch).apply {
+            isChecked = AppPrefs.fasterLiveData(prefs)
+            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(AppPrefs.FASTER_LIVE_DATA, on).apply() }
+        }
+        findViewById<View>(R.id.fasterRow).apply {
+            background = panelBackground()
+            setOnClickListener { findViewById<MaterialSwitch>(R.id.fasterSwitch).toggle() }
+            readAsSwitch(findViewById(R.id.fasterSwitch))
+        }
         findViewById<MaterialSwitch>(R.id.pipSwitch).apply {
             isChecked = prefs.getBoolean(PREF_PIP, false)
             setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(PREF_PIP, on).apply(); updatePipParams() }
