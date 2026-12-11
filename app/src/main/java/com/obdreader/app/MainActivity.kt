@@ -323,7 +323,11 @@ open class MainActivity : AppCompatActivity() {
             if (adapter?.isEnabled == true) action?.invoke(adapter)
         }
 
+    /** How long each step of building the screen took, logged once per start (the test tour reads it). */
+    private val startSteps = StartSteps()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        startSteps.begin()
         // Debug builds: the install test opens the app in a given style (demo_style=<id>), with day and night off.
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && savedInstanceState == null) {
             intent?.getStringExtra("demo_style")?.let { id ->
@@ -346,7 +350,9 @@ open class MainActivity : AppCompatActivity() {
             isAppearanceLightStatusBars = lightTheme
             isAppearanceLightNavigationBars = lightTheme
         }
+        startSteps.mark("theme")
         setContentView(R.layout.activity_main)
+        startSteps.mark("layout")
         findViewById<View>(R.id.root).applyTitleFonts()
         fadeFromLastStyle()
 
@@ -400,7 +406,9 @@ open class MainActivity : AppCompatActivity() {
         logText = findViewById(R.id.logText)
         logToggle = findViewById(R.id.logToggle)
 
+        startSteps.mark("views")
         setupDashboard()
+        startSteps.mark("dashboard")
         // After setupDashboard: Digital cockpit and Cyberpunk give the root their glow there.
         findViewById<com.obdreader.app.ui.StatusBarScrim>(R.id.statusScrim).backdropOf = findViewById(R.id.root)
         applyRedline()
@@ -518,13 +526,17 @@ open class MainActivity : AppCompatActivity() {
             background = panelBackground()
             setOnClickListener { runCarScan() }
         }
+        startSteps.mark("settings")
         setupDeeperChecks()
+        startSteps.mark("deeper checks")
         findViewById<View>(R.id.slotsRow).apply {
             background = panelBackground()
             setOnClickListener { showSlotPicker(slots.toMutableList()) }
         }
         setupGroups()
+        startSteps.mark("sections")
         setupGraphs()
+        startSteps.mark("graphs")
         setupScore()
         // Drawn again in another style while connected: the traces carry on from the last 30 seconds.
         seedDashTraces()
@@ -598,6 +610,8 @@ open class MainActivity : AppCompatActivity() {
 
         // Reconnect to the last adapter by itself when the app opens (if that's switched on).
         if (savedInstanceState == null) ObdSession.autoConnect(this)
+        startSteps.mark("rest")
+        startSteps.log()
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
