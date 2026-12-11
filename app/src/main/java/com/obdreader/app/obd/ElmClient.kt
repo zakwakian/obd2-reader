@@ -33,10 +33,10 @@ class ElmClient(
     private data class Learned(val frames: Int, val readings: Int)
 
     /** Per live request, what it got the normal way, or [NOT_COUNTED] if counting doesn't suit it. */
-    private val learned = HashMap<String, Learned>()
+    private val learned = java.util.concurrent.ConcurrentHashMap<String, Learned>()
 
     /** Live requests whose counted reply came back short (an adapter that doesn't count properly). */
-    private var countMisses = 0
+    @Volatile private var countMisses = 0
 
     suspend fun command(cmd: String, timeoutMs: Long = 3000): List<String> = mutex.withLock { send(cmd, timeoutMs) }
 

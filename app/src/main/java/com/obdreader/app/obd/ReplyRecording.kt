@@ -73,7 +73,9 @@ object ReplyRecording {
     /** Replies to odometer requests ([VinPrivacy.isOdometerCommand]): hidden like the VIN, so replay gets no answer for them. */
     const val ODOMETER_HIDDEN = "(odometer hidden)"
 
-    fun normalize(command: String): String = command.replace(" ", "").uppercase(Locale.US)
+    fun normalize(command: String): String =
+        // A counted live request (Faster live data, "010C1") is kept and replayed as the plain one.
+        ElmParser.withoutAnswerCount(command.replace(" ", "").uppercase(Locale.US))
 
     /** True when this reply has to be hidden: it answers a VIN request, or its bytes spell a VIN. */
     fun holdsVin(command: String, lines: List<String>, known: Collection<String>): Boolean {

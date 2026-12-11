@@ -102,6 +102,25 @@ class ReplyRecordingTest {
     }
 
     @Test
+    fun countedOdometerRepliesAreHiddenAndReplayedAsThePlainRequest() {
+        // Faster live data adds how many answers to expect ("01A61"): recorded as the plain request.
+        val rec = ReplyRecording.Recording(null, null, null, listOf(
+            ReplyRecording.Exchange("01A61", listOf("41A60032D0A4")),
+            ReplyRecording.Exchange("010CA62", listOf("410C1AF8A60032D0A4")),
+            ReplyRecording.Exchange("010C1", listOf("410C1AF8")),
+        ))
+        val hidden = ReplyRecording.encode(rec, showVin = false)
+        assertFalse(hidden.contains("32D0A4"))
+        assertTrue(hidden.contains("> 01A6\n< ${ReplyRecording.ODOMETER_HIDDEN}\n"))
+        assertTrue(hidden.contains("> 010CA6\n< ${ReplyRecording.ODOMETER_HIDDEN}\n"))
+        val r = ReplayTransport(ReplyRecording.parse(hidden), "test")
+        r.open()
+        // Replayed whether it's asked for counted or not.
+        assertEquals(listOf("410C1AF8"), ElmParser.cleanLines(r.exchange("010C", 1000), "010C"))
+        assertEquals(listOf("410C1AF8"), ElmParser.cleanLines(r.exchange("010C1", 1000), "010C1"))
+    }
+
+    @Test
     fun odometerRepliesAreHidden() {
         val rec = ReplyRecording.Recording(null, null, null, listOf(
             ReplyRecording.Exchange("ATSH7E0", listOf("OK")),
