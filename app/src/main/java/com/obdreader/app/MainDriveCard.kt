@@ -236,6 +236,8 @@ internal fun MainActivity.routeOutline(f: java.io.File): com.obdreader.app.obd.R
     if (LogRecorder.active.value?.file != f) {
         com.obdreader.app.obd.RouteOutline.encode(outline, length, modified)?.let { text ->
             try { side.writeText(text) } catch (e: java.io.IOException) { side.delete() }
+            // Deleted while it was being read: no outline is left behind for it.
+            if (!f.exists()) side.delete()
         }
     }
     return outline
