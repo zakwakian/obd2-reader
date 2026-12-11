@@ -3,7 +3,7 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.5.31 (11 December 2026)
-- **Live data arrives sooner with Bluetooth and Wi-Fi adapters.** The app now picks up each answer from the adapter the moment it arrives, instead of checking for it every few thousandths of a second. Readings can update a little faster, and the phone does less work while it waits.
+- **Live data arrives sooner with most Bluetooth adapters and Wi-Fi adapters.** The app now picks up each answer from the adapter the moment it arrives, instead of checking for it every few thousandths of a second. Readings can update a little faster, and the phone does less work while it waits. (Bluetooth LE adapters, such as the Veepeak OBDCheck BLE+, already worked this way.)
 - **A closed connection is noticed straight away.** If the adapter ends the connection while the app is waiting for an answer, the app now notices at once instead of waiting out the full time limit first.
 - **A quicker start after reconnecting.** If the adapter hadn't answered the last question before the connection dropped, the app no longer waits up to a second for that old answer once it has reconnected.
 

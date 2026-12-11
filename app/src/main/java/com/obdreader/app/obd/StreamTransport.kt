@@ -44,7 +44,7 @@ abstract class StreamTransport : ObdTransport {
                     }
                     if (n == 0) continue
                     handingOver = true
-                    replies.append(chunk.copyOf(n))
+                    replies.append(chunk, n)
                     handingOver = false
                 }
             } catch (e: IOException) {
