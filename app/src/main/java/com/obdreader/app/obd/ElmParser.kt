@@ -55,6 +55,24 @@ object ElmParser {
         }
     }
 
+    /**
+     * A live request with "how many answers to expect" added (Faster live data: "010C1",
+     * "010C0DA62"), without that last digit; any other command as it is. Live requests are "01"
+     * and whole bytes, so only the count makes one an odd length. Takes a compact, upper-case command.
+     */
+    fun withoutAnswerCount(cmd: String): String =
+        if (cmd.startsWith("01") && cmd.length >= 5 && cmd.length % 2 == 1 && cmd.all { it in '0'..'9' || it in 'A'..'F' }) cmd.dropLast(1) else cmd
+
+    /**
+     * How many CAN frames a reply came in (headers off): each "N:" line of a multi-frame answer is
+     * one, and so is each single-frame answer line. The length line before a multi-frame answer
+     * ("00E") and messages such as NO DATA aren't frames.
+     */
+    fun frameCount(lines: List<String>): Int = lines.count { line ->
+        val compact = line.replace(" ", "")
+        FRAME.containsMatchIn(compact) || (hexOnly(compact)?.let { it.length % 2 == 0 } ?: false)
+    }
+
     private fun dataAfter(payload: String, header: String): String? {
         var idx = payload.indexOf(header)
         while (idx >= 0 && idx % 2 != 0) idx = payload.indexOf(header, idx + 1)

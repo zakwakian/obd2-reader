@@ -82,6 +82,25 @@ class VinPrivacyTest {
         assertFalse(out.any { demoVin.takeLast(6) in it })
     }
 
+    @Test fun countedRequestsLoseTheOdometerToo() {
+        // Faster live data adds how many answers to expect: "01A6" goes as "01A61".
+        assertTrue(VinPrivacy.isOdometerCommand("01A61"))
+        assertTrue(VinPrivacy.isOdometerCommand("010DA62"))
+        assertTrue(VinPrivacy.isOdometerCommand("01 0C 0D A6 1"))
+        assertFalse(VinPrivacy.isOdometerCommand("010C1"))
+        val log = listOf(
+            "> 01A61  < 7E8 06 41 A6 00 0C D9 12",
+            "> 010DA62  < 0: 41 0D 3C A6 00 | 1: 32 D0 A4",
+            "> 010C1  < 410C1AF8",
+        )
+        for (mode in listOf(VinPrivacy.Mode.PARTIAL, VinPrivacy.Mode.HIDDEN)) {
+            val out = VinPrivacy.scrubLog(log, mode)
+            assertEquals("> 01A61  < (reply hidden: it holds the odometer)", out[0])
+            assertEquals("> 010DA62  < (reply hidden: it holds the odometer)", out[1])
+            assertEquals(log[2], out[2])
+        }
+    }
+
     @Test fun adapterLogLosesTheOdometer() {
         val log = listOf(
             "> 01A6  < 41A60032D0A4",

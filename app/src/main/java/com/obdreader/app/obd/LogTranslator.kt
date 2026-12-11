@@ -24,7 +24,7 @@ object LogTranslator {
     )
 
     fun describe(command: String, lines: List<String>): String? {
-        val cmd = command.replace(" ", "").uppercase(Locale.US)
+        val cmd = ElmParser.withoutAnswerCount(command.replace(" ", "").uppercase(Locale.US))
         ElmParser.errorIn(lines)?.let { return error(it.trim().uppercase(Locale.US), cmd) }
         val reply = lines.firstOrNull()?.trim().orEmpty()
         return when {

@@ -26,14 +26,14 @@ class PromptBuffer(
     private var lateReplyOwed = false
     private var tooMuch = false
 
-    /** Adds bytes the adapter sent. */
-    fun append(bytes: ByteArray) = lock.withLock {
-        for (b in bytes) {
+    /** Adds the first [count] bytes of [bytes], which the adapter sent. */
+    fun append(bytes: ByteArray, count: Int = bytes.size) = lock.withLock {
+        for (i in 0 until count) {
             if (rx.length >= maxChars) {
                 rx.setLength(0)
                 tooMuch = true
             }
-            rx.append((b.toInt() and 0xFF).toChar())
+            rx.append((bytes[i].toInt() and 0xFF).toChar())
         }
         arrived.signalAll()
     }
