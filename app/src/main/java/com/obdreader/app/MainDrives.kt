@@ -96,6 +96,8 @@ internal fun MainActivity.showDriveActions(file: java.io.File) {
                     .setMessage(R.string.saved_drive_delete_text)
                     .setPositiveButton(R.string.history_delete) { _, _ ->
                         file.delete()
+                        // Its route outline for "same route" goes with it.
+                        java.io.File(file.parentFile, com.obdreader.app.obd.RouteOutline.nameFor(file.name)).delete()
                         toast(getString(R.string.saved_drive_deleted))
                     }
                     .setNegativeButton(android.R.string.cancel, null).show()
