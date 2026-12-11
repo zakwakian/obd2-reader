@@ -1,0 +1,112 @@
+install: OK
+  versionCode=330 minSdk=26 targetSdk=34
+  versionName=2.5.31
+car picker: shown first
+engine list: opens on one tap
+open: OK
+record drive: hidden until connected
+button 'Connect': visible
+button 'Demo car': visible
+demo: started
+button 'Disconnect': visible (996px)
+connected: Demo car hidden, Disconnect full width (996px of 1080px)
+landscape: OK (Disconnect 1068px, dial 1068px)
+back to portrait: OK
+picture-in-picture: off to start with
+style Endurance: upright and sideways OK
+style Kerb: upright and sideways OK
+style Pit lane: upright and sideways OK
+style Drift: upright and sideways OK
+style Apex: upright and sideways OK
+style British racing: upright and sideways OK
+g-force: g-meter on Race telemetry
+trace through style change: back on Race telemetry (view list), shots taken
+diagnostics sections: opened 4
+diagnostics sections: Your car first
+diagnostics sections: in alphabetical order, Alerts under Deeper checks
+style Race telemetry: upright and sideways OK
+style Race telemetry day: upright and sideways OK
+style Digital cockpit: upright and sideways OK
+cockpit Connect after disconnect: bright (247)
+style Digital cockpit day: upright and sideways OK
+style Cyberpunk: upright and sideways OK
+style Cyberpunk day: upright and sideways OK
+style Retro digital: upright and sideways OK
+style Retro digital day: upright and sideways OK
+style Rally stage: upright and sideways OK
+style Rally stage night: upright and sideways OK
+style Hairline: upright and sideways OK
+style Hairline day: upright and sideways OK
+style Race telemetry: upright and sideways OK
+style Digital cockpit: upright and sideways OK
+style Cyberpunk: upright and sideways OK
+style Retro digital: upright and sideways OK
+style Rally stage: upright and sideways OK
+style Hairline: upright and sideways OK
+style Asphalt: upright and sideways OK
+trip summary: shown
+g-force: trip summary shows peaks
+share preview: shown
+share preview: enlarges on hold
+drive card: made
+performance timers: shown
+drive history: listed
+diagnostics: OK
+freeze frame: shown with P0133
+battery check: Lowest while starting 10.1 V
+code report: saved to Downloads
+VIN from the plate: shown, with the car's own
+VIN tap to show (asphalt): whole VIN shown
+VIN tap to show (asphalt): hidden again by a second tap
+VIN details (asphalt): shown from the data in the app
+VIN details (asphalt): car choice filled in
+  app: VIN details: 13 found in 552 ms
+record and replay (asphalt): sheet shown
+graph lists (asphalt): shown
+record and replay (pit-lane): sheet shown
+graph lists (pit-lane): shown
+ev battery (pit-lane): not shown (screenshot only, not a failure)
+record and replay: replay not checked (release build)
+updates: GitHub checked (latest build 322, installed 330)
+updates: changes since this version shown
+graphs: OK
+graph order: changed (order: 0D,0C,11)
+graph order: dragged (order: 0D,0C,11)
+record drive: on Graphs under Saved drives while connected
+record drive: on the Dashboard while connected
+route: saved with the recording
+drive card: route outline (50 points)
+same route: compared with last time (Time 53 s quicker)
+status bar strip: page text hidden behind it
+saved drives: Delete asks first
+video overlay: made (11194143 bytes, ? s)
+car scan: shown
+readiness: readiness: 1 of 7 not complete yet
+self-tests: self-tests: 8
+modules: modules: Engine computer (PCM)=P0133,P0171; Transmission (TCM)=none; ABS and stability control=C1145-1C; Body / general 
+enhanced: enhanced: tried 11, answered Transmission fluid temperature=82.0 °C, Oil life remaining=65%, Odometer=123,456 km, 12-vo
+ev-battery: ev battery: 5B not listed, maker tried 0, answered none
+module information: ABS part number read
+module search: found Module at 7A0
+second network: cluster code read
+app icon: switched to Cobalt and back, app reopened each time
+widget: offered to the home screen
+widget readings: RPM chosen first
+android auto readings: Boost chosen first
+swipe down: one sheet at a time
+report a problem: form opened (version 2.5.31)
+faster live data: switched on
+dashboard readouts: intake air shown
+odometer readout: not seen in the screen dump (screenshot only)
+units: mph and °F saved
+alerts channel: created
+still running after tour: OK
+day and night: switched with the phone's dark mode and back (day/night: pitlane -> asphalt day/night: asphalt -> pitlane )
+back up and restore: saved and restored (restored 22 settings, 2 drives added, 0 already there)
+swipe between tabs: OK
+screen stays on while open: OK
+minimised: still running
+picture-in-picture: floated on Home and back, still connected (pinned=5)
+closed from Recents: not checked (couldn't swipe the app away on this emulator)
+crashes: none
+smoke: all passed

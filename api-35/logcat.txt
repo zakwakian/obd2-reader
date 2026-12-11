@@ -1,0 +1,107 @@
+--------- beginning of main
+12-11 17:49:22.453  1209  1914 D OverviewCommandHelper: adding command type: 4
+12-11 17:49:22.453  1209  1209 D OverviewCommandHelper: executeCommand: CommandInfo(type=4, createTime=5853075, mActiveCallbacks=null) - visibleRecentsView: null
+12-11 17:49:22.454  1209  1209 D StateManager: goToState - fromState: Normal, toState: Overview, partial trace:
+12-11 17:49:22.454  1209  1209 D StateManager: 	at com.android.quickstep.LauncherActivityInterface.switchToRecentsIfVisible(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:39)
+12-11 17:49:22.454  1209  1209 D StateManager: 	at com.android.quickstep.OverviewCommandHelper.executeCommand(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:207)
+12-11 17:49:22.454  1209  1209 D StateManager: 	at com.android.quickstep.OverviewCommandHelper.executeNext(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:26)
+12-11 17:49:22.454  1209  1209 D StateManager: onStateTransitionStart - state: Overview
+12-11 17:49:22.455  1209  1209 D StateManager: onStateTransitionEnd - state: Overview
+12-11 17:49:22.456  1209  1209 D OverviewCommandHelper: switching to Overview state - onAnimationEnd: CommandInfo(type=4, createTime=5853075, mActiveCallbacks=null)
+12-11 17:49:22.456  1209  1209 D OverviewCommandHelper: scheduleNextTask called: CommandInfo(type=4, createTime=5853075, mActiveCallbacks=null)
+12-11 17:49:22.456  1209  1209 D OverviewCommandHelper: executeNext - mPendingCommands is empty
+12-11 17:49:22.456  1209  1209 D OverviewCommandHelper: switching to Overview state - waiting: CommandInfo(type=4, createTime=5853075, mActiveCallbacks=null)
+12-11 17:49:22.456  1209  1209 D OverviewCommandHelper: executeNext cmd type: CommandInfo(type=4, createTime=5853075, mActiveCallbacks=null), result: false
+--------- beginning of system
+12-11 17:49:22.458   561   582 D AutofillManagerService: Close system dialogs
+12-11 17:49:22.460   913   913 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-11 17:49:22.473  1209  1622 D EGL_emulation: app_time_stats: avg=1338.01ms min=685.04ms max=1990.99ms count=2
+12-11 17:49:22.480  1209  1209 D RecentsView: applyLoadPlan - taskGroups: []
+12-11 17:49:22.572  3192  3229 D EGL_emulation: app_time_stats: avg=40.94ms min=1.96ms max=89.88ms count=24
+12-11 17:49:22.769  1209  1622 D EGL_emulation: app_time_stats: avg=525.03ms min=59.81ms max=2679.52ms count=6
+12-11 17:49:23.070   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:23.580  3192  3229 D EGL_emulation: app_time_stats: avg=36.19ms min=3.98ms max=162.36ms count=26
+12-11 17:49:24.071   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:24.597  3192  3229 D EGL_emulation: app_time_stats: avg=39.09ms min=21.34ms max=83.97ms count=26
+12-11 17:49:25.072   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:25.540  5059  5059 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-11 17:49:25.540  5059  5059 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-11 17:49:25.560   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-11 17:49:25.561  5059  5060 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-11 17:49:25.720     0     0 I servicemanager: Caller(pid=5059,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-11 17:49:25.600  3192  3229 D EGL_emulation: app_time_stats: avg=41.75ms min=13.58ms max=117.38ms count=24
+12-11 17:49:25.827  1209  1209 D b/318590728: onInterceptTouchEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1300.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=5856447, downTime=5856447, deviceId=-1, source=0x1002, displayId=0, eventId=-610513113 }
+12-11 17:49:26.072   561  2016 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:26.613  3192  3229 D EGL_emulation: app_time_stats: avg=38.05ms min=11.87ms max=100.16ms count=26
+12-11 17:49:27.071   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:27.630  3192  3229 D EGL_emulation: app_time_stats: avg=34.98ms min=8.74ms max=100.27ms count=28
+12-11 17:49:28.072   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:28.507  1482  1803 I BistoHotwordHelper: (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+12-11 17:49:28.647  3192  3229 D EGL_emulation: app_time_stats: avg=39.53ms min=13.14ms max=100.36ms count=25
+12-11 17:49:29.073   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:29.663  3192  3229 D EGL_emulation: app_time_stats: avg=59.26ms min=16.69ms max=100.29ms count=17
+12-11 17:49:29.726   561   666 D ActivityManager: freezing 6609 com.google.android.apps.messaging
+12-11 17:49:30.073   561  2130 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-11 17:49:30.157  5068  5068 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-11 17:49:30.158  5068  5068 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-11 17:49:30.181   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-11 17:49:30.182  5068  5069 I Gralloc4: mapper 4.x is not supported
+12-11 17:49:30.337     0     0 I servicemanager: Caller(pid=5068,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-11 17:49:30.475   561   582 D AutofillManagerService: Close system dialogs
+12-11 17:49:30.476   561   583 W ActivityTaskManager: callingPackage for (uid=-1, pid=0) has no WPC
+12-11 17:49:30.476   561   583 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-11 17:49:30.476   561   583 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-11 17:49:30.476   561   583 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-11 17:49:30.476   561   583 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-11 17:49:30.476   561   583 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-11 17:49:30.477   913   913 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-11 17:49:30.477   561   583 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10178, packageName = null, attributionTag = null, token = android.os.Binder@4d33ef9, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-11 17:49:30.480   561   583 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-11 17:49:30.480  1209  1209 W SplitSelectStateCtor: Missing session instanceIds
+12-11 17:49:30.480  1209  1209 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-11 17:49:30.480   913  1136 D KeyguardService: setOccluded(false)
+12-11 17:49:30.480   913  1136 D KeyguardViewMediator: setOccluded(false)
+12-11 17:49:30.480  1209  1209 D StateManager: goToState - fromState: Overview, toState: Normal, partial trace:
+12-11 17:49:30.480  1209  1209 D StateManager: 	at com.android.launcher3.Launcher.onNewIntent(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:118)
+12-11 17:49:30.480  1209  1209 D StateManager: 	at com.android.launcher3.uioverrides.QuickstepLauncher.onNewIntent(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:1)
+12-11 17:49:30.480  1209  1209 D StateManager: 	at android.app.Activity.onNewIntent(Activity.java:2418)
+12-11 17:49:30.480  1209  1209 D StateManager: onStateTransitionStart - state: Normal
+12-11 17:49:30.481   913   913 D KeyguardViewMediator: handleSetOccluded(false)
+12-11 17:49:30.481   913   913 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-11 17:49:30.482   913   953 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-11 17:49:30.483  1209  1209 D StateManager: onStateTransitionEnd - state: Normal
+12-11 17:49:30.483  1209  1209 D RecentsView: reset - mEnableDrawingLiveTile: false, mRecentsAnimationController: null
+12-11 17:49:30.483  1209  1209 D OverviewCommandHelper: clearing pending commands - size: 0
+12-11 17:49:30.483  1209  1209 D StatsLog: LAUNCHER_ONRESUME
+12-11 17:49:30.485  1209  1249 D QuickstepModelDelegate: notifyAppTargetEvent action=1 launchLocation=workspace/0/[-1,-1]/[1,1]
+12-11 17:49:30.486  1462  1650 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-11 17:49:30.486  1462  1650 I AiAiEcho: EchoTargets: 
+12-11 17:49:30.486  1462  1650 I AiAiEcho: Filtered by AiAi flag check: 
+12-11 17:49:30.486  1462  1650 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-11 17:49:30.486  1462  1650 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-11 17:49:30.486  1462  1650 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-11 17:49:30.486  1462  1650 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-11 17:49:30.487   561  1517 W AppSearchIcing: icing-search-engine.cc:321: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: AppSearch 0-state cache not available, fallback to AGA
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: java.util.concurrent.CompletionException: java.util.NoSuchElementException: No value present
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:308)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:323)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:684)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:67)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:144)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$CEk3q8sDAQVhU3rQwVueB8FAj_M(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:1)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:22)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.os.Looper.loop(Looper.java:317)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: Caused by: java.util.NoSuchElementException: No value present
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at java.util.Optional.get(Optional.java:143)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:28)
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: 	... 8 more
+12-11 17:49:30.488  1209  2101 D OneSearchSuggestProvider: Established or reuse existing binder channel authority=com.google.android.googlequicksearchbox
+12-11 17:49:30.496  1209  1622 D EGL_emulation: app_time_stats: avg=4011.64ms min=351.35ms max=7671.93ms count=2

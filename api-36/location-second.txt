@@ -1,0 +1,357 @@
+Location Manager State:
+  User Info:
+    current users: u[0]
+  Location Settings:
+    Location Setting: true
+    Location Allow/Deny Packages:
+    Throttling Allow Packages:
+      com.google.android.gms
+    Emergency Bypass Allow Packages:
+      com.google.android.dialer[*]
+      com.google.android.gms[.thunderbird]
+      com.google.android.apps.scone[satellite_esos]
+      com.android.phone[telephony]
+  Location Providers:
+    passive provider:
+      service: registered
+      listeners:
+        10147/com.google.android.gms[fused_location_provider]/1288CFAF Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{10147 com.google.android.gms}]
+        1000/android[SensorNotificationService]/59B7F714 Request[PASSIVE, minUpdateInterval=+30m0s0ms, minUpdateDistance=100000.0, WorkSource{1000 android}]
+        10147/com.google.android.gms[network_location_provider]/7FDB42C1 Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{10147 com.google.android.gms}]
+        1000/android[UwbCountryCode]/E61AF4CA Request[PASSIVE, minUpdateInterval=+1h0m0s0ms, minUpdateDistance=5000.0, WorkSource{1000 android}]
+      last location=Location[gps -33.883600,151.218998 hAcc=5.0 et=+52m15s83ms alt=0.0 vAcc=0.5 mslAlt=-22.141715014214597 mslAltAcc=0.5682429 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+      allowed=true
+      identity=1000/android[LocationService]
+      properties=ProviderProperties[powerUsage=Low, accuracy=Fine]
+    network provider:
+      service: ProviderRequest[OFF]
+      listeners:
+        10144/com.google.android.as/83CC49DB Request[@+6h0m0s0ms BALANCED, minUpdateDistance=100000.0, WorkSource{10144 com.google.android.as}] (inactive)
+        1000/android[GnssService]/BB4CDE8A Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{1000 android}] (inactive)
+      last location=null
+      enabled=false
+      allowed=false
+      identity=10147/com.google.android.gms[network_location_provider]
+      extra attribution tags={awareness_provider, activity_recognition_provider, network_location_provider, gnss_location_provider, network_location_calibration, current_semantic_location, fused_location_provider, wearable_flp_shim, geofencer_provider}
+      properties=ProviderProperties[powerUsage=Medium, accuracy=Fine, requires=network, supports=[altitude]]
+      target service=10147/com.google.android.gms/com.google.android.location.network.NetworkLocationService@2
+      connected=true
+    fused provider:
+      service: ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+      listeners:
+        10216/com.obdreader.app/2BD826F1 Request[@+1s0ms HIGH_ACCURACY, minUpdateInterval=+500ms, WorkSource{10216 com.obdreader.app}]
+      last location=Location[fused -33.883600,151.218983 hAcc=5.0 et=+52m15s83ms alt=0.0 vAcc=0.5 mslAlt=-22.141758683148538 mslAltAcc=0.5682429 vel=40.04299 sAcc=0.5 bear=114.06306 bAcc=30.0]
+      enabled=true
+      allowed=true
+      identity=10147/com.google.android.gms[fused_location_provider]
+      extra attribution tags={awareness_provider, activity_recognition_provider, network_location_provider, gnss_location_provider, network_location_calibration, current_semantic_location, fused_location_provider, wearable_flp_shim, geofencer_provider}
+      properties=ProviderProperties[powerUsage=Low, accuracy=Fine, supports=[bearing,speed,altitude]]
+      target service=10147/com.google.android.gms/com.google.android.location.fused.FusedLocationService@1
+      connected=true
+    gps provider:
+      service: ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+      listeners:
+        10147/com.google.android.gms[fused_location_provider]/0D587020 Request[@+1s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10216 com.obdreader.app}]
+      last location=Location[gps -33.883600,151.218998 hAcc=5.0 et=+52m15s83ms alt=0.0 vAcc=0.5 mslAlt=-22.141715014214597 mslAltAcc=0.5682429 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+      allowed=true
+      identity=1000/android[GnssService]
+      properties=ProviderProperties[powerUsage=High, accuracy=Fine, requires=satellite, supports=[bearing,speed,altitude]]
+      mStarted=true   (changed +1m7s383ms ago)
+      mBatchingEnabled=true
+      mBatchingStarted=false
+      mBatchSize=4
+      mFixInterval=1000
+      GNSS_KPI_START
+        KPI logging start time: +32s891ms
+        KPI logging end time: +52m15s387ms
+        Number of location reports: 147
+        Percentage location failure: 11.564625850340136
+        Number of TTFF reports: 2
+        TTFF mean (sec): 3.7585
+        TTFF standard deviation (sec): 0.21549999999999966
+        Number of position accuracy reports: 130
+        Position accuracy mean (m): 5.0
+        Position accuracy standard deviation (m): 0.0
+        Number of CN0 reports: 3159
+        Top 4 Avg CN0 mean (dB-Hz): 30.0
+        Top 4 Avg CN0 standard deviation (dB-Hz): 0.0
+        Total number of sv status messages processed: 18954
+        Total number of L5 sv status messages processed: 0
+        Total number of sv status messages processed, where sv is used in fix: 0
+        Total number of L5 sv status messages processed, where sv is used in fix: 0
+        Number of L5 CN0 reports: 0
+        Used-in-fix constellation types: 
+      GNSS_KPI_END
+      Power Metrics
+        Time on battery (min): 0.0
+        Amount of time (while on battery) Top 4 Avg CN0 > 20.0 dB-Hz (min): 0.0
+        Amount of time (while on battery) Top 4 Avg CN0 <= 20.0 dB-Hz (min): 0.0
+        Energy consumed while on battery (mAh): 0.0
+      Hardware Version: 
+  Historical Aggregate Location Provider Data:
+    passive:
+      10147/com.google.android.gms[fused_location_provider]: min/max interval = passive/passive, total/active/foreground duration = +51m18s328ms/+51m18s320ms/+51m18s320ms, locations = 260
+      1000/android[UwbCountryCode]: min/max interval = passive/passive, total/active/foreground duration = +51m35s300ms/+51m35s298ms/+51m35s298ms, locations = 1
+      1000/android[SensorNotificationService]: min/max interval = passive/passive, total/active/foreground duration = +51m35s418ms/+51m35s377ms/+51m35s377ms, locations = 1
+      10147/com.google.android.gms[network_location_provider]: min/max interval = passive/passive, total/active/foreground duration = +51m11s637ms/+51m11s568ms/+51m11s576ms, locations = 260
+    gps:
+      10147/com.google.android.gms[fused_location_provider]: min/max interval = 1s/1s, total/active/foreground duration = +3m13s454ms/+3m13s452ms/+3m13s453ms, locations = 130
+    fused:
+      10216/com.obdreader.app: min/max interval = 1s/1s, total/active/foreground duration = +3m13s550ms/+3m13s548ms/+3m13s548ms, locations = 130
+    network:
+      10144/com.google.android.as: min/max interval = 21600s/21600s, total/active/foreground duration = +51m18s792ms/+300ms/+51m18s771ms, locations = 0
+      1000/android[GnssService]: min/max interval = passive/passive, total/active/foreground duration = +51m42s475ms/+300ms/+51m42s472ms, locations = 0
+  Historical Aggregate Gnss Measurement Provider Data:
+  GNSS Manager:
+    Capabilities: [SCHEDULING ACCUMULATED_DELTA_RANGE(unknown) TOTAL_POWER SINGLEBAND_TRACKING_POWER MULTIBAND_TRACKING_POWER SINGLEBAND_ACQUISITION_POWER MULTIBAND_ACQUISITION_POWER OTHER_MODES_POWER]
+    GNSS Hardware Model Name: Android Studio Emulator GPS
+    Status Provider:
+      service: registered
+      listeners:
+        10147/com.google.android.gms[fused_location_provider]/567AB681
+        10147/com.google.android.gms[network_location_provider]/E3F8112B
+    Measurements Provider:
+      service: unregistered
+      last measurements=null
+    Navigation Message Provider:
+      service: unregistered
+    Antenna Info Provider:
+      Antenna Infos: null
+      service: unregistered
+  Geofence Manager:
+    service: unregistered
+  Event Log:
+    12-11 16:12:29.120: passive provider [u0] enabled
+    12-11 16:12:30.144: gps provider [u0] enabled
+    12-11 16:12:30.158: network provider +registration 1000/android[GnssService]/BB4CDE8A -> Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{1000 android}]
+    12-11 16:12:30.684: passive provider [u0] enabled
+    12-11 16:12:30.685: gps provider [u0] enabled
+    12-11 16:12:30.942: fused provider [u0] enabled
+    12-11 16:12:30.979: [u0] visible
+    12-11 16:12:37.215: passive provider +registration 1000/android[SensorNotificationService]/59B7F714 -> Request[PASSIVE, minUpdateInterval=+30m0s0ms, minUpdateDistance=100000.0, WorkSource{1000 android}]
+    12-11 16:12:37.257: passive provider request = ProviderRequest[@0]
+    12-11 16:12:37.333: passive provider +registration 1000/android[UwbCountryCode]/E61AF4CA -> Request[PASSIVE, minUpdateInterval=+1h0m0s0ms, minUpdateDistance=5000.0, WorkSource{1000 android}]
+    12-11 16:12:51.610: fused provider [u0] disabled
+    12-11 16:12:53.841: network provider +registration 10144/com.google.android.as/83CC49DB -> Request[@+6h0m0s0ms BALANCED, minUpdateDistance=100000.0, WorkSource{10144 com.google.android.as}]
+    12-11 16:12:54.305: passive provider +registration 10147/com.google.android.gms[fused_location_provider]/1288CFAF -> Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{10147 com.google.android.gms}]
+    12-11 16:13:00.996: passive provider +registration 10147/com.google.android.gms[network_location_provider]/7FDB42C1 -> Request[PASSIVE, minUpdateInterval=0, hiddenFromAppOps, WorkSource{10147 com.google.android.gms}]
+    12-11 16:13:20.663: fused provider [u0] enabled
+    12-11 16:13:20.885: network provider [u0] enabled
+    12-11 16:13:20.927: network provider request = ProviderRequest[@+6h0m0s0ms, WorkSource{10144 com.google.android.as}]
+    12-11 16:13:21.167: network provider [u0] disabled
+    12-11 16:13:21.226: network provider request = ProviderRequest[OFF]
+    12-11 17:00:02.595: location [u0] enabled
+    12-11 17:00:07.872: fused provider +registration 10216/com.obdreader.app/2BD826F1 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateInterval=+500ms, WorkSource{10216 com.obdreader.app}]
+    12-11 17:00:07.875: fused provider request = ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+    12-11 17:00:07.892: gps provider +registration 10147/com.google.android.gms[fused_location_provider]/0D587020 -> Request[@+1s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10216 com.obdreader.app}]
+    12-11 17:00:07.893: gps provider request = ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+    12-11 17:02:13.928: fused provider -registration 10216/com.obdreader.app/2BD826F1
+    12-11 17:02:13.928: fused provider request = ProviderRequest[OFF]
+    12-11 17:02:13.962: gps provider -registration 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:02:13.962: gps provider request = ProviderRequest[OFF]
+    12-11 17:03:05.139: fused provider +registration 10216/com.obdreader.app/2BD826F1 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateInterval=+500ms, WorkSource{10216 com.obdreader.app}]
+    12-11 17:03:05.140: fused provider request = ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+    12-11 17:03:05.249: gps provider +registration 10147/com.google.android.gms[fused_location_provider]/0D587020 -> Request[@+1s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10216 com.obdreader.app}]
+    12-11 17:03:05.250: gps provider request = ProviderRequest[@+1s0ms, HIGH_ACCURACY, WorkSource{10216 com.obdreader.app}]
+    12-11 17:03:37.243: gps provider received location[1]
+    12-11 17:03:37.243: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:37.243: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:37.243: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:37.251: fused provider received location[1]
+    12-11 17:03:37.251: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:37.251: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:37.251: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:38.250: gps provider received location[1]
+    12-11 17:03:38.251: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:38.251: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:38.251: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:38.252: fused provider received location[1]
+    12-11 17:03:38.252: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:38.253: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:38.253: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:40.247: gps provider received location[1]
+    12-11 17:03:40.247: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:40.247: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:40.247: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:40.249: fused provider received location[1]
+    12-11 17:03:40.249: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:40.250: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:40.250: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:41.282: gps provider received location[1]
+    12-11 17:03:41.282: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:41.282: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:41.282: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:41.289: fused provider received location[1]
+    12-11 17:03:41.289: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:41.289: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:41.289: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:42.269: gps provider received location[1]
+    12-11 17:03:42.271: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:42.271: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:42.271: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:42.277: fused provider received location[1]
+    12-11 17:03:42.277: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:42.277: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:42.277: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:44.249: gps provider received location[1]
+    12-11 17:03:44.249: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:44.249: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:44.249: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:44.288: fused provider received location[1]
+    12-11 17:03:44.288: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:44.289: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:44.289: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:45.252: gps provider received location[1]
+    12-11 17:03:45.252: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:45.252: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:45.252: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:45.258: fused provider received location[1]
+    12-11 17:03:45.259: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:45.259: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:45.259: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:47.260: gps provider received location[1]
+    12-11 17:03:47.260: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:47.261: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:47.261: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:47.262: fused provider received location[1]
+    12-11 17:03:47.262: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:47.262: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:47.262: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:48.262: gps provider received location[1]
+    12-11 17:03:48.263: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:48.264: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:48.264: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:48.265: fused provider received location[1]
+    12-11 17:03:48.265: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:48.266: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:48.266: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:49.308: gps provider received location[1]
+    12-11 17:03:49.311: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:49.311: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:49.311: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:49.342: fused provider received location[1]
+    12-11 17:03:49.342: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:49.342: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:49.342: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:50.421: gps provider received location[1]
+    12-11 17:03:50.422: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:50.422: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:50.422: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:50.424: fused provider received location[1]
+    12-11 17:03:50.425: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:50.425: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:50.425: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:52.261: gps provider received location[1]
+    12-11 17:03:52.261: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:52.262: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:52.262: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:52.263: fused provider received location[1]
+    12-11 17:03:52.263: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:52.263: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:52.263: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:53.282: gps provider received location[1]
+    12-11 17:03:53.282: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:53.282: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:53.283: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:53.293: fused provider received location[1]
+    12-11 17:03:53.298: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:53.298: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:53.298: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:54.447: gps provider received location[1]
+    12-11 17:03:54.447: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:54.447: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:54.447: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:54.448: fused provider received location[1]
+    12-11 17:03:54.449: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:54.449: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:54.449: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:56.307: gps provider received location[1]
+    12-11 17:03:56.307: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:56.307: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:56.307: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:56.318: fused provider received location[1]
+    12-11 17:03:56.318: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:56.318: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:56.318: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:58.274: gps provider received location[1]
+    12-11 17:03:58.274: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:58.274: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:58.274: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:58.314: fused provider received location[1]
+    12-11 17:03:58.314: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:58.314: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:58.314: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:59.271: gps provider received location[1]
+    12-11 17:03:59.271: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:03:59.271: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:59.271: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:03:59.290: fused provider received location[1]
+    12-11 17:03:59.290: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:03:59.290: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:03:59.291: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:00.274: gps provider received location[1]
+    12-11 17:04:00.274: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:00.274: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:00.274: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:00.279: fused provider received location[1]
+    12-11 17:04:00.282: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:00.282: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:00.282: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:02.281: gps provider received location[1]
+    12-11 17:04:02.282: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:02.282: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:02.282: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:02.317: fused provider received location[1]
+    12-11 17:04:02.319: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:02.319: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:02.319: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:03.332: gps provider received location[1]
+    12-11 17:04:03.332: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:03.332: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:03.332: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:03.333: fused provider received location[1]
+    12-11 17:04:03.334: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:03.334: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:03.334: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:04.568: gps provider received location[1]
+    12-11 17:04:04.570: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:04.570: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:04.570: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:04.594: fused provider received location[1]
+    12-11 17:04:04.595: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:04.595: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:04.595: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:06.298: gps provider received location[1]
+    12-11 17:04:06.298: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:06.298: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:06.298: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:06.301: fused provider received location[1]
+    12-11 17:04:06.305: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:06.305: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:06.305: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:08.282: gps provider received location[1]
+    12-11 17:04:08.289: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:08.290: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:08.297: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:08.302: fused provider received location[1]
+    12-11 17:04:08.305: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:08.305: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:08.305: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:10.270: gps provider received location[1]
+    12-11 17:04:10.271: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:10.271: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:10.271: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:10.272: fused provider received location[1]
+    12-11 17:04:10.273: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:10.273: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:10.273: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:12.331: gps provider received location[1]
+    12-11 17:04:12.334: gps provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/0D587020
+    12-11 17:04:12.335: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:12.335: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1
+    12-11 17:04:12.345: fused provider received location[1]
+    12-11 17:04:12.347: fused provider delivered location[1] to 10216/com.obdreader.app/2BD826F1
+    12-11 17:04:12.347: passive provider delivered location[1] to 10147/com.google.android.gms[fused_location_provider]/1288CFAF
+    12-11 17:04:12.348: passive provider delivered location[1] to 10147/com.google.android.gms[network_location_provider]/7FDB42C1

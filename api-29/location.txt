@@ -1,0 +1,84 @@
+Current Location Manager state:
+  Current System Time: 12-11 17:09:56.576, Current Elapsed Time: +58m1s124ms
+  Current user: 0 [0]
+  Location mode: true
+  Battery Saver Location Mode: NO_CHANGE
+  Location Listeners:
+    Reciever[80b1e06 listener UpdateRecord[gps com.obdreader.app(10146 foreground) Request[ACCURACY_FINE gps requested=+1s0ms fastest=+1s0ms] null] monitoring location: true]
+    Reciever[e85ccc7 listener UpdateRecord[passive com.google.android.gms(10117 foreground) Request[POWER_NONE passive fastest=0] null] monitoring location: false]
+    Reciever[c4702f4 listener UpdateRecord[passive android(1000 foreground) Request[POWER_NONE passive fastest=+30m0s0ms] null] monitoring location: true]
+    Reciever[9daca1d listener UpdateRecord[passive android(1000 foreground) Request[POWER_NONE passive fastest=0] null] monitoring location: false]
+    Reciever[b2b1492 listener UpdateRecord[passive com.google.android.gms(10117 foreground) Request[POWER_NONE passive fastest=0] null] monitoring location: false]
+  Active Records by Provider:
+    gps:
+      UpdateRecord[gps com.obdreader.app(10146 foreground) Request[ACCURACY_FINE gps requested=+1s0ms fastest=+1s0ms] null]
+    passive:
+      UpdateRecord[passive android(1000 foreground) Request[POWER_NONE passive fastest=0] null]
+      UpdateRecord[passive android(1000 foreground) Request[POWER_NONE passive fastest=+30m0s0ms] null]
+      UpdateRecord[passive com.google.android.gms(10117 foreground) Request[POWER_NONE passive fastest=0] null]
+      UpdateRecord[passive com.google.android.gms(10117 foreground) Request[POWER_NONE passive fastest=0] null]
+  Active GnssMeasurement Listeners:
+  Active GnssNavigationMessage Listeners:
+  Active GnssStatus Listeners:
+    2060 10117 com.google.android.gms: true
+  Historical Records by Provider:
+    android: passive: Min interval 0 seconds: Max interval 1800 seconds: Duration requested 57 total, 57 foreground, out of the last 57 minutes: Currently active
+    com.obdreader.app: gps: Interval 1 seconds: Duration requested 1 total, 1 foreground, out of the last 1 minutes: Currently active
+    com.google.android.gms: passive: Interval 0 seconds: Duration requested 57 total, 57 foreground, out of the last 57 minutes: Currently active
+  Last Known Locations:
+    gps: Location[gps -33.871800,151.212998 hAcc=20 et=+58m0s605ms alt=0.0 vel=0.0 bear=0.0 vAcc=??? sAcc=??? bAcc=??? {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+    passive: Location[gps -33.871800,151.212998 hAcc=20 et=+58m0s605ms alt=0.0 vel=0.0 bear=0.0 vAcc=??? sAcc=??? bAcc=??? {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+  Last Known Locations Coarse Intervals:
+    gps: Location[gps -33.868800,151.209303 hAcc=20 et=+56m51s490ms alt=0.0 vel=0.0 bear=0.0 vAcc=??? sAcc=??? bAcc=??? {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+    passive: Location[gps -33.868800,151.209303 hAcc=20 et=+56m51s490ms alt=0.0 vel=0.0 bear=0.0 vAcc=??? sAcc=??? bAcc=??? {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+  Geofences:
+  mWhitelist=[] mBlacklist=[]
+  Throttling Whitelisted Packages:
+    com.google.android.gms
+  Bypass Whitelisted Packages:
+    com.google.android.dialer
+    com.google.android.gms
+  fudger: offset: 206, 482 (meters)
+  passive provider:
+    useable=true
+    properties=com.android.internal.location.ProviderProperties@c886e63
+ report location=true
+  gps provider:
+    useable=true
+    properties=com.android.internal.location.ProviderProperties@b4b5a60
+  mStarted=true   (changed +1m9s649ms ago)
+  mFixInterval=1000
+  mLowPowerMode=false
+  mGnssMeasurementsProvider.isRegistered()=false
+  mGnssNavigationMessageProvider.isRegistered()=false
+  mDisableGpsForPowerManager=false
+  mTopHalCapabilities=0x0 ( )
+GNSS_KPI_START
+  KPI logging start time: +11s243ms
+  KPI logging end time: +58m1s124ms
+  Number of location reports: 82
+  Percentage location failure: 0.0
+  Number of TTFF reports: 1
+  TTFF mean (sec): 0.0
+  TTFF standard deviation (sec): 0.0
+  Number of position accuracy reports: 82
+  Position accuracy mean (m): 20.0
+  Position accuracy standard deviation (m): 0.0
+  Number of CN0 reports: 0
+  Used-in-fix constellation types: 
+GNSS_KPI_END
+Power Metrics
+  Time on battery (min): 0.0
+  Amount of time (while on battery) Top 4 Avg CN0 > 20.0 dB-Hz (min): 0.0
+  Amount of time (while on battery) Top 4 Avg CN0 <= 20.0 dB-Hz (min): 0.0
+  Energy consumed while on battery (mAh): 0.0
+Hardware Version: 
+  native internal state: null
+  network provider:
+    useable=true
+    properties=com.android.internal.location.ProviderProperties@adeeb19
+    service={com.google.android.gms/com.google.android.location.network.NetworkLocationService}@2
+  fused provider:
+    useable=true
+    properties=com.android.internal.location.ProviderProperties@ae1e7de
+    service={com.google.android.gms/com.google.android.location.fused.FusedLocationService}@1
