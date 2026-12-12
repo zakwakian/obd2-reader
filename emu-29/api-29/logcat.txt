@@ -1,0 +1,1616 @@
+--------- beginning of main
+12-12 02:11:41.238 23633 23633 W app_process: type=1400 audit(0.0:8594): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:41.238 23633 23633 I chatty  : uid=2000(shell) app_process identical 1 line
+12-12 02:11:41.238 23633 23633 W app_process: type=1400 audit(0.0:8596): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:41.250 23633 23633 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:11:41.251 23633 23633 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:11:41.251 23633 23633 I AndroidRuntime: Using default boot image
+12-12 02:11:41.251 23633 23633 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:11:41.251 23633 23633 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:11:41.251 23633 23633 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:11:41.252 23633 23633 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 02:11:41.332 23633 23633 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 02:11:41.334 23633 23633 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:11:41.335 23633 23633 I app_process: The ClassLoaderContext is a special shared library.
+12-12 02:11:41.342 23633 23633 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-12 02:11:41.344 23633 23633 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:11:41.347 23633 23633 D AndroidRuntime: Shutting down VM
+--------- beginning of system
+12-12 02:11:41.356  1889  1928 D AutofillManagerService: Close system dialogs
+12-12 02:11:41.357  2077  2077 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{fade313 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+12-12 02:11:41.372  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:41.372  1889  2980 I chatty  : uid=1000(system) Binder:1889_D identical 8 lines
+12-12 02:11:41.372  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:41.375  1889  2980 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 10108
+12-12 02:11:41.461  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:11:41.461  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:11:42.225  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.225  1889  5350 I chatty  : uid=1000(system) Binder:1889_1D identical 8 lines
+12-12 02:11:42.225  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.236  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.236  1889  2980 I chatty  : uid=1000(system) Binder:1889_D identical 8 lines
+12-12 02:11:42.236  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.236  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:11:42.236  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:11:42.268  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:42.279  1889  1936 I system_server: Alloc young concurrent copying GC freed 4534(408KB) AllocSpace objects, 2(104KB) LOS objects, 26% free, 11MB/16MB, paused 36us total 42.181ms
+12-12 02:11:42.279  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 10.970ms
+12-12 02:11:42.279  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:11:42.279  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.279  1889  2980 I chatty  : uid=1000(system) Binder:1889_D identical 8 lines
+12-12 02:11:42.279  1889  2980 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:42.321  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:11:44.445  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:44.475  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:11:44.476 23647 23647 W Gralloc3: mapper 3.x is not supported
+12-12 02:11:44.512 23647 23647 D HostConnection: createUnique: call
+12-12 02:11:44.512 23647 23647 D HostConnection: HostConnection::get() New Host Connection established 0x73050b2455a0, tid 23647
+12-12 02:11:44.514 23647 23647 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:11:44.515 23647 23647 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:11:44.515 23647 23647 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fec24000 size 0x2000
+12-12 02:11:44.558 23647 23647 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+12-12 02:11:44.559 23647 23647 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fe241000 size 0x9e5000
+12-12 02:11:45.118 23649 23649 W app_process: type=1400 audit(0.0:8597): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:45.118 23649 23649 I chatty  : uid=2000(shell) app_process identical 1 line
+12-12 02:11:45.118 23649 23649 W app_process: type=1400 audit(0.0:8599): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:45.132 23649 23649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:11:45.134 23649 23649 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:11:45.134 23649 23649 I AndroidRuntime: Using default boot image
+12-12 02:11:45.134 23649 23649 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:11:45.134 23649 23649 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:11:45.134 23649 23649 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:11:45.135 23649 23649 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 02:11:45.178 23649 23649 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 02:11:45.180 23649 23649 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:11:45.182 23649 23649 I app_process: The ClassLoaderContext is a special shared library.
+12-12 02:11:45.186 23649 23649 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-12 02:11:45.188 23649 23649 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:11:45.447 23649 23649 D AndroidRuntime: Shutting down VM
+12-12 02:11:49.510  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:49.528  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:11:49.529 23663 23663 W Gralloc3: mapper 3.x is not supported
+12-12 02:11:49.534 23663 23663 D HostConnection: createUnique: call
+12-12 02:11:49.537 23663 23663 D HostConnection: HostConnection::get() New Host Connection established 0x7eb62b9c35a0, tid 23663
+12-12 02:11:49.540 23663 23663 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:11:49.541 23663 23663 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:11:49.541 23663 23663 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fec24000 size 0x2000
+12-12 02:11:49.580 23663 23663 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+12-12 02:11:49.595 23663 23663 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fe241000 size 0x9e5000
+12-12 02:11:50.078 23668 23668 W app_process: type=1400 audit(0.0:8600): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:50.078 23668 23668 W app_process: type=1400 audit(0.0:8601): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:50.078 23668 23668 W app_process: type=1400 audit(0.0:8602): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:11:50.090 23668 23668 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:11:50.091 23668 23668 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:11:50.091 23668 23668 I AndroidRuntime: Using default boot image
+12-12 02:11:50.091 23668 23668 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:11:50.091 23668 23668 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:11:50.091 23668 23668 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:11:50.092 23668 23668 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 02:11:50.129 23668 23668 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 02:11:50.131 23668 23668 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:11:50.136 23668 23668 I app_process: The ClassLoaderContext is a special shared library.
+12-12 02:11:50.142 23668 23668 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-12 02:11:50.144 23668 23668 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:11:50.145 23668 23668 D AndroidRuntime: Shutting down VM
+12-12 02:11:50.146  1889  1928 D AutofillManagerService: Close system dialogs
+12-12 02:11:50.146  2077  2077 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{fade313 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+12-12 02:11:50.156  1889  1929 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-12 02:11:50.161 23668 23679 W app_process: Thread attaching while runtime is shutting down: Binder:23668_2
+12-12 02:11:50.161 23668 23679 I AndroidRuntime: NOTE: attach of thread 'Binder:23668_2' failed
+12-12 02:11:50.163  1889  3159 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:50.163  1889  3159 I chatty  : uid=1000(system) Binder:1889_13 identical 8 lines
+12-12 02:11:50.163  1889  3159 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:50.194  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:11:50.195  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:11:50.259  1889  2846 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 23682
+12-12 02:11:50.259  1889  2846 I ActivityManager: Killing 23999:com.obdreader.app/u0a146 (adj 100): stop com.obdreader.app
+12-12 02:11:50.263  1889  2846 W ActivityTaskManager: Force removing ActivityRecord{a048250 u0 com.obdreader.app/.HomeActivity t26 f}: app died, no saved state
+12-12 02:11:50.264  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:50.264  1889  2846 I chatty  : uid=1000(system) Binder:1889_C identical 8 lines
+12-12 02:11:50.264  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:50.270  1889  2846 W WindowManager: Ignoring move of always-on-top stack=com.android.server.wm.DisplayContent$TaskStackContainers@672d950 to bottom
+12-12 02:11:50.270  1889  2846 W WindowManager: Ignoring move of always-on-top stack=com.android.server.wm.DisplayContent$TaskStackContainers@672d950 to bottom
+12-12 02:11:50.281  1889  2014 I system_server: Starting a blocking GC Alloc
+12-12 02:11:50.281  1889  2014 I system_server: Starting a blocking GC Alloc
+12-12 02:11:50.287  1889  1998 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:50.299  1889  3471 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:50.301  2329  2329 D CarrierSvcBindHelper: No carrier app for: 0
+12-12 02:11:50.359  1889  2014 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:11:50.359  1889  2014 I system_server: Alloc concurrent copying GC freed 6920(477KB) AllocSpace objects, 2(40KB) LOS objects, 26% free, 11MB/16MB, paused 25us total 78.002ms
+12-12 02:11:50.359  1889  1998 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 72.665ms
+12-12 02:11:50.359  1889  1998 I system_server: Starting a blocking GC Alloc
+12-12 02:11:50.359  1889  3471 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 60.801ms
+12-12 02:11:50.359  1889  3471 I system_server: Starting a blocking GC Alloc
+12-12 02:11:50.400  1889  1931 W ActivityManager: setHasOverlayUi called on unknown pid: 23999
+12-12 02:11:50.402  1668  1668 I Zygote  : Process 23999 exited due to signal 9 (Killed)
+12-12 02:11:50.404  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:11:50.438  1889  1939 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 23999 in 177ms
+12-12 02:11:52.318  1889  2980 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+12-12 02:11:52.322  1889  2010 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.322  1889  2010 I chatty  : uid=1000(system) Binder:1889_4 identical 8 lines
+12-12 02:11:52.322  1889  2010 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.326  1668  1668 D Zygote  : Forked child process 23691
+12-12 02:11:52.328 23691 23691 I m.obdreader.ap: Late-enabling -Xcheck:jni
+12-12 02:11:52.343 23691 23691 E m.obdreader.ap: Unknown bits set in runtime_flags: 0x8000
+12-12 02:11:52.343 23691 23691 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:11:52.345  1889  1938 I ActivityManager: Start proc 23691:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+12-12 02:11:52.371  1889  2010 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.372  1889  2010 I chatty  : uid=1000(system) Binder:1889_4 identical 28 lines
+12-12 02:11:52.372  1889  2010 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.435  3027  3189 I MicroDetector: Keeping mic open: false
+12-12 02:11:52.436  3027 23536 I AudioController: internalShutdown
+12-12 02:11:52.436  3027 23176 I MicroRecognitionRunner: Stopping hotword detection.
+12-12 02:11:52.437  3027 23549 I DeviceStateChecker: DeviceStateChecker cancelled
+12-12 02:11:52.452  1889  1937 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.452  1889  1937 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.458 23691 23691 W RenderThread: type=1400 audit(0.0:8603): avc: denied { write } for name="property_service" dev="tmpfs" ino=7851 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+12-12 02:11:52.459  1889  2010 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:52.466  1750  2003 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:11:52.466  1750  2003 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:11:52.466  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:52.466  1889  2835 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:52.467  1889  2359 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:52.468 23691 23713 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-12 02:11:52.468 23691 23713 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-12 02:11:52.470 23691 23713 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 02:11:52.470 23691 23713 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 02:11:52.471 23691 23713 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 02:11:52.478  3027 23536 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-12 02:11:52.478  3027 23536 E AudioSource: Stop listening is called on already closed AudioSource
+12-12 02:11:52.479  3027 23178 I MicroRecognitionRunner: Detection finished
+12-12 02:11:52.483  1889  1937 I system_server: Alloc young concurrent copying GC freed 3335(413KB) AllocSpace objects, 4(160KB) LOS objects, 25% free, 11MB/16MB, paused 26us total 31.263ms
+12-12 02:11:52.483  1889  2010 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 23.802ms
+12-12 02:11:52.483  1889  2010 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.483  1889  2843 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.828ms
+12-12 02:11:52.483  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.483  1889  2835 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.752ms
+12-12 02:11:52.483  1889  2835 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.484  1889  2359 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.350ms
+12-12 02:11:52.484  1889  2359 I system_server: Starting a blocking GC Alloc
+12-12 02:11:52.497  1889  2843 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+12-12 02:11:52.508  1889  4375 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.509  1889  4375 I chatty  : uid=1000(system) Binder:1889_1A identical 48 lines
+12-12 02:11:52.509  1889  4375 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.510 23691 23691 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@2c45ec4
+12-12 02:11:52.517 23691 23691 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 02:11:52.557  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:52.585 23691 23691 W m.obdreader.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-12 02:11:52.658  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.658  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:11:52.658  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:52.669  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:11:52.675  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:11:52.715  3027 23535 I PBSessionCacheImpl: Deleted sessionId[86689891719] from persistence.
+12-12 02:11:52.721  3027  3189 W SearchServiceCore: Abort, client detached.
+12-12 02:11:52.905 23691 23719 I OBD2Updater: background check scheduled
+12-12 02:11:52.933 23691 23691 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+12-12 02:11:52.962 23691 23691 I OBD2Graphs: order: 0C,0D,11
+12-12 02:11:52.980 23691 23691 I OBD2Startup: screen built in 450 ms (process start to screen: 125 ms): theme 54, layout 221, views 5, dashboard 42, buttons 53, settings 6, deeper checks 9, sections 9, graphs 36, rest 15
+12-12 02:11:53.033 23691 23691 W m.obdreader.ap: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-12 02:11:53.033 23691 23691 W m.obdreader.ap: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-12 02:11:53.033 23691 23691 W m.obdreader.ap: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-12 02:11:53.053 23691 23710 D HostConnection: HostConnection::get() New Host Connection established 0x73d48d94a3a0, tid 23710
+12-12 02:11:53.055 23691 23710 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:11:53.058 23691 23710 D EGL_emulation: eglCreateContext: 0x73d44257cfe0: maj 3 min 0 rcv 3
+12-12 02:11:53.059 23691 23710 D EGL_emulation: eglMakeCurrent: 0x73d44257cfe0: ver 3 0 (tinfo 0x73d51d4b8ea0)
+12-12 02:11:53.096  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:53.098  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:11:53.098 23691 23710 W Gralloc3: mapper 3.x is not supported
+12-12 02:11:53.099 23691 23710 D HostConnection: createUnique: call
+12-12 02:11:53.099 23691 23710 D HostConnection: HostConnection::get() New Host Connection established 0x73d44257d120, tid 23710
+12-12 02:11:53.101 23691 23710 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:11:53.101 23691 23710 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:11:53.101 23691 23710 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-12 02:11:53.102  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:53.102  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:53.111 23691 23710 D EGL_emulation: eglMakeCurrent: 0x73d44257cfe0: ver 3 0 (tinfo 0x73d51d4b8ea0)
+12-12 02:11:53.309  1889  2791 I system_server: Starting a blocking GC Alloc
+12-12 02:11:53.309  1889  2791 I system_server: Starting a blocking GC Alloc
+12-12 02:11:53.335  1889  2791 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:11:53.335  1889  2791 I system_server: Alloc concurrent copying GC freed 4763(458KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 25us total 26.067ms
+12-12 02:11:53.648 23691 23691 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-12 02:11:53.652  1889  1936 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s331ms
+12-12 02:11:53.747  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:11:57.799  1889  1937 I system_server: Starting a blocking GC Alloc
+12-12 02:11:57.799  1889  1937 I system_server: Starting a blocking GC Alloc
+12-12 02:11:57.802  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:57.806  1889  1937 I system_server: Alloc young concurrent copying GC freed 5034(496KB) AllocSpace objects, 9(388KB) LOS objects, 25% free, 11MB/16MB, paused 16us total 7.004ms
+12-12 02:11:57.806  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:11:57.809  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:57.809  2055 23727 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:57.812  2055 23621 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-12 02:11:57.812  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:11:57.812  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-12 02:11:57.815  2055 23621 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:11:57.823  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:57.823  2055 23623 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:57.835  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:11:58.402 23691 23730 D ProfileInstaller: Installing profile for com.obdreader.app
+12-12 02:11:58.678  1889  2835 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 23736
+12-12 02:11:58.678  1889  2835 I ActivityManager: Killing 23691:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+12-12 02:11:58.679  1889  2835 W ActivityTaskManager: Force removing ActivityRecord{21ced74 u0 com.obdreader.app/.HomeActivity t35 f}: app died, no saved state
+12-12 02:11:58.681  1889  2835 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:58.682  1889  2835 I chatty  : uid=1000(system) Binder:1889_A identical 18 lines
+12-12 02:11:58.682  1889  2835 W InputReader: Device has associated, but no associated display id.
+12-12 02:11:58.687  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.687  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.687  2329  2329 D CarrierSvcBindHelper: No carrier app for: 0
+12-12 02:11:58.687  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  1928 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  1941 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  4375 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  2835 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.693  1889  1889 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.697  1889  2018 I system_server: Alloc young concurrent copying GC freed 4656(422KB) AllocSpace objects, 1(20KB) LOS objects, 25% free, 11MB/16MB, paused 15us total 10.652ms
+12-12 02:11:58.699  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.804ms
+12-12 02:11:58.699  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.699  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.372ms
+12-12 02:11:58.699  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.699  1889  1928 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.762ms
+12-12 02:11:58.699  1889  1928 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.699  1889  1941 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.890ms
+12-12 02:11:58.699  1889  1941 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.491ms
+12-12 02:11:58.701  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  4375 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.556ms
+12-12 02:11:58.701  1889  4375 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.549ms
+12-12 02:11:58.701  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  2835 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.686ms
+12-12 02:11:58.701  1889  2835 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  2843 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.734ms
+12-12 02:11:58.701  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.701  1889  1889 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.821ms
+12-12 02:11:58.701  1889  1889 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.704  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:11:58.704  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:11:58.704  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.705  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.706  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.707  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.707  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.708  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:11:58.708  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:11:58.712  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:11:58.745  1668  1668 I Zygote  : Process 23691 exited due to signal 9 (Killed)
+12-12 02:11:58.751  1889  1931 W ActivityManager: setHasOverlayUi called on unknown pid: 23691
+12-12 02:11:58.762  3027  3027 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-12 02:11:58.762  3027  3189 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-12 02:11:58.774  1889  1939 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 23691 in 94ms
+12-12 02:11:58.789  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:11:58.794  1889  1946 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.794  1889  1946 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.796  1889  2004 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.809  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.809  1889  4375 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.809  1889  2826 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.809  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:58.814  3027 23178 W LocationOracle: No location history returned by ContextManager
+12-12 02:11:58.814  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:11:58.816  1889  1946 I system_server: Alloc young concurrent copying GC freed 926(279KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 23us total 22.749ms
+12-12 02:11:58.816  1889  2004 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 20.555ms
+12-12 02:11:58.816  1889  2004 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.816  1889  2843 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.692ms
+12-12 02:11:58.816  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.816  1889  4375 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.746ms
+12-12 02:11:58.816  1889  4375 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.817  1889  2826 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.804ms
+12-12 02:11:58.817  1889  2826 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.817  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.795ms
+12-12 02:11:58.817  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:11:58.894  3027  3189 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-12 02:11:58.894  3027  3189 I AudioController: Created new AudioSource
+12-12 02:11:58.895  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:11:58.906  3027 23178 I MicroRecognitionRunner: Starting detection.
+12-12 02:11:58.907  3027 23178 I MultipleReaderAudioSrc: Using micInputStream
+12-12 02:11:58.907  3027 23536 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-12 02:11:58.910  2055 23623 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10118):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: exception when setting module id
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-12 02:11:58.919  2055  2524 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:11:58.927  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:58.933  1745 23741 I AudioFlinger: AudioFlinger's thread 0x7bc75f9ec580 tid=23741 ready to run
+12-12 02:11:58.940  1889  2193 I AudioService.RecordingActivityMonitor: rec update riid:239 uid:10122 session:233 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-12 02:11:58.942  3027 23536 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-12 02:11:58.963  2055  2071 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:11:58.963  2055  2071 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:11:58.964  2055  4089 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:11:58.967  2055 23743 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:11:58.973  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:11:58.978  2055  2071 I .gms.persisten: Alloc young concurrent copying GC freed 24142(1518KB) AllocSpace objects, 0(0B) LOS objects, 38% free, 9230KB/14MB, paused 21us total 14.299ms
+12-12 02:11:58.979  2055  4089 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 14.614ms
+12-12 02:11:58.979  2055  4089 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:11:58.979  2055 23743 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 11.881ms
+12-12 02:11:58.979  2055 23743 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:11:58.992  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:11:58.992  2055 23743 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:11:58.992  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:58.992  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:58.992  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:11:59.020  3027 23542 E PlaceStateUpdater: Received no places
+12-12 02:11:59.023  2055 23623 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-12 02:11:59.041  2055 23727 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:59.042  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:59.043  2055 23623 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:59.054  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:59.056  2055 23743 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-12 02:11:59.056  2055 23743 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-12 02:11:59.058  1889  2006 I system_server: Starting a blocking GC Alloc
+12-12 02:11:59.058  1889  2006 I system_server: Starting a blocking GC Alloc
+12-12 02:11:59.082  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-12 02:11:59.082  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:11:59.082  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-12 02:11:59.083  2055  2055 W Places  : BLE failure while scanning - code 5
+12-12 02:11:59.105  2055 23726 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:11:59.105  2055 23726 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:11:59.105  2055 23726 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:11:59.133  2055 23726 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:11:59.133  2055 23726 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:11:59.133  2055 23726 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:11:59.134  1889  4375 I system_server: Waiting for a blocking GC Alloc
+12-12 02:11:59.146  1889  2006 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:11:59.146  1889  2006 I system_server: Alloc concurrent copying GC freed 9654(599KB) AllocSpace objects, 1(20KB) LOS objects, 26% free, 11MB/16MB, paused 25us total 88.157ms
+12-12 02:11:59.146  1889  4375 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 12.385ms
+12-12 02:11:59.146  1889  4375 I system_server: Starting a blocking GC Alloc
+12-12 02:11:59.172  2055 23743 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-12 02:11:59.172  2055 23743 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:11:59.172  2055 23743 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:11:59.172  2055 23743 W LogUtils: 
+12-12 02:11:59.172  2055 23743 W LogUtils: [CONTEXT service_id=253 ]
+12-12 02:11:59.172  2055 23743 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-12 02:11:59.172  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:11:59.173  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:00.001  2077  2077 D KeyguardClockSwitch: Updating clock: 212
+12-12 02:12:00.014  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:00.700  1889  2193 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+12-12 02:12:00.704  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.704  1889  1914 I chatty  : uid=1000(system) Binder:1889_2 identical 8 lines
+12-12 02:12:00.704  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.708  1668  1668 D Zygote  : Forked child process 23752
+12-12 02:12:00.710 23752 23752 I m.obdreader.ap: Late-enabling -Xcheck:jni
+12-12 02:12:00.720  1889  1938 I ActivityManager: Start proc 23752:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+12-12 02:12:00.732 23752 23752 E m.obdreader.ap: Unknown bits set in runtime_flags: 0x8000
+12-12 02:12:00.735 23752 23752 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:12:00.756  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.758  1889  1914 I chatty  : uid=1000(system) Binder:1889_2 identical 28 lines
+12-12 02:12:00.758  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.763  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.763  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.786  1889  2014 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:00.789  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:00.790  1889  1914 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:00.794  1889  1946 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:00.801  1889  2018 I system_server: Alloc young concurrent copying GC freed 3881(448KB) AllocSpace objects, 6(264KB) LOS objects, 25% free, 11MB/16MB, paused 36us total 37.636ms
+12-12 02:12:00.802  1889  2014 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.055ms
+12-12 02:12:00.802  1889  2014 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.802  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 13.137ms
+12-12 02:12:00.802  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.827  1889  1914 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 37.395ms
+12-12 02:12:00.827  1889  1914 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.828  1889  1946 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 33.439ms
+12-12 02:12:00.828  1889  1946 I system_server: Starting a blocking GC Alloc
+12-12 02:12:00.837  3027  3189 I MicroDetector: Keeping mic open: false
+12-12 02:12:00.838  3027 23176 I AudioController: internalShutdown
+12-12 02:12:00.838  3027 23535 I MicroRecognitionRunner: Stopping hotword detection.
+12-12 02:12:00.839  3027 23592 I DeviceStateChecker: DeviceStateChecker cancelled
+12-12 02:12:00.854  3027 23176 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:00.854  3027 23176 E AudioSource: Stop listening is called on already closed AudioSource
+12-12 02:12:00.855  3027 23178 I MicroRecognitionRunner: Detection finished
+12-12 02:12:00.858 23752 23752 W RenderThread: type=1400 audit(0.0:8604): avc: denied { write } for name="property_service" dev="tmpfs" ino=7851 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+12-12 02:12:00.862  1750  2479 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:00.863  1750  2479 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:00.866  1889  2843 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+12-12 02:12:00.871 23752 23775 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-12 02:12:00.871 23752 23775 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-12 02:12:00.877  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.878  1889  1914 I chatty  : uid=1000(system) Binder:1889_2 identical 48 lines
+12-12 02:12:00.878  1889  1914 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.879 23752 23775 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 02:12:00.888 23752 23752 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@2c45ec4
+12-12 02:12:00.890 23752 23775 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 02:12:00.890 23752 23775 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 02:12:00.890  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:00.940 23752 23752 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 02:12:00.956 23752 23752 W m.obdreader.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-12 02:12:00.986  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.986  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:12:00.986  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:00.996  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:01.008  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:01.076  3027  3189 W SearchServiceCore: Abort, client detached.
+12-12 02:12:01.089  3027 23540 I PBSessionCacheImpl: Deleted sessionId[86689891720] from persistence.
+12-12 02:12:01.300 23752 23780 I OBD2Updater: background check scheduled
+12-12 02:12:01.303  1889  2026 I system_server: Starting a blocking GC Alloc
+12-12 02:12:01.303  1889  2026 I system_server: Starting a blocking GC Alloc
+12-12 02:12:01.333  1889  2026 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:01.333  1889  2026 I system_server: Alloc concurrent copying GC freed 4780(439KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 14us total 29.523ms
+12-12 02:12:01.334 23752 23752 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+12-12 02:12:01.362 23752 23752 I OBD2Graphs: order: 0C,0D,11
+12-12 02:12:01.380 23752 23752 I OBD2Startup: screen built in 437 ms (process start to screen: 153 ms): theme 12, layout 228, views 4, dashboard 55, buttons 57, settings 10, deeper checks 8, sections 8, graphs 40, rest 15
+12-12 02:12:01.437 23752 23752 W m.obdreader.ap: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-12 02:12:01.437 23752 23752 W m.obdreader.ap: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-12 02:12:01.437 23752 23752 W m.obdreader.ap: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-12 02:12:01.461 23752 23773 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa318c0, tid 23773
+12-12 02:12:01.469 23752 23773 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:01.488 23752 23773 D EGL_emulation: eglCreateContext: 0x73d48fa345c0: maj 3 min 0 rcv 3
+12-12 02:12:01.493 23752 23773 D EGL_emulation: eglMakeCurrent: 0x73d48fa345c0: ver 3 0 (tinfo 0x73d48fa18720)
+12-12 02:12:01.504  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:01.505  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:12:01.505 23752 23773 W Gralloc3: mapper 3.x is not supported
+12-12 02:12:01.506 23752 23773 D HostConnection: createUnique: call
+12-12 02:12:01.506 23752 23773 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa34700, tid 23773
+12-12 02:12:01.508 23752 23773 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:01.509 23752 23773 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:12:01.509 23752 23773 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-12 02:12:01.509  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:01.516 23752 23773 D EGL_emulation: eglMakeCurrent: 0x73d48fa345c0: ver 3 0 (tinfo 0x73d48fa18720)
+12-12 02:12:01.516  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:02.058 23752 23752 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-12 02:12:02.073  1889  1936 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s359ms
+12-12 02:12:02.139  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:03.845  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:03.845  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:03.852  1889  2018 I system_server: Alloc young concurrent copying GC freed 4115(480KB) AllocSpace objects, 7(284KB) LOS objects, 25% free, 11MB/16MB, paused 18us total 7.232ms
+12-12 02:12:05.002  2077  2077 D KeyguardClockSwitch: Updating clock: 212
+12-12 02:12:05.013  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:06.091  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:06.094  2055 23743 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-12 02:12:06.094  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:06.094  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-12 02:12:06.098  2055 23743 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:06.104  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:06.107  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:06.107  2055 23623 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:06.108  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:06.300 23752 23786 D ProfileInstaller: Installing profile for com.obdreader.app
+12-12 02:12:06.646  2055 23726 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:06.646  2055 23726 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:06.647  2055  2550 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:06.648  2055  3398 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:06.653  2055 23726 I .gms.persisten: Alloc young concurrent copying GC freed 35453(1970KB) AllocSpace objects, 0(0B) LOS objects, 36% free, 9470KB/14MB, paused 10us total 7.225ms
+12-12 02:12:06.653  2055  2550 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 5.575ms
+12-12 02:12:06.653  2055  2550 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:06.654  2055  3398 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 6.320ms
+12-12 02:12:06.654  2055  3398 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:06.862  1751  1751 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-12 02:12:07.128  1762  1762 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-12 02:12:07.130  1889  2826 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 23792
+12-12 02:12:07.131  1889  2826 I ActivityManager: Killing 23752:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+12-12 02:12:07.135  1889  2826 W ActivityTaskManager: Force removing ActivityRecord{e2ff8ae u0 com.obdreader.app/.HomeActivity t37 f}: app died, no saved state
+12-12 02:12:07.142  1889  2826 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:07.144  1889  2826 I chatty  : uid=1000(system) Binder:1889_9 identical 18 lines
+12-12 02:12:07.144  1889  2826 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:07.153  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.153  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.157  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:07.158  1668  1668 I Zygote  : Process 23752 exited due to signal 9 (Killed)
+12-12 02:12:07.165  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:07.165  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:07.171  1889  2980 I system_server: Alloc young concurrent copying GC freed 5092(410KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 61us total 17.235ms
+12-12 02:12:07.171  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.109ms
+12-12 02:12:07.171  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.171  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 5.710ms
+12-12 02:12:07.171  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.171  1889  2843 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 5.846ms
+12-12 02:12:07.171  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.175  1889  1931 W ActivityManager: setHasOverlayUi called on unknown pid: 23752
+12-12 02:12:07.178  1889  1939 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 23752 in 43ms
+12-12 02:12:07.180  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:12:07.180  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:12:07.190  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.192  2329  2329 D CarrierSvcBindHelper: No carrier app for: 0
+12-12 02:12:07.193  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.193  1716 18738 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.194  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:07.196  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.202  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.205  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:07.236  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:07.245  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.245  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.262  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:07.264  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:07.272  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:07.293  1889  1933 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:07.293  1889  1933 I system_server: Alloc concurrent copying GC freed 3419(383KB) AllocSpace objects, 2(40KB) LOS objects, 26% free, 11MB/16MB, paused 24us total 47.451ms
+12-12 02:12:07.293  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 31.051ms
+12-12 02:12:07.293  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.293  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 29.708ms
+12-12 02:12:07.293  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.313  3027  3027 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-12 02:12:07.316  3027  3189 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-12 02:12:07.371  3027 23178 W LocationOracle: No location history returned by ContextManager
+12-12 02:12:07.400  2055 23728 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10118):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: exception when setting module id
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-12 02:12:07.401  2055  2524 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:12:07.407  3027  3189 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-12 02:12:07.408  3027  3189 I AudioController: Created new AudioSource
+12-12 02:12:07.409  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.410  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:07.418  3027 23592 I MicroRecognitionRunner: Starting detection.
+12-12 02:12:07.418  3027 23592 I MultipleReaderAudioSrc: Using micInputStream
+12-12 02:12:07.418  3027 23535 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:07.427  1745 23798 I AudioFlinger: AudioFlinger's thread 0x7bc75f9ec940 tid=23798 ready to run
+12-12 02:12:07.442  3027 23594 E PlaceStateUpdater: Received no places
+12-12 02:12:07.451  1889  2193 I AudioService.RecordingActivityMonitor: rec update riid:247 uid:10122 session:241 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-12 02:12:07.451  3027 23535 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:07.482  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:07.504  2055 23728 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-12 02:12:07.507  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.519  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:07.520  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:07.536  2055 23796 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:07.536  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.537  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.543  2055 23796 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-12 02:12:07.543  2055 23796 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-12 02:12:07.547  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-12 02:12:07.547  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:07.548  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-12 02:12:07.548  2055  2055 W Places  : BLE failure while scanning - code 5
+12-12 02:12:07.560  2055 23623 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.560  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.560  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.578  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:07.578  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:07.578  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:07.617  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:07.619  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:07.619  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:07.650  2055 23796 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-12 02:12:07.650  2055 23796 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:07.650  2055 23796 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:07.650  2055 23796 W LogUtils: 
+12-12 02:12:07.650  2055 23796 W LogUtils: [CONTEXT service_id=253 ]
+12-12 02:12:07.650  2055 23796 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-12 02:12:07.651  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.652  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:07.850  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.850  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:07.857  1889  1930 I system_server: Alloc young concurrent copying GC freed 7184(531KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 14us total 7.063ms
+12-12 02:12:08.348  1889  2193 D WificondControl: Scan result ready event
+12-12 02:12:09.205  1889  2193 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+12-12 02:12:09.209  1889  2843 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.209  1889  2843 I chatty  : uid=1000(system) Binder:1889_B identical 8 lines
+12-12 02:12:09.209  1889  2843 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.214  1668  1668 D Zygote  : Forked child process 23807
+12-12 02:12:09.217 23807 23807 I m.obdreader.ap: Late-enabling -Xcheck:jni
+12-12 02:12:09.226 23807 23807 E m.obdreader.ap: Unknown bits set in runtime_flags: 0x8000
+12-12 02:12:09.226 23807 23807 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:12:09.229  1889  1938 I ActivityManager: Start proc 23807:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+12-12 02:12:09.242  1889  3160 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.243  1889  3160 I chatty  : uid=1000(system) Binder:1889_14 identical 28 lines
+12-12 02:12:09.243  1889  3160 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.258  1889  2014 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.258  1889  2014 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.269  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:09.282  1889  2014 I system_server: Alloc young concurrent copying GC freed 5527(480KB) AllocSpace objects, 4(160KB) LOS objects, 25% free, 11MB/16MB, paused 41us total 24.686ms
+12-12 02:12:09.298  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 29.295ms
+12-12 02:12:09.298  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.308 23807 23807 W RenderThread: type=1400 audit(0.0:8605): avc: denied { write } for name="property_service" dev="tmpfs" ino=7851 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+12-12 02:12:09.311  3027  3189 I MicroDetector: Keeping mic open: false
+12-12 02:12:09.311  3027 23179 I MicroRecognitionRunner: Stopping hotword detection.
+12-12 02:12:09.311  3027 23593 I DeviceStateChecker: DeviceStateChecker cancelled
+12-12 02:12:09.316  3027 23536 I AudioController: internalShutdown
+12-12 02:12:09.321  3027 23592 I MicroRecognitionRunner: Detection finished
+12-12 02:12:09.326  1750  2003 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:09.326  1750  1790 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:09.327 23807 23830 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-12 02:12:09.327 23807 23830 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-12 02:12:09.330  3027 23536 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:09.330  3027 23536 E AudioSource: Stop listening is called on already closed AudioSource
+12-12 02:12:09.334  1889  2843 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+12-12 02:12:09.334 23807 23830 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 02:12:09.335 23807 23830 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 02:12:09.339 23807 23830 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 02:12:09.343  1889  2843 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.344  1889  2843 I chatty  : uid=1000(system) Binder:1889_B identical 48 lines
+12-12 02:12:09.344  1889  2843 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.345 23807 23807 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@2c45ec4
+12-12 02:12:09.352 23807 23807 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 02:12:09.393  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:09.408 23807 23807 W m.obdreader.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-12 02:12:09.467  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.467  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:12:09.467  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:09.484  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:09.491  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:09.541  3027  3189 I PBSessionCacheImpl: Deleted sessionId[86689891721] from persistence.
+12-12 02:12:09.544  3027  3189 W SearchServiceCore: Abort, client detached.
+12-12 02:12:09.707 23807 23837 I OBD2Updater: background check scheduled
+12-12 02:12:09.731 23807 23807 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+12-12 02:12:09.760 23807 23807 I OBD2Graphs: order: 0C,0D,11
+12-12 02:12:09.779 23807 23807 I OBD2Startup: screen built in 415 ms (process start to screen: 64 ms): theme 43, layout 191, views 5, dashboard 47, buttons 56, settings 7, deeper checks 8, sections 8, graphs 34, rest 16
+12-12 02:12:09.839 23807 23807 W m.obdreader.ap: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-12 02:12:09.839 23807 23807 W m.obdreader.ap: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-12 02:12:09.839 23807 23807 W m.obdreader.ap: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-12 02:12:09.859  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.859  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.868  1889  1889 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:09.873 23807 23828 D HostConnection: HostConnection::get() New Host Connection established 0x73d48d94a4e0, tid 23828
+12-12 02:12:09.878 23807 23828 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:09.879  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:09.886  1889  1930 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:09.886  1889  1930 I system_server: Alloc concurrent copying GC freed 7068(470KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 15us total 27.086ms
+12-12 02:12:09.886  1889  1889 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 17.446ms
+12-12 02:12:09.886  1889  1889 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.886  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.104ms
+12-12 02:12:09.886  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:09.905 23807 23828 D EGL_emulation: eglCreateContext: 0x73d442e30a20: maj 3 min 0 rcv 3
+12-12 02:12:09.911 23807 23828 D EGL_emulation: eglMakeCurrent: 0x73d442e30a20: ver 3 0 (tinfo 0x73d51d4c23e0)
+12-12 02:12:09.920  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:09.921  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:12:09.921 23807 23828 W Gralloc3: mapper 3.x is not supported
+12-12 02:12:09.922 23807 23828 D HostConnection: createUnique: call
+12-12 02:12:09.922 23807 23828 D HostConnection: HostConnection::get() New Host Connection established 0x73d442e30b60, tid 23828
+12-12 02:12:09.922 23807 23828 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:09.922 23807 23828 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:12:09.922 23807 23828 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-12 02:12:09.923  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:09.923  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:09.933 23807 23828 D EGL_emulation: eglMakeCurrent: 0x73d442e30a20: ver 3 0 (tinfo 0x73d51d4c23e0)
+12-12 02:12:10.459 23807 23807 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-12 02:12:10.466  1889  1936 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s255ms
+12-12 02:12:10.543  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:10.560  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:14.092  1889  2028 I system_server: Starting a blocking GC Alloc
+12-12 02:12:14.092  1889  2028 I system_server: Starting a blocking GC Alloc
+12-12 02:12:14.101  1889  2028 I system_server: Alloc young concurrent copying GC freed 3947(472KB) AllocSpace objects, 9(388KB) LOS objects, 25% free, 11MB/16MB, paused 15us total 9.220ms
+12-12 02:12:14.457 23807 23842 D ProfileInstaller: Installing profile for com.obdreader.app
+12-12 02:12:14.594  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:14.596  2055 23796 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-12 02:12:14.597  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:14.597  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-12 02:12:14.600  2055 23796 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:14.601  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.601  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.605  2055  3260 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:14.607  2055 23729 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:14.607  2055 23726 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:14.608  2055  2524 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:14.609  2055  2055 I .gms.persisten: Alloc young concurrent copying GC freed 34870(1945KB) AllocSpace objects, 0(0B) LOS objects, 35% free, 9719KB/14MB, paused 78us total 7.792ms
+12-12 02:12:14.609  2055  3260 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.610  2055 23729 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.610  2055 23726 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.610  2055  2524 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:14.613  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:14.625  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:14.626  2055 23844 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:14.635  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:15.503  1889  3160 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 23852
+12-12 02:12:15.503  1889  3160 I ActivityManager: Killing 23807:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+12-12 02:12:15.507  1889  3160 W ActivityTaskManager: Force removing ActivityRecord{c7ff1aa u0 com.obdreader.app/.HomeActivity t39 f}: app died, no saved state
+12-12 02:12:15.518  1889  3160 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:15.520  1889  3160 I chatty  : uid=1000(system) Binder:1889_14 identical 18 lines
+12-12 02:12:15.520  1889  3160 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:15.522  1889  1998 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.522  1889  1998 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.523  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.528  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.528  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.528  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.529  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.532  1889  2846 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.532  1889  2367 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.534  1889  1998 I system_server: Alloc young concurrent copying GC freed 5556(449KB) AllocSpace objects, 1(20KB) LOS objects, 25% free, 11MB/16MB, paused 22us total 12.201ms
+12-12 02:12:15.534  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.041ms
+12-12 02:12:15.534  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.534  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.700ms
+12-12 02:12:15.534  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.534  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.686ms
+12-12 02:12:15.534  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.535  1889  2843 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 7.271ms
+12-12 02:12:15.535  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.535  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 5.895ms
+12-12 02:12:15.535  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.535  1889  2846 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.535  1889  2367 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.537  2329  2329 D CarrierSvcBindHelper: No carrier app for: 0
+12-12 02:12:15.550  1668  1668 I Zygote  : Process 23807 exited due to signal 9 (Killed)
+12-12 02:12:15.554  1889  1931 W ActivityManager: setHasOverlayUi called on unknown pid: 23807
+12-12 02:12:15.555  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.558  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.558  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.558  1716  1845 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.559  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:15.566  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:12:15.566  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:12:15.571  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.573  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:15.580  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:15.591  1889  1939 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 23807 in 88ms
+12-12 02:12:15.622  3027  3027 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-12 02:12:15.622  3027  3189 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-12 02:12:15.626  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:15.672  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:15.677  3027 23542 W LocationOracle: No location history returned by ContextManager
+12-12 02:12:15.691  1889  1945 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.691  1889  1945 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.697  1889  2843 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:15.700  3027  3189 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-12 02:12:15.701  1889  1945 I system_server: Alloc young concurrent copying GC freed 1273(293KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 22us total 10.372ms
+12-12 02:12:15.701  1889  2843 I system_server: Starting a blocking GC Alloc
+12-12 02:12:15.711  3027  3189 I AudioController: Created new AudioSource
+12-12 02:12:15.768  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:15.784  3027 23592 I MicroRecognitionRunner: Starting detection.
+12-12 02:12:15.784  3027 23592 I MultipleReaderAudioSrc: Using micInputStream
+12-12 02:12:15.784  3027 23535 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:15.831  2055 23845 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10118):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: exception when setting module id
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-12 02:12:15.832  2055  2524 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:12:15.869  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.869  1745 23857 I AudioFlinger: AudioFlinger's thread 0x7bc760008240 tid=23857 ready to run
+12-12 02:12:15.870  1889  2367 I AudioService.RecordingActivityMonitor: rec update riid:255 uid:10122 session:249 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-12 02:12:15.871  3027 23535 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:15.882  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:15.882  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:15.892  2055  3260 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:15.915  2055  2055 I .gms.persisten: Alloc young concurrent copying GC freed 16876(1203KB) AllocSpace objects, 0(0B) LOS objects, 33% free, 9893KB/14MB, paused 13us total 33.241ms
+12-12 02:12:15.915  2055  3260 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 23.086ms
+12-12 02:12:15.915  2055  3260 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:15.923  2055 23858 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:15.925  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.926  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.926  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:15.927  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:15.928  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:15.951  3027 23178 E PlaceStateUpdater: Received no places
+12-12 02:12:15.961  2055 23845 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-12 02:12:15.978  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.983  2055 23858 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-12 02:12:15.983  2055 23858 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-12 02:12:15.987  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-12 02:12:15.987  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:15.987  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-12 02:12:15.987  2055  2055 W Places  : BLE failure while scanning - code 5
+12-12 02:12:15.988  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.988  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:15.992  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:16.008  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:16.008  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:16.008  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:16.029  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:16.029  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:16.029  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:16.065  2055 23858 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-12 02:12:16.065  2055 23858 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:16.065  2055 23858 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:16.065  2055 23858 W LogUtils: 
+12-12 02:12:16.065  2055 23858 W LogUtils: [CONTEXT service_id=253 ]
+12-12 02:12:16.065  2055 23858 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-12 02:12:16.066  2055 23844 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:16.067  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:17.544  1889  2980 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+12-12 02:12:17.544  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.544  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.545  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:17.554  1889  1929 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:17.587  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.587  1889  2846 I chatty  : uid=1000(system) Binder:1889_C identical 8 lines
+12-12 02:12:17.587  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.612  1889  1931 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:17.612  1889  1931 I system_server: Alloc concurrent copying GC freed 12761(683KB) AllocSpace objects, 5(180KB) LOS objects, 25% free, 11MB/16MB, paused 21us total 67.969ms
+12-12 02:12:17.612  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 67.193ms
+12-12 02:12:17.612  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.612  1889  1929 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 57.817ms
+12-12 02:12:17.612  1889  1929 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.618  1668  1668 D Zygote  : Forked child process 23867
+12-12 02:12:17.620 23867 23867 I m.obdreader.ap: Late-enabling -Xcheck:jni
+12-12 02:12:17.626 23867 23867 E m.obdreader.ap: Unknown bits set in runtime_flags: 0x8000
+12-12 02:12:17.627 23867 23867 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:12:17.628  1889  1938 I ActivityManager: Start proc 23867:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+12-12 02:12:17.633  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.634  1889  2846 I chatty  : uid=1000(system) Binder:1889_C identical 28 lines
+12-12 02:12:17.634  1889  2846 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.678 23867 23867 W RenderThread: type=1400 audit(0.0:8606): avc: denied { write } for name="property_service" dev="tmpfs" ino=7851 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+12-12 02:12:17.684  3027  3189 I MicroDetector: Keeping mic open: false
+12-12 02:12:17.685  3027 23536 I AudioController: internalShutdown
+12-12 02:12:17.686  3027 23542 I DeviceStateChecker: DeviceStateChecker cancelled
+12-12 02:12:17.686  3027 23179 I MicroRecognitionRunner: Stopping hotword detection.
+12-12 02:12:17.690  1889  3160 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+12-12 02:12:17.697  1750  2289 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:17.697  1750  2289 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:17.697 23867 23889 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-12 02:12:17.697 23867 23889 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-12 02:12:17.730  3027 23536 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:17.730  3027 23536 E AudioSource: Stop listening is called on already closed AudioSource
+12-12 02:12:17.731  3027 23592 I MicroRecognitionRunner: Detection finished
+12-12 02:12:17.733 23867 23889 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 02:12:17.734 23867 23889 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 02:12:17.735 23867 23889 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 02:12:17.757  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:17.825  1889  2193 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.826  1889  2193 I chatty  : uid=1000(system) Binder:1889_5 identical 48 lines
+12-12 02:12:17.826  1889  2193 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.827 23867 23867 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@2c45ec4
+12-12 02:12:17.840 23867 23867 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 02:12:17.860  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.860  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:12:17.860  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:17.864 23867 23867 W m.obdreader.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-12 02:12:17.873  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:17.874  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:17.890  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:17.919  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.919  1889  1930 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.925  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:17.925  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:17.937  1889  2367 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:17.952  1889  1930 I system_server: Alloc young concurrent copying GC freed 2072(349KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 29us total 32.853ms
+12-12 02:12:17.952  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 26.534ms
+12-12 02:12:17.952  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.952  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 26.724ms
+12-12 02:12:17.952  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.952  1889  2367 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.673ms
+12-12 02:12:17.952  1889  2367 I system_server: Starting a blocking GC Alloc
+12-12 02:12:17.975  3027 23536 I PBSessionCacheImpl: Deleted sessionId[86689891722] from persistence.
+12-12 02:12:17.975  3027  3189 W SearchServiceCore: Abort, client detached.
+12-12 02:12:18.191 23867 23895 I OBD2Updater: background check scheduled
+12-12 02:12:18.219 23867 23867 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+12-12 02:12:18.245 23867 23867 I OBD2Graphs: order: 0C,0D,11
+12-12 02:12:18.264 23867 23867 I OBD2Startup: screen built in 418 ms (process start to screen: 208 ms): theme 16, layout 223, views 5, dashboard 46, buttons 55, settings 5, deeper checks 10, sections 10, graphs 32, rest 16
+12-12 02:12:18.318 23867 23867 W m.obdreader.ap: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-12 02:12:18.318 23867 23867 W m.obdreader.ap: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-12 02:12:18.318 23867 23867 W m.obdreader.ap: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-12 02:12:18.356 23867 23887 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa8a040, tid 23887
+12-12 02:12:18.359 23867 23887 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:18.371 23867 23887 D EGL_emulation: eglCreateContext: 0x73d48fa8a2c0: maj 3 min 0 rcv 3
+12-12 02:12:18.377 23867 23887 D EGL_emulation: eglMakeCurrent: 0x73d48fa8a2c0: ver 3 0 (tinfo 0x73d48fa18c80)
+12-12 02:12:18.388  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:18.389  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:12:18.389 23867 23887 W Gralloc3: mapper 3.x is not supported
+12-12 02:12:18.389 23867 23887 D HostConnection: createUnique: call
+12-12 02:12:18.390 23867 23887 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa8a400, tid 23887
+12-12 02:12:18.392 23867 23887 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:18.392 23867 23887 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:12:18.392 23867 23887 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-12 02:12:18.393  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:18.393  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:18.400 23867 23887 D EGL_emulation: eglMakeCurrent: 0x73d48fa8a2c0: ver 3 0 (tinfo 0x73d48fa18c80)
+12-12 02:12:18.937 23867 23867 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-12 02:12:18.938  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:18.938  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:18.944  1889  1945 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:18.948  1889  2004 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:18.948  1889  1936 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s386ms
+12-12 02:12:19.001  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:19.001  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:19.007  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:19.016  1889  1933 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:19.016  1889  1933 I system_server: Alloc concurrent copying GC freed 4894(445KB) AllocSpace objects, 2(40KB) LOS objects, 25% free, 11MB/16MB, paused 25us total 78.590ms
+12-12 02:12:19.017  1889  1945 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 72.691ms
+12-12 02:12:19.017  1889  1945 I system_server: Starting a blocking GC Alloc
+12-12 02:12:19.024  1889  2004 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 76.467ms
+12-12 02:12:19.024  1889  2004 I system_server: Starting a blocking GC Alloc
+12-12 02:12:19.024  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 23.937ms
+12-12 02:12:19.024  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:19.025  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 23.730ms
+12-12 02:12:19.025  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:19.025  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 17.992ms
+12-12 02:12:19.025  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:19.066  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:19.124  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:23.009  2055 23900 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.009  2055 23900 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.012  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:23.012  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:23.017  2055 23858 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-12 02:12:23.017  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:23.017  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-12 02:12:23.018  2055 23858 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:23.022  2055  2061 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:23.023  1889  2367 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.023  1889  2367 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.027  1889  1945 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.027  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.030  1889  2367 I system_server: Alloc young concurrent copying GC freed 4819(478KB) AllocSpace objects, 6(264KB) LOS objects, 25% free, 11MB/16MB, paused 15us total 7.025ms
+12-12 02:12:23.030  1889  1945 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.030  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.031  2055 23846 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:23.031  2055  2055 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:23.031  2055  3260 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:23.042  2055 23900 I .gms.persisten: Alloc concurrent copying GC freed 60331(2672KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 8983KB/14MB, paused 14us total 32.858ms
+12-12 02:12:23.042  2055  2061 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 19.314ms
+12-12 02:12:23.042  2055  2061 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.044  2055 23846 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 13.626ms
+12-12 02:12:23.044  2055 23846 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.044  2055  2055 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 13.341ms
+12-12 02:12:23.044  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.044  2055  3260 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 13.303ms
+12-12 02:12:23.044  2055  3260 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:23.049  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:23.054  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:23.066  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:23.526 23867 23901 D ProfileInstaller: Installing profile for com.obdreader.app
+12-12 02:12:23.970  1889  5636 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 23907
+12-12 02:12:23.970  1889  5636 I ActivityManager: Killing 23867:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+12-12 02:12:23.970  1889  5636 W ActivityTaskManager: Force removing ActivityRecord{52973f0 u0 com.obdreader.app/.HomeActivity t41 f}: app died, no saved state
+12-12 02:12:23.972  1889  5636 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:23.973  1889  5636 I chatty  : uid=1000(system) Binder:1889_20 identical 18 lines
+12-12 02:12:23.973  1889  5636 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:23.975  1889  1998 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.975  1889  1998 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.975  1889  2018 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.976  1889  2367 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  5636 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  1929 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.977  1889  1928 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.979  1889  3470 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.979  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.982  1889  5117 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:23.987  1889  1998 I system_server: Alloc young concurrent copying GC freed 3244(375KB) AllocSpace objects, 1(20KB) LOS objects, 25% free, 11MB/16MB, paused 76us total 12.094ms
+12-12 02:12:23.987  1889  2018 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 12.161ms
+12-12 02:12:23.987  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.987  1889  2367 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.238ms
+12-12 02:12:23.987  1889  2367 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.987  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 10.656ms
+12-12 02:12:23.987  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.987  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 10.692ms
+12-12 02:12:23.987  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.988  2329  2329 D CarrierSvcBindHelper: No carrier app for: 0
+12-12 02:12:23.988  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.032ms
+12-12 02:12:23.988  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  5636 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.934ms
+12-12 02:12:23.989  1889  5636 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  1929 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.358ms
+12-12 02:12:23.989  1889  1929 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  1928 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.492ms
+12-12 02:12:23.989  1889  1928 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  3470 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 9.746ms
+12-12 02:12:23.989  1889  3470 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 9.689ms
+12-12 02:12:23.989  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.989  1889  5117 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.963ms
+12-12 02:12:23.989  1889  5117 I system_server: Starting a blocking GC Alloc
+12-12 02:12:23.994  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:12:23.994  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:12:23.994  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:23.996  1716  1731 I chatty  : uid=1000(system) HwBinder:1716_1 identical 1 line
+12-12 02:12:23.997  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:23.999  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:24.012  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:24.017  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:24.028  3027  3027 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-12 02:12:24.029  3027  3189 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-12 02:12:24.042  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:24.043  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:24.087  1889  2036 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.087  1889  2036 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.093  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.093  1889  5636 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.093  1668  1668 I Zygote  : Process 23867 exited due to signal 9 (Killed)
+12-12 02:12:24.093  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:24.093  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.093  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.094  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.095  1889  5350 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.107  1889  1939 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 23867 in 135ms
+12-12 02:12:24.107  1889  1933 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:24.107  1889  2036 I system_server: Alloc young concurrent copying GC freed 843(277KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 27us total 19.702ms
+12-12 02:12:24.107  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.722ms
+12-12 02:12:24.107  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  5636 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 15.009ms
+12-12 02:12:24.108  1889  5636 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.720ms
+12-12 02:12:24.108  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.701ms
+12-12 02:12:24.108  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 14.285ms
+12-12 02:12:24.108  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  5636 W InputMethodManagerService: Got RemoteException sending setActive(false) notification to pid 23867 uid 10146
+12-12 02:12:24.108  1889  5350 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 12.764ms
+12-12 02:12:24.108  1889  5350 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.108  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.109  1889  1931 W ActivityManager: setHasOverlayUi called on unknown pid: 23867
+12-12 02:12:24.111  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:24.128  3027  3189 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-12 02:12:24.129  3027  3189 I AudioController: Created new AudioSource
+12-12 02:12:24.164  3027 23178 W LocationOracle: No location history returned by ContextManager
+12-12 02:12:24.218  3027 23592 I MicroRecognitionRunner: Starting detection.
+12-12 02:12:24.218  3027 23592 I MultipleReaderAudioSrc: Using micInputStream
+12-12 02:12:24.218  3027 23535 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:24.232  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:24.249  1745 23912 I AudioFlinger: AudioFlinger's thread 0x7bc760008200 tid=23912 ready to run
+12-12 02:12:24.251  2055 23846 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10118):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: exception when setting module id
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-12 02:12:24.260  2055  2524 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:12:24.262  2055 23726 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.264  1889  1941 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.264  1889  1941 I system_server: Starting a blocking GC Alloc
+12-12 02:12:24.289  1889  1941 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:24.289  1889  1941 I system_server: Alloc concurrent copying GC freed 5964(475KB) AllocSpace objects, 0(0B) LOS objects, 26% free, 11MB/16MB, paused 20us total 24.639ms
+12-12 02:12:24.291  3027 23535 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:24.291  1889  5636 I AudioService.RecordingActivityMonitor: rec update riid:263 uid:10122 session:257 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-12 02:12:24.309  3027 23542 E PlaceStateUpdater: Received no places
+12-12 02:12:24.315  2055 23846 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-12 02:12:24.322  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:24.338  2055 23914 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:24.343  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.343  2055 23916 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.349  2055 23918 E cklt    : *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-12 02:12:24.349  2055 23918 E cklt    :     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-12 02:12:24.349  2055 23918 E cklt    : java.lang.RuntimeException: ManagedChannel allocation site
+12-12 02:12:24.349  2055 23918 E cklt    : 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:24.349  2055 23918 I chatty  : uid=10118(com.google.android.gms) lowpool[143] identical 2 lines
+12-12 02:12:24.349  2055 23918 E cklt    : *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-12 02:12:24.349  2055 23918 E cklt    :     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-12 02:12:24.349  2055 23918 E cklt    : java.lang.RuntimeException: ManagedChannel allocation site
+12-12 02:12:24.349  2055 23918 E cklt    : 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.349  2055 23918 E cklt    : 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:24.349  2055 23917 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.349  2055 23917 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.353  2055  4153 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.353  2055 23920 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.354  2055 23844 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.354  2055 23916 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.354  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.360  2055 23914 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-12 02:12:24.360  2055 23914 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-12 02:12:24.364  2055 23916 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.364  2055 23729 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055 23846 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055  2055 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055  3260 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055  6123 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055  3306 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055 23728 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.365  2055 23915 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.367  2055 23596 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:24.384  2055 23917 I .gms.persisten: Alloc young concurrent copying GC freed 25837(1705KB) AllocSpace objects, 0(0B) LOS objects, 38% free, 9247KB/14MB, paused 2.816ms total 34.165ms
+12-12 02:12:24.384  2055  4153 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 31.136ms
+12-12 02:12:24.384  2055  4153 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.384  2055 23920 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 30.450ms
+12-12 02:12:24.384  2055 23920 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.384  2055 23917 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.387  2055 23916 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 22.897ms
+12-12 02:12:24.387  2055 23916 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.387  2055 23729 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 22.923ms
+12-12 02:12:24.387  2055 23729 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.387  2055 23846 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 22.893ms
+12-12 02:12:24.387  2055 23846 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.394  2055  2055 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 29.780ms
+12-12 02:12:24.394  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.395  2055  3260 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 30.593ms
+12-12 02:12:24.395  2055  3260 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.395  2055  6123 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 30.831ms
+12-12 02:12:24.395  2055  6123 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.395  2055  3306 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 30.815ms
+12-12 02:12:24.395  2055  3306 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.396  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:24.397  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:24.397  2055 23728 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 32.773ms
+12-12 02:12:24.397  2055 23728 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.399  2055 23915 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 33.695ms
+12-12 02:12:24.399  2055 23915 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.399  2055 23596 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 31.579ms
+12-12 02:12:24.399  2055 23596 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:24.399  2055 23596 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:24.399  2055 23596 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.399  2055 23596 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.422  2055 23596 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:24.423  2055 23596 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:24.423  2055 23596 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.435  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-12 02:12:24.435  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:24.435  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-12 02:12:24.437  2055  2055 W Places  : BLE failure while scanning - code 5
+12-12 02:12:24.463  2055 23914 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-12 02:12:24.463  2055 23914 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:24.463  2055 23914 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:24.463  2055 23914 W LogUtils: 
+12-12 02:12:24.463  2055 23914 W LogUtils: [CONTEXT service_id=253 ]
+12-12 02:12:24.464  2055 23914 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-12 02:12:24.464  2055 23918 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:24.464  2055 23846 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:26.015  1889  3471 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+12-12 02:12:26.019  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.019  1889  5350 I chatty  : uid=1000(system) Binder:1889_1D identical 8 lines
+12-12 02:12:26.019  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.020  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.020  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.027  1889  1936 I system_server: Alloc young concurrent copying GC freed 8370(595KB) AllocSpace objects, 6(264KB) LOS objects, 25% free, 11MB/16MB, paused 16us total 7.186ms
+12-12 02:12:26.036  1668  1668 D Zygote  : Forked child process 23926
+12-12 02:12:26.042  1889  1938 I ActivityManager: Start proc 23926:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+12-12 02:12:26.042 23926 23926 I m.obdreader.ap: Late-enabling -Xcheck:jni
+12-12 02:12:26.059 23926 23926 E m.obdreader.ap: Unknown bits set in runtime_flags: 0x8000
+12-12 02:12:26.059 23926 23926 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:12:26.079  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.080  1889  5350 I chatty  : uid=1000(system) Binder:1889_1D identical 28 lines
+12-12 02:12:26.080  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.098 23926 23926 W RenderThread: type=1400 audit(0.0:8607): avc: denied { write } for name="property_service" dev="tmpfs" ino=7851 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+12-12 02:12:26.107  1750  1790 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:26.107  1750  1790 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-12 02:12:26.110 23926 23948 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-12 02:12:26.110 23926 23948 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-12 02:12:26.138  3027  3189 I MicroDetector: Keeping mic open: false
+12-12 02:12:26.141  3027 23178 I DeviceStateChecker: DeviceStateChecker cancelled
+12-12 02:12:26.142  3027 23536 I AudioController: internalShutdown
+12-12 02:12:26.142  3027 23176 I MicroRecognitionRunner: Stopping hotword detection.
+12-12 02:12:26.151  1889  5350 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+12-12 02:12:26.152 23926 23948 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 02:12:26.153 23926 23948 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 02:12:26.153 23926 23948 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 02:12:26.185  3027 23536 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:26.186  3027 23536 E AudioSource: Stop listening is called on already closed AudioSource
+12-12 02:12:26.189  3027 23592 I MicroRecognitionRunner: Detection finished
+12-12 02:12:26.221  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:26.282  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.283  1889  5350 I chatty  : uid=1000(system) Binder:1889_1D identical 48 lines
+12-12 02:12:26.283  1889  5350 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.284 23926 23926 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@2c45ec4
+12-12 02:12:26.295 23926 23926 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 02:12:26.319 23926 23926 W m.obdreader.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-12 02:12:26.370  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.370  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:12:26.370  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:26.378  1889  2044 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.378  1889  2044 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.383  1889  1931 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:26.384  1889  5636 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:26.384  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:26.427  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:26.430  1889  5350 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:26.432  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:26.435  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:26.438  1889  2044 I system_server: Alloc young concurrent copying GC freed 1965(336KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 24us total 59.832ms
+12-12 02:12:26.438  1889  1931 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 55.136ms
+12-12 02:12:26.438  1889  1931 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.438  1889  5636 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 54.072ms
+12-12 02:12:26.438  1889  5636 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.438  1889  5350 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 8.808ms
+12-12 02:12:26.438  1889  5350 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.438  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 6.020ms
+12-12 02:12:26.438  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.439  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:26.440  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:26.465  3027 23541 I PBSessionCacheImpl: Deleted sessionId[86689891723] from persistence.
+12-12 02:12:26.469  3027  3189 W SearchServiceCore: Abort, client detached.
+12-12 02:12:26.651 23926 23954 I OBD2Updater: background check scheduled
+12-12 02:12:26.683 23926 23926 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+12-12 02:12:26.715 23926 23926 I OBD2Graphs: order: 0C,0D,11
+12-12 02:12:26.731 23926 23926 I OBD2Startup: screen built in 433 ms (process start to screen: 209 ms): theme 20, layout 233, views 5, dashboard 37, buttons 58, settings 6, deeper checks 9, sections 15, graphs 38, rest 12
+12-12 02:12:26.798 23926 23926 W m.obdreader.ap: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-12 02:12:26.798 23926 23926 W m.obdreader.ap: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-12 02:12:26.798 23926 23926 W m.obdreader.ap: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-12 02:12:26.826 23926 23946 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa62dc0, tid 23946
+12-12 02:12:26.829 23926 23946 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:26.839 23926 23946 D EGL_emulation: eglCreateContext: 0x73d48fa63220: maj 3 min 0 rcv 3
+12-12 02:12:26.841 23926 23946 D EGL_emulation: eglMakeCurrent: 0x73d48fa63220: ver 3 0 (tinfo 0x73d48fa18c00)
+12-12 02:12:26.851  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:26.852  1569  1569 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-12 02:12:26.852 23926 23946 W Gralloc3: mapper 3.x is not supported
+12-12 02:12:26.852 23926 23946 D HostConnection: createUnique: call
+12-12 02:12:26.853 23926 23946 D HostConnection: HostConnection::get() New Host Connection established 0x73d48fa63360, tid 23946
+12-12 02:12:26.853 23926 23946 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:26.853 23926 23946 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-12 02:12:26.853 23926 23946 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-12 02:12:26.855  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:26.857  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:26.862 23926 23946 D EGL_emulation: eglMakeCurrent: 0x73d48fa63220: ver 3 0 (tinfo 0x73d48fa18c00)
+12-12 02:12:27.398 23926 23926 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-12 02:12:27.406  1889  3471 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.406  1889  3471 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.411  1889  1933 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.427  1889  2004 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.452  1889  1945 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.467  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.534  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.535  1889  3160 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:27.548  1889  3471 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:27.548  1889  3471 I system_server: Alloc concurrent copying GC freed 4552(426KB) AllocSpace objects, 1(20KB) LOS objects, 25% free, 11MB/16MB, paused 21us total 141.810ms
+12-12 02:12:27.551  1889  1933 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 139.327ms
+12-12 02:12:27.551  1889  1933 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.551  1889  2004 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 123.459ms
+12-12 02:12:27.551  1889  2004 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.551  1889  1945 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 98.520ms
+12-12 02:12:27.551  1889  1945 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.551  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 84.098ms
+12-12 02:12:27.551  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.551  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 17.017ms
+12-12 02:12:27.551  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.551  1889  1936 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s390ms
+12-12 02:12:27.551  1889  3160 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.592ms
+12-12 02:12:27.551  1889  3160 I system_server: Starting a blocking GC Alloc
+12-12 02:12:27.585  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:27.610  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:31.521  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:31.523  2055 23914 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-12 02:12:31.524  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:31.524  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-12 02:12:31.525  2055 23914 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:31.529  1889  5350 I system_server: Starting a blocking GC Alloc
+12-12 02:12:31.529  1889  5350 I system_server: Starting a blocking GC Alloc
+12-12 02:12:31.536  1889  5350 I system_server: Alloc young concurrent copying GC freed 5087(481KB) AllocSpace objects, 6(264KB) LOS objects, 25% free, 11MB/16MB, paused 16us total 6.786ms
+12-12 02:12:31.537  2055 23596 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:31.542  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:31.542  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:31.544  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:31.546  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:31.546  2055  2055 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:31.557  2055  3260 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:31.565  2055  2055 I .gms.persisten: Alloc concurrent copying GC freed 32428(1672KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 8937KB/14MB, paused 10us total 18.808ms
+12-12 02:12:31.565  2055  3260 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 7.972ms
+12-12 02:12:31.565  2055  3260 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:32.004 23926 23960 D ProfileInstaller: Installing profile for com.obdreader.app
+12-12 02:12:32.608 23964 23964 W app_process: type=1400 audit(0.0:8608): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:12:32.608 23964 23964 I chatty  : uid=2000(shell) app_process identical 1 line
+12-12 02:12:32.608 23964 23964 W app_process: type=1400 audit(0.0:8610): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7757 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-12 02:12:32.617 23964 23964 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:12:32.628 23964 23964 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:12:32.628 23964 23964 I AndroidRuntime: Using default boot image
+12-12 02:12:32.628 23964 23964 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:12:32.628 23964 23964 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:12:32.628 23964 23964 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:12:32.629 23964 23964 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 02:12:32.657 23964 23964 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 02:12:32.659 23964 23964 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:12:32.661 23964 23964 I app_process: The ClassLoaderContext is a special shared library.
+12-12 02:12:32.666 23964 23964 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-12 02:12:32.667 23964 23964 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:12:32.669  1889  1928 D AutofillManagerService: Close system dialogs
+12-12 02:12:32.669  1889  1929 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-12 02:12:32.669  2077  2077 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{fade313 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+12-12 02:12:32.674  1889  2193 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:32.674  1889  2193 I chatty  : uid=1000(system) Binder:1889_5 identical 18 lines
+12-12 02:12:32.674  1889  2193 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:32.689 23964 23964 D AndroidRuntime: Shutting down VM
+12-12 02:12:32.694  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.694  1889  2018 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.695  1889  5054 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.695  1889  1978 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.696  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.703  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.705  1889  1936 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.711 23964 23974 W app_process: Thread attaching while runtime is shutting down: Binder:23964_1
+12-12 02:12:32.711 23964 23974 I AndroidRuntime: NOTE: attach of thread 'Binder:23964_1' failed
+12-12 02:12:32.713  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.715  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.721  1889  2018 I system_server: Alloc young concurrent copying GC freed 2419(337KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 33us total 26.662ms
+12-12 02:12:32.721  1889  5054 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 26.053ms
+12-12 02:12:32.721  1889  5054 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.721  1889  1978 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 25.980ms
+12-12 02:12:32.721  1889  1978 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.721  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 17.882ms
+12-12 02:12:32.721  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.721  1889  1936 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 16.719ms
+12-12 02:12:32.721  1889  1936 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.723  3027  3379 D EGL_emulation: eglMakeCurrent: 0xe9774ba0: ver 3 0 (tinfo 0xc6747cd0)
+12-12 02:12:32.759  1889  1889 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-12 02:12:32.759  1889  1889 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-12 02:12:32.762  3027  3027 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-12 02:12:32.763  3027  3189 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-12 02:12:32.772  3027 23549 W LocationOracle: No location history returned by ContextManager
+12-12 02:12:32.774  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.778  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.788  3027 23593 E PlaceStateUpdater: Received no places
+12-12 02:12:32.792  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-12 02:12:32.793  2628  3120 D EGL_emulation: eglMakeCurrent: 0x73d48fa73300: ver 3 0 (tinfo 0x73d48fa18f00)
+12-12 02:12:32.861  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:32.861  1889  1932 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-12 02:12:32.861  1889  1932 W InputReader: Device has associated, but no associated display id.
+12-12 02:12:32.883  1716  1731 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 6639616
+12-12 02:12:32.912  3027  3189 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-12 02:12:32.914  3027  3189 I AudioController: Created new AudioSource
+12-12 02:12:32.925  1889  2193 W system_server: Long monitor contention with owner android.anim (1932) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=0 in int com.android.server.wm.WindowManagerService$LocalService.getDisplayIdForWindow(android.os.IBinder) for 104ms
+12-12 02:12:32.927  1889  2846 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.927  1889  2846 I system_server: Starting a blocking GC Alloc
+12-12 02:12:32.928  1889  5350 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.928  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:32.928  1889  2980 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.938  3027 23592 I MicroRecognitionRunner: Starting detection.
+12-12 02:12:32.938  3027 23592 I MultipleReaderAudioSrc: Using micInputStream
+12-12 02:12:32.939  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:32.943  3027 23176 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:32.947  1889  1941 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.962  1745 23977 I AudioFlinger: AudioFlinger's thread 0x7bc7600084c0 tid=23977 ready to run
+12-12 02:12:32.962  1750  1750 E Layer   : [Surface(name=AppWindowToken{6bf9c9c token=Token{f8fa40f ActivityRecord{c94256e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t5}}})/@0x4ff8cd5 - animation-leash#0] No local sync point found
+12-12 02:12:32.962  1750  1750 E Layer   : [Surface(name=AppWindowToken{8094054 token=Token{adf23a7 ActivityRecord{1ea0466 u0 com.obdreader.app/.HomeActivity t43}}})/@0x63838e0 - animation-leash#0] No local sync point found
+12-12 02:12:32.965  1889  2359 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.970  1889  2004 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.982  1889  2044 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:32.987  2055 23596 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10118):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: exception when setting module id
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-12 02:12:32.988  2055  2524 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:12:33.021 23926 23946 D EGL_emulation: eglMakeCurrent: 0x73d48fa63220: ver 3 0 (tinfo 0x73d48fa18c00)
+12-12 02:12:33.032  2077  2279 D EGL_emulation: eglMakeCurrent: 0x73d48db0c800: ver 3 0 (tinfo 0x73d443433b20)
+12-12 02:12:33.042  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.042  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.044  1889  5054 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.045  1889  2010 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.045  1889  1978 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.045  1889  5618 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.059  2628  2641 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 15002(753KB) AllocSpace objects, 10(508KB) LOS objects, 49% free, 3148KB/6297KB, paused 14us total 106.949ms
+12-12 02:12:33.062  1889  3471 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.063  2628  2643 W System  : A resource failed to call release. 
+12-12 02:12:33.063  2628  2643 W System  : A resource failed to call release. 
+12-12 02:12:33.090  1889  2846 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:33.090  1889  2846 I system_server: Alloc concurrent copying GC freed 4516(443KB) AllocSpace objects, 1(20KB) LOS objects, 25% free, 11MB/16MB, paused 57us total 163.201ms
+12-12 02:12:33.090  1889  5350 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 162.513ms
+12-12 02:12:33.090  1889  5350 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.090  1889  2980 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 161.950ms
+12-12 02:12:33.090  1889  2980 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.097  1889  1941 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 150.252ms
+12-12 02:12:33.097  1889  1941 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.099  1889  2359 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 133.640ms
+12-12 02:12:33.099  1889  2359 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.099  1889  2004 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 128.487ms
+12-12 02:12:33.099  1889  2004 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.099  1889  2044 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 116.705ms
+12-12 02:12:33.099  1889  2044 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.100  2077  2109 W InputChannel-JNI: Input channel object 'pip_input_consumer (client)' was finalized without being disposed!
+12-12 02:12:33.101  2077  2109 W InputChannel-JNI: Input channel object 'pip_input_consumer (client)' was finalized without being disposed!
+12-12 02:12:33.108  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 66.307ms
+12-12 02:12:33.108  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.108  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 66.097ms
+12-12 02:12:33.108  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.108  1889  5054 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 64.025ms
+12-12 02:12:33.108  1889  5054 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.109  1889  2010 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 63.927ms
+12-12 02:12:33.109  1889  2010 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.109  1889  1978 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 64.063ms
+12-12 02:12:33.109  1889  1978 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.109  1889  5618 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 64.134ms
+12-12 02:12:33.109  1889  5618 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.109  1889  3471 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 46.453ms
+12-12 02:12:33.109  1889  3471 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.116  1889  7204 D HostConnection: HostConnection::get() New Host Connection established 0x73d43b8498e0, tid 7204
+12-12 02:12:33.116  1889  7204 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 02:12:33.118  1889  5054 I AudioService.RecordingActivityMonitor: rec update riid:271 uid:10122 session:265 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-12 02:12:33.120  3027 23176 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-12 02:12:33.121  1889  1929 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.121  1889  1929 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.128  1889  1941 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.128  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.130  1889  2846 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.130  1889  5518 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.130  1889  5618 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.131  1889  1932 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.135  1889  3471 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.148  1889  5054 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.153  1889  1929 I system_server: Alloc young concurrent copying GC freed 598(313KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 11MB/16MB, paused 21us total 32.051ms
+12-12 02:12:33.158  3027  3189 I MicroDetectionWorker: onReady
+12-12 02:12:33.158  1889  1941 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 30.124ms
+12-12 02:12:33.158  1889  1941 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.159  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 30.476ms
+12-12 02:12:33.159  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.161  1889  2846 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 30.823ms
+12-12 02:12:33.161  1889  2846 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.161  1889  5518 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 30.956ms
+12-12 02:12:33.161  1889  5518 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.162  1889  5618 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 31.039ms
+12-12 02:12:33.162  1889  5618 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.162  1889  1932 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 30.961ms
+12-12 02:12:33.162  1889  1932 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.163  1889  3471 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 28.052ms
+12-12 02:12:33.163  1889  3471 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.165  1889  5054 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 17.680ms
+12-12 02:12:33.165  1889  5054 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.169  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.176  1889  7204 D EGL_emulation: eglCreateContext: 0x73d43b849f20: maj 3 min 0 rcv 3
+12-12 02:12:33.205  1889  2020 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.205  1889  2020 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.216  1889  7204 D EGL_emulation: eglMakeCurrent: 0x73d43b849f20: ver 3 0 (tinfo 0x73d43e9b2d20)
+12-12 02:12:33.237  1889  5618 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.239  1889  2193 I system_server: Waiting for a blocking GC Alloc
+12-12 02:12:33.251  1889  2020 I system_server: Clamp target GC heap from 17MB to 16MB
+12-12 02:12:33.251  1889  2020 I system_server: Alloc concurrent copying GC freed 1818(330KB) AllocSpace objects, 0(0B) LOS objects, 26% free, 11MB/16MB, paused 21us total 45.573ms
+12-12 02:12:33.251  1889  5618 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 13.725ms
+12-12 02:12:33.251  1889  5618 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.251  1889  2193 I system_server: WaitForGcToComplete blocked Alloc on HeapTrim for 11.971ms
+12-12 02:12:33.251  1889  2193 I system_server: Starting a blocking GC Alloc
+12-12 02:12:33.274  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:33.275  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-12 02:12:33.277  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.279  2055 23979 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-12 02:12:33.279  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.288  2055 23916 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.288  2055 23916 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.288  2055 23918 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.288  2055 23728 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.289  2055  2524 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:33.289  2055  3306 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:33.289  2055 23729 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:33.289  2055 23596 I .gms.persisten: Waiting for a blocking GC Alloc
+12-12 02:12:33.296  2055 23916 I .gms.persisten: Alloc young concurrent copying GC freed 15623(1188KB) AllocSpace objects, 0(0B) LOS objects, 39% free, 9109KB/14MB, paused 49us total 7.895ms
+12-12 02:12:33.296  2055  2524 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 7.767ms
+12-12 02:12:33.296  2055  2524 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.297  2055  3306 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 8.119ms
+12-12 02:12:33.297  2055  3306 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.298  2055 23729 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 8.899ms
+12-12 02:12:33.298  2055 23729 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.298  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.298  2055 23596 I .gms.persisten: WaitForGcToComplete blocked Alloc on HeapTrim for 9.095ms
+12-12 02:12:33.298  2055 23596 I .gms.persisten: Starting a blocking GC Alloc
+12-12 02:12:33.308  2055 23916 E cklt    : *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-12 02:12:33.308  2055 23916 E cklt    :     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-12 02:12:33.308  2055 23916 E cklt    : java.lang.RuntimeException: ManagedChannel allocation site
+12-12 02:12:33.308  2055 23916 E cklt    : 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.308  2055 23916 E cklt    : 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:33.313  2055 23918 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.322  2055 23979 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-12 02:12:33.322  2055 23979 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-12 02:12:33.327  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-12 02:12:33.327  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-12 02:12:33.327  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-12 02:12:33.327  2055  2055 W Places  : BLE failure while scanning - code 5
+12-12 02:12:33.336  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:33.336  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:33.336  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.339  2055 23596 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-12 02:12:33.355  2055 23729 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-12 02:12:33.355  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-12 02:12:33.355  2055 23729 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.392  2055 23979 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-12 02:12:33.392  2055 23979 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-12 02:12:33.392  2055 23979 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-12 02:12:33.392  2055 23979 W LogUtils: 
+12-12 02:12:33.392  2055 23979 W LogUtils: [CONTEXT service_id=253 ]
+12-12 02:12:33.392  2055 23979 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-12 02:12:33.392  2055 23916 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:33.393  2055 23729 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-12 02:12:34.098  1889  5518 D WificondControl: Scan result ready event

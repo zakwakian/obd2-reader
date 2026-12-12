@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.obdreader.app.obd.StreamTransportTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-11T21:22:29.570Z" hostname="runnervmdxvd2" time="2.352">
+  <properties/>
+  <testcase name="aNewConnectionDoesNotWaitForTheOldOnesLateReply" classname="com.obdreader.app.obd.StreamTransportTest" time="0.109"/>
+  <testcase name="noPromptMeansATimeout" classname="com.obdreader.app.obd.StreamTransportTest" time="0.3"/>
+  <testcase name="aLateReplyIsNotTakenForTheNextCommandsAnswer" classname="com.obdreader.app.obd.StreamTransportTest" time="0.291"/>
+  <testcase name="manyQuickRepliesComeBackInOrder" classname="com.obdreader.app.obd.StreamTransportTest" time="0.793"/>
+  <testcase name="aLateReplyThatNeverComesOnlyDelaysTheNextCommand" classname="com.obdreader.app.obd.StreamTransportTest" time="0.506"/>
+  <testcase name="aReplyThatNeverEndsIsCutOff" classname="com.obdreader.app.obd.StreamTransportTest" time="0.006"/>
+  <testcase name="aFloodOfLeftoverBytesIsRefused" classname="com.obdreader.app.obd.StreamTransportTest" time="0.001"/>
+  <testcase name="aDroppedLinkStopsTheWaitAtOnce" classname="com.obdreader.app.obd.StreamTransportTest" time="0.151"/>
+  <testcase name="aFewLeftoverBytesAreDroppedQuietly" classname="com.obdreader.app.obd.StreamTransportTest" time="0.007"/>
+  <testcase name="aReplySplitAcrossSeveralReadsComesBackWhole" classname="com.obdreader.app.obd.StreamTransportTest" time="0.035"/>
+  <testcase name="disconnectingStopsTheWaitAtOnce" classname="com.obdreader.app.obd.StreamTransportTest" time="0.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Exception in thread "pool-2-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-4-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-5-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-6-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-7-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-10-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "pool-11-thread-1" java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at com.obdreader.app.obd.StreamTransportTest$FakeAdapter$open$1.write$lambda$2(StreamTransportTest.kt:87)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+]]></system-err>
+</testsuite>
