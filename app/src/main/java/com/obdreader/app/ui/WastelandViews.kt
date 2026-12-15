@@ -405,7 +405,11 @@ class AtomicMeterView(
         canvas.restore()
         // Its name and number.
         label.color = muted
-        canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
+        val title = (labelOverride ?: name).uppercase(Locale.getDefault())
+        // A long name (THROTTLE BODY) closes its letter spacing up before it's cut short.
+        label.letterSpacing = 0.15f
+        if (label.measureText(title) > w - dp(12f)) label.letterSpacing = 0.04f
+        canvas.drawText(fitText(label, title, w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
         val hot = v != null && warnAt != null && v >= warnAt
         valuePaint.color = if (unsupported) muted else if (hot) redText else number
         val text = when {
@@ -796,8 +800,12 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         for (s in slots.take(4)) {
             val hot2 = s.hot()
             val c = if (hot2) red else ink
+            // A long name (THROTTLE BODY) steps down to 12 before it's cut short.
+            val name = (s.labelOverride ?: s.name).uppercase(Locale.getDefault())
             mono.textSize = 15f; mono.textAlign = Paint.Align.LEFT; mono.color = c; glow(mono, c)
-            canvas.drawText(fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), 92f), left, y + 16f, mono)
+            while (mono.measureText(name) > 92f && mono.textSize > 12f) mono.textSize -= 0.5f
+            canvas.drawText(fitText(mono, name, 92f), left, y + 16f, mono)
+            mono.textSize = 15f
             mono.textAlign = Paint.Align.RIGHT
             val value = s.text() + if (s.unsupported) "" else " " + s.unit
             mono.color = if (s.unsupported) dim else c

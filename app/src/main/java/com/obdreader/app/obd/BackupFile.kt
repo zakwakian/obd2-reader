@@ -147,6 +147,7 @@ object BackupFile {
     /** Settings named by a pattern: which sections of Diagnostics are open, and each car's throttle calibration. */
     private fun ruleFor(key: String): Rule? = RULES[key] ?: when {
         key.startsWith("group_") && ID.matches(key.removePrefix("group_")) -> bool()
+        // Before 2.5.34 the app learnt each car's closed-throttle reading; old backups still carry it (unused now).
         key.startsWith("throttle_closed_") && key.length <= 200 -> Rule(Type.FLOAT) { v -> (v as Float).takeIf { it in 0f..100f } }
         else -> null
     }
