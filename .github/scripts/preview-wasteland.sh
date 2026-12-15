@@ -35,7 +35,8 @@ adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "insta
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c
-(adb logcat -v time *:W > "$OUT/logcat.txt" 2>/dev/null &)
+(adb logcat -v time > "$OUT/logcat-live.txt" 2>/dev/null &)
+(while sleep 2; do echo "$(date +%T) $(free -m | awk '/Mem:/{print "used",$3,"free",$4}') $(ps -eo rss,comm --sort=-rss | head -2 | tail -1)"; done > "$OUT/host-mem.txt" 2>&1 &)
 tap_id() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
@@ -63,7 +64,7 @@ open_style() {   # $1 style id: opens the app afresh in it, with the demo car at
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_style "$1" --ei demo_speed 94 > /dev/null 2>&1; sleep 6
   tap_text "Wait" > /dev/null; tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
 }
-for ID in fieldunit2 fieldunit atomic; do
+for ID in atomic; do
   open_style $ID
   shot "$ID-0-disconnected"; log "$ID: opened $(date +%T)"
   log "$ID: demo car $(date +%T)"
@@ -71,9 +72,9 @@ for ID in fieldunit2 fieldunit atomic; do
   shot "$ID-1-portrait"; log "$ID: driving shot $(date +%T)"
   adb shell input swipe 540 1700 540 700 400; sleep 2; shot "$ID-2-scrolled"
   adb shell input swipe 540 700 540 1900 300; sleep 1
-  adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
+  log "$ID: rotating $(date +%T)"; adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
   adb shell settings put system user_rotation 0; sleep 4
-  adb get-state > /dev/null 2>&1 || { log "$ID: EMULATOR LOST"; adb logcat -d > "$OUT/logcat.txt" 2>/dev/null; exit 0; }
+  adb get-state > /dev/null 2>&1 || { log "$ID: EMULATOR LOST"; sleep 5; exit 0; }
   adb shell pidof $PKG > /dev/null && log "$ID: OK" || log "$ID: FAILED (app stopped)"
 done
 # The Style list, from a dark and a light style, at the top and scrolled.
