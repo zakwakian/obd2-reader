@@ -41,9 +41,8 @@ private val THUMBS = mapOf(
     "cockpit" to R.drawable.thumb_cockpit, "cockpit_day" to R.drawable.thumb_cockpit_day, "cyberpunk" to R.drawable.thumb_cyberpunk,
     "cyberpunk_day" to R.drawable.thumb_cyberpunk_day, "retro" to R.drawable.thumb_retro, "retro_day" to R.drawable.thumb_retro_day,
     "rally" to R.drawable.thumb_rally, "rally_night" to R.drawable.thumb_rally_night, "hairline" to R.drawable.thumb_hairline,
-    "hairline_day" to R.drawable.thumb_hairline_day, "atomic" to R.drawable.thumb_atomic, "atomic_day" to R.drawable.thumb_atomic_day,
-    "fieldunit" to R.drawable.thumb_fieldunit, "fieldunit_day" to R.drawable.thumb_fieldunit_day,
-    "fieldunit2" to R.drawable.thumb_fieldunit2, "fieldunit2_day" to R.drawable.thumb_fieldunit2_day,
+    "hairline_day" to R.drawable.thumb_hairline_day, "atomic" to R.drawable.thumb_atomic,
+    "fieldunit" to R.drawable.thumb_fieldunit, "fieldunit2" to R.drawable.thumb_fieldunit2,
 )
 
 /**

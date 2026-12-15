@@ -4,8 +4,9 @@ import androidx.annotation.StyleRes
 import com.obdreader.app.R
 
 /**
- * The styles a user can pick: seven livery colourways, plus nine layouts of their own, each of
- * those in a light (day) and a dark (night) look.
+ * The styles a user can pick: seven livery colourways, plus nine layouts of their own. Six of
+ * those have a light (day) and a dark (night) look; Atomic gauges and the two Field units keep
+ * one look by day and by night, as George chose (2.5.34).
  */
 object AppThemes {
 
@@ -96,29 +97,14 @@ object AppThemes {
             R.style.Theme_ObdReader_Atomic, ownLayout = true, layout = "atomic",
         ),
         AppTheme(
-            "atomic_day", "Atomic gauges day",
-            "Atomic gauges on cream bakelite with dark ink, for daylight.",
-            R.style.Theme_ObdReader_Atomic_Day, ownLayout = true, light = true, layout = "atomic",
-        ),
-        AppTheme(
             "fieldunit", "Field unit",
             "A rugged wrist computer with an amber screen: the speed in a ring of rev segments, a reading in each corner.",
             R.style.Theme_ObdReader_FieldUnit, ownLayout = true, layout = "fieldunit",
         ),
         AppTheme(
-            "fieldunit_day", "Field unit day",
-            "Field unit in a sand-coloured casing, with a pale amber screen and dark ink for daylight.",
-            R.style.Theme_ObdReader_FieldUnit_Day, ownLayout = true, light = true, layout = "fieldunit",
-        ),
-        AppTheme(
             "fieldunit2", "Field unit Mk II",
             "The wrist computer with a green screen: a needle speed dial, and your readings as a list with level bars.",
             R.style.Theme_ObdReader_FieldUnit2, ownLayout = true, layout = "fieldunit2",
-        ),
-        AppTheme(
-            "fieldunit2_day", "Field unit Mk II day",
-            "Field unit Mk II in a sand-coloured casing, with a grey-green screen and dark ink for daylight.",
-            R.style.Theme_ObdReader_FieldUnit2_Day, ownLayout = true, light = true, layout = "fieldunit2",
         ),
     )
 
@@ -152,6 +138,7 @@ object AppThemes {
     /**
      * [theme]'s layout in the light (day) or dark (night) look: [theme] itself if it already is
      * one; else the layout's other look (for the livery colourways, Pit lane by day, Asphalt by night).
+     * A layout with only one look (Atomic gauges, the Field units) uses it for both.
      */
     fun look(theme: AppTheme, light: Boolean): AppTheme =
         if (theme.light == light) theme else ALL.firstOrNull { it.layout == theme.layout && it.light == light } ?: theme

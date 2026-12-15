@@ -34,12 +34,32 @@ adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "insta
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c
+tap_id() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
+  local b=$(python3 - "$PKG:id/$1" "$OUT/ui.xml" <<'PY'
+import re, sys
+want, xml = sys.argv[1], open(sys.argv[2], encoding='utf-8', errors='ignore').read()
+for n in re.findall(r'<node [^>]*>', xml):
+    if f'resource-id="{want}"' in n:
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+)
+  if [ -n "$b" ]; then adb shell input tap $b; sleep 1; return 0; fi
+  return 1
+}
+# First launch: the car picker. "Not listed" closes it (scrolling down if it's below the screen).
+timeout 60 adb shell am start -W -n $PKG/.HomeActivity > /dev/null 2>&1; sleep 8
+tap_text "Later" > /dev/null
+for i in 1 2 3 4 5; do tap_text "Not listed" && break; adb shell input swipe 540 1800 540 1200 300; sleep 2; done
+sleep 2
 open_style() {   # $1 style id: opens the app afresh in it, with the demo car at a steady 94 km/h
   adb shell am force-stop $PKG; sleep 1
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_style "$1" --ei demo_speed 94 > /dev/null 2>&1; sleep 6
   tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
 }
-for ID in atomic atomic_day fieldunit fieldunit_day fieldunit2 fieldunit2_day; do
+for ID in atomic fieldunit fieldunit2; do
   open_style $ID
   shot "$ID-0-disconnected"
   if tap_text "Demo car"; then sleep 2; tap_text "Allow" > /dev/null; sleep 10; else log "$ID: no Demo car button"; fi
@@ -51,13 +71,13 @@ for ID in atomic atomic_day fieldunit fieldunit_day fieldunit2 fieldunit2_day; d
   adb shell pidof $PKG > /dev/null && log "$ID: OK" || log "$ID: FAILED (app stopped)"
 done
 # The Style list, from a dark and a light style, at the top and scrolled.
-for ID in fieldunit atomic_day asphalt; do
+for ID in fieldunit atomic hairline_day; do
   open_style $ID
-  if tap_text "Style"; then sleep 2; shot "list-$ID-1"; adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-2"
+  if tap_id themeButton; then sleep 2; shot "list-$ID-1"; adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-2"
     adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-3"
     # Pick a new layout: the list should open again on its colours.
     adb shell input swipe 540 600 540 1800 300; sleep 1
-    if tap_text "Hairline"; then sleep 6; shot "list-$ID-4-after-layout-tap"; fi
+    if tap_text "Race telemetry"; then sleep 6; shot "list-$ID-4-after-layout-tap"; fi
     adb shell input keyevent KEYCODE_BACK; sleep 1
   else log "list $ID: no Style button"; fi
 done

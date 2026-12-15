@@ -82,7 +82,8 @@ PY
 # The Style list (2.5.34) has one row per layout, and the chosen layout's colours as chips under
 # its row: the liveries by name, or Day and Night. So a style is picked in two steps: its layout's
 # row (a new layout redraws the screen and opens the list again on it), then its colour, which
-# closes the list. Tapping the colour already chosen closes it too.
+# closes the list. Tapping the colour already chosen closes it too. A layout with one look
+# (Atomic gauges, the Field units: 2.5.34) has no colours under it: its row picks it and closes the list.
 style_layout() {
   case "$1" in
     Asphalt|Endurance|Kerb|"Pit lane"|Drift|Apex|"British racing") echo "Classic";;
@@ -92,7 +93,10 @@ style_layout() {
 style_look() {
   case "$1" in
     Asphalt|Endurance|Kerb|"Pit lane"|Drift|Apex|"British racing") echo "$1";;
-    *" day"|"Rally stage") echo "Day";; *) echo "Night";;
+    *" day"|"Rally stage") echo "Day";;
+    # One look by day and by night: the layout's row is all there is (the list closes).
+    "Atomic gauges"|"Field unit"|"Field unit Mk II") echo "";;
+    *) echo "Night";;
   esac
 }
 list_pick() {   # $1 style name, with the Style list open
@@ -101,6 +105,7 @@ list_pick() {   # $1 style name, with the Style list open
   for i in 1 2 3 4 5 6; do tap_exact "$lay" && { found=1; break; }; adb shell input swipe 540 1800 540 700 300; sleep 1; done
   [ $found = 1 ] || return 1
   sleep 5
+  [ -n "$look" ] || return 0
   for i in 1 2 3 4 5 6; do tap_exact "$look" && return 0; adb shell input swipe 540 1800 540 700 300; sleep 1; done
   return 1
 }
@@ -567,7 +572,7 @@ close_trip() {
 adb shell am start -n $PKG/.HomeActivity --ei demo_speed 188 > /dev/null 2>&1; sleep 2
 for PASS in normal small; do
 if [ $PASS = small ]; then adb shell wm density 480; adb shell settings put system font_scale 1.15; sleep 3; fi
-for STYLE in "Endurance" "Kerb" "Pit lane" "Drift" "Apex" "British racing" "Race telemetry" "Race telemetry day" "Digital cockpit" "Digital cockpit day" "Cyberpunk" "Cyberpunk day" "Retro digital" "Retro digital day" "Rally stage" "Rally stage night" "Hairline" "Hairline day" "Asphalt"; do
+for STYLE in "Endurance" "Kerb" "Pit lane" "Drift" "Apex" "British racing" "Race telemetry" "Race telemetry day" "Digital cockpit" "Digital cockpit day" "Cyberpunk" "Cyberpunk day" "Retro digital" "Retro digital day" "Rally stage" "Rally stage night" "Hairline" "Hairline day" "Atomic gauges" "Field unit" "Field unit Mk II" "Asphalt"; do
   [ $PASS = normal ] && [ "$STYLE" = "Asphalt" ] && continue
   # The livery colourways share one layout: the small phone checks it once, as Asphalt. The day
   # and night looks (2.5.28) share their layout too: the small phone checks only the first look.

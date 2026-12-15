@@ -51,7 +51,7 @@ After the first time, it reconnects by itself. Help is also inside the app, unde
 **On the road**
 - **Live data:** speed, revs, coolant, fuel, throttle, boost, battery and more, gliding smoothly. Readings past their limit turn red. Units in km/h or mph, °C or °F, and kPa, psi or bar.
 - **More readings to graph:** fuel trims, oxygen sensors, fuel and fuel rail pressure, EGR, catalyst and exhaust temperatures, fuel rate, ethanol, torque, accelerator pedal and throttle positions, gear ratio, odometer and more, whichever your car reports. Fuel trims and oxygen sensors say what they tell you. Graphs sorts every reading into tabs by part of the car, up to six at once.
-- **25 styles:** from racing liveries to an 80s digital dash and 1950s atomic-age gauges, each layout with a day and a night look. Every style works in landscape too.
+- **22 styles:** from racing liveries to an 80s digital dash and 1950s atomic-age gauges, most layouts with a day and a night look. Every style works in landscape too.
 - **Day and night:** a day style and a night style in the same layout, switched at sunrise and sunset, with the phone's dark mode or by the light sensor. Only the colours change, never the layout.
 - **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style. You choose which readings it shows. Android Auto only shows apps installed from Google Play, and OBD2 Reader isn't on Google Play, so it doesn't appear there: [see why](#android-auto).
 - **Picture-in-picture (optional):** keep your readings in a small window over other apps.
@@ -87,7 +87,7 @@ After the first time, it reconnects by itself. Help is also inside the app, unde
 
 ## Styles
 
-Tap the palette button on the Dashboard. The Style list shows each layout with a picture of it; tap one to switch, then pick its colours under it. Classic has seven colourways; the other nine layouts have a look of their own for day and for night.
+Tap the palette button on the Dashboard. The Style list shows each layout with a picture of it; tap one to switch, then pick its colours under it. Classic has seven colourways; six of the other layouts have a look of their own for day and for night, and Atomic gauges and the two Field units keep one look day and night.
 
 | Style | Look | Screenshot |
 |---|---|---|
@@ -111,11 +111,8 @@ Tap the palette button on the Dashboard. The Style list shows each layout with a
 | Hairline | Fine lines on black, like a watch face | <img src="docs/styles/style-hairline.png" width="120" alt="The Hairline style"> |
 | Hairline day | Fine black lines on a white watch face | <img src="docs/styles/style-hairline-day.png" width="120" alt="The Hairline day style"> |
 | Atomic gauges | 1950s dials, number tubes and a glass rev tube | <img src="docs/styles/style-atomic-gauges.png" width="120" alt="The Atomic gauges style"> |
-| Atomic gauges day | The same dials on cream bakelite | <img src="docs/styles/style-atomic-gauges-day.png" width="120" alt="The Atomic gauges day style"> |
 | Field unit | A rugged wrist computer with an amber screen | <img src="docs/styles/style-field-unit.png" width="120" alt="The Field unit style"> |
-| Field unit day | A sand casing and a pale amber screen | <img src="docs/styles/style-field-unit-day.png" width="120" alt="The Field unit day style"> |
 | Field unit Mk II | A green screen with a needle dial and a readings list | <img src="docs/styles/style-field-unit-mk-ii.png" width="120" alt="The Field unit Mk II style"> |
-| Field unit Mk II day | A sand casing and a grey-green screen | <img src="docs/styles/style-field-unit-mk-ii-day.png" width="120" alt="The Field unit Mk II day style"> |
 
 ## Compatibility
 
