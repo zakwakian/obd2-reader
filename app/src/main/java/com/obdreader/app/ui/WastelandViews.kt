@@ -416,9 +416,12 @@ class AtomicMeterView(
         scale.textAlign = Paint.Align.RIGHT; canvas.drawText(ends.second, 92f, 54f, scale)
         val v = value?.let { smooth.shown }
         val f = if (unsupported) 0f else frac(v, min, max)
-        stroke.color = red; stroke.strokeWidth = 2f
-        val a = -50f + 100f * f
-        canvas.drawLine(cx, cy, polX(cx, r - 2f, a), polY(cy, r - 2f, a), stroke)
+        // Not reported: no needle, so it never seems to point at a value (an empty tank, say).
+        if (!unsupported) {
+            stroke.color = red; stroke.strokeWidth = 2f
+            val a = -50f + 100f * f
+            canvas.drawLine(cx, cy, polX(cx, r - 2f, a), polY(cy, r - 2f, a), stroke)
+        }
         fill.color = faceInk; canvas.drawCircle(cx, cy, 4f, fill)
         canvas.restore()
         // Its name and number.
@@ -513,7 +516,8 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         fun shown() = value?.let { smooth.shown }
         fun hot() = shown()?.let { warnAt != null && it >= warnAt } ?: false
         /** OK or HIGH only for a reading with a warning level; one without can't be checked. */
-        fun status() = when { unsupported -> "N/A"; value == null -> "--"; hot() -> "HIGH"; warnAt != null -> "OK"; else -> "" }
+        // Not reported: the value already says N/A, so the status stays blank.
+        fun status() = when { unsupported -> ""; value == null -> "--"; hot() -> "HIGH"; warnAt != null -> "OK"; else -> "" }
         fun text() = when {
             unsupported -> "N/A"
             value == null -> "--"
