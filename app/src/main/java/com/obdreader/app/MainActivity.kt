@@ -147,6 +147,11 @@ open class MainActivity : AppCompatActivity() {
     internal var rallyRev: com.obdreader.app.ui.RallyRevView? = null
     internal var hairlineDial: com.obdreader.app.ui.HairlineDialView? = null
     internal val retroChips = mutableMapOf<String, com.obdreader.app.ui.RetroChipView>()
+    /** Atomic gauges and the Field units: the main display and its readings (the Field units show a fourth). */
+    internal var wasteDash: com.obdreader.app.ui.WastelandDash? = null
+    internal val wasteSlots = mutableMapOf<String, com.obdreader.app.ui.WastelandSlot>()
+    /** Every reading the dashboard shows big: the chosen readouts, and the Field units' fourth. */
+    internal var bigKeys: Set<String> = emptySet()
     internal val rallyBlocks = mutableMapOf<String, com.obdreader.app.ui.RallyBlockView>()
     internal val hairlineRows = mutableMapOf<String, TowerRowView>()
     internal val cyberChips = mutableMapOf<String, CyberChipView>()
@@ -970,7 +975,7 @@ open class MainActivity : AppCompatActivity() {
                 lastUnsupported = emptySet() // so "N/A" comes back when the car wakes up
                 setRpm(null); setSpeed(null)
                 tiles.values.forEach { it.setValue(null) }
-                slots.forEach { setBigReading(it, null) }
+                bigKeys.forEach { setBigReading(it, null) }
             }
             // Lights out, then the rev ring sweeps: like a car's self-test when you turn the key.
             if (s.isConnected && (lastPhase == ObdSession.Phase.CONNECTING || lastPhase == ObdSession.Phase.WAITING)) roundel?.sweep()
@@ -979,7 +984,7 @@ open class MainActivity : AppCompatActivity() {
                 // Codes and the VIN stay on screen until the next connection.
                 setRpm(null); setSpeed(null)
                 tiles.values.forEach { it.setValue(null) }
-                slots.forEach { setBigReading(it, null) }
+                bigKeys.forEach { setBigReading(it, null) }
                 trace?.clear()
                 lastReadings = emptyMap()
                 lastUnsupported = emptySet()
@@ -1009,7 +1014,7 @@ open class MainActivity : AppCompatActivity() {
                             // Connected, but the car has stopped answering this one: N/A, never an old number.
                             showNoReading(key)
                         } else {
-                            if (key in slots) setBigReading(key, shown)
+                            if (key in bigKeys) setBigReading(key, shown)
                             tiles[key]?.setValue(shown)
                         }
                     }
@@ -1046,7 +1051,7 @@ open class MainActivity : AppCompatActivity() {
         if (s.unsupported != lastUnsupported) {
             s.unsupported.forEach { tiles[it]?.setUnsupported() }
             // The main readouts say so too, instead of a dash that never fills in.
-            slots.filter { it in s.unsupported }.forEach { showNoReading(it) }
+            bigKeys.filter { it in s.unsupported }.forEach { showNoReading(it) }
             lastUnsupported = s.unsupported
         }
         if (s.isConnected) {
@@ -1230,7 +1235,7 @@ open class MainActivity : AppCompatActivity() {
         tiles.values.forEach { it.setValue(null) }
         setRpm(null)
         setSpeed(null)
-        slots.forEach { setBigReading(it, null) }
+        bigKeys.forEach { setBigReading(it, null) }
         trace?.clear()
         roundel?.checkEngine = false
         vinText.setText(R.string.vin_unknown)
