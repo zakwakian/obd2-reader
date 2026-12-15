@@ -57,11 +57,6 @@ private fun polY(cy: Float, r: Float, deg: Float) = cy - r * cos(Math.toRadians(
 /** The speed dial's top end: 240 km/h, or 160 mph. */
 private fun speedScale(unit: String) = if (unit.equals("mph", ignoreCase = true)) 160f else 240f
 
-// TEMP bisect (removed before the PR): debug.obd.waste switches parts of Atomic gauges off.
-internal val wasteDbg: Int by lazy {
-    try { (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "debug.obd.waste") as String).toIntOrNull() ?: 0 } catch (e: Throwable) { 0 }
-}
-
 /** Fraction of the way from [min] to [max], kept between 0 and 1. */
 private fun frac(v: Float?, min: Float, max: Float) = v?.let { ((it - min) / (max - min)).coerceIn(0f, 1f) } ?: 0f
 
@@ -86,7 +81,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
     private var rpm: Float? = null
     private val smoothSpeed = SmoothValue(tauMs = 140f, settle = 0.05f)
     private val smoothRpm = SmoothValue(tauMs = 110f, settle = 2f)
-    private val lit = context.themeBool(R.attr.obdGlow) && wasteDbg != 3
+    private val lit = context.themeBool(R.attr.obdGlow)
     private val screen = context.themeColor(R.attr.obdScreen)
     private val screenEdge = context.themeColor(R.attr.obdScreenEdge)
     private val ink = context.themeColor(R.attr.obdScreenInk)
@@ -128,7 +123,6 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (wasteDbg == 1) return
         val moving = smoothSpeed.step() or smoothRpm.step()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
@@ -136,8 +130,8 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         canvas.save()
         canvas.translate((width - W * u) / 2f, 0f)
         canvas.scale(u, u)
-        if (wasteDbg != 5) drawDial(canvas, speed)
-        if (wasteDbg != 4) drawTube(canvas, rpm)
+        drawDial(canvas, speed)
+        drawTube(canvas, rpm)
         canvas.restore()
         keepAnimating(moving)
     }
@@ -192,10 +186,9 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         canvas.rotate(-120f + 240f * f, cx, cy)
         path.reset()
         path.moveTo(cx - 4f, cy + 16f); path.lineTo(cx - 1.5f, cy - r + 12f); path.lineTo(cx + 1.5f, cy - r + 12f); path.lineTo(cx + 4f, cy + 16f); path.close()
+        if (lit) halo(canvas, path, orange)
         fill.color = orange
-        if (lit) fill.setShadowLayer(4f, 0f, 0f, ColorUtils.setAlphaComponent(orange, 200))
         canvas.drawPath(path, fill)
-        fill.clearShadowLayer()
         canvas.restore()
         fill.color = ink; canvas.drawCircle(cx, cy, 11f, fill)
         fill.color = orange; canvas.drawCircle(cx, cy, 4f, fill)
@@ -209,16 +202,34 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         for (i in 0 until 3) {
             val x = left + i * (tw + gap)
             tube(canvas, x, y, tw, th)
-            mono.color = NIXIE
-            if (wasteDbg != 3) mono.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(NIXIE_GLOW, 220))
-            canvas.drawText(s[i].toString(), x + tw / 2f, y + th / 2f + 10.5f, mono)
-            mono.clearShadowLayer()
+            glowText(canvas, s[i].toString(), x + tw / 2f, y + th / 2f + 10.5f, NIXIE, NIXIE_GLOW)
         }
         // The drive's top speed, top left.
         top?.let {
             letters.textAlign = Paint.Align.LEFT; letters.textSize = 13f; letters.color = dim; letters.letterSpacing = 0.08f
             canvas.drawText("TOP ${it.roundToInt()}", 18f, 26f, letters)
         }
+    }
+
+    /**
+     * A glow drawn as two soft outlines rather than a blurred shadow: blurred shadows here made
+     * the Android emulator run out of memory when the screen turned while driving, and outlines
+     * cost less to draw on any phone.
+     */
+    private fun halo(canvas: Canvas, shape: Path, colour: Int) {
+        stroke.strokeJoin = Paint.Join.ROUND
+        stroke.color = ColorUtils.setAlphaComponent(colour, 40); stroke.strokeWidth = 7f; canvas.drawPath(shape, stroke)
+        stroke.color = ColorUtils.setAlphaComponent(colour, 80); stroke.strokeWidth = 3.5f; canvas.drawPath(shape, stroke)
+        stroke.strokeJoin = Paint.Join.MITER
+    }
+
+    /** Text in [mono] with the same kind of glow round it, then the text itself in [ink]. */
+    private fun glowText(canvas: Canvas, text: String, x: Float, y: Float, ink: Int, glow: Int) {
+        mono.style = Paint.Style.STROKE; mono.strokeJoin = Paint.Join.ROUND
+        mono.color = ColorUtils.setAlphaComponent(glow, 45); mono.strokeWidth = 6f; canvas.drawText(text, x, y, mono)
+        mono.color = ColorUtils.setAlphaComponent(glow, 90); mono.strokeWidth = 3f; canvas.drawText(text, x, y, mono)
+        mono.style = Paint.Style.FILL; mono.strokeWidth = 0f
+        mono.color = ink; canvas.drawText(text, x, y, mono)
     }
 
     /** One number tube: rounded at the top, dark glass with a copper rim. */
@@ -240,10 +251,9 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         canvas.drawText("ENGINE · RPM ×1000", 2f, y0 + 14f, letters)
         val hot = rpm != null && rpm >= warnAt
         mono.textAlign = Paint.Align.RIGHT; mono.textSize = 24f
-        mono.color = if (hot) red else rpmInk
-        if (lit) mono.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(if (hot) red else NIXIE_GLOW, 200))
-        canvas.drawText(rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----", W - 2f, y0 + 16f, mono)
-        mono.clearShadowLayer()
+        val rpmText = rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"
+        if (lit) glowText(canvas, rpmText, W - 2f, y0 + 16f, if (hot) red else rpmInk, if (hot) red else NIXIE_GLOW)
+        else { mono.color = if (hot) red else rpmInk; canvas.drawText(rpmText, W - 2f, y0 + 16f, mono) }
 
         // The glass tube: dark inside, the redline hatched, filled to the engine speed.
         val t = y0 + 24f; val b = t + 26f
@@ -261,10 +271,14 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         val f = frac(rpm, 0f, rpmMax)
         if (f > 0.004f) {
             rect.set(5f, t + 3f, 5f + (W - 10f) * f, b - 3f)
+            if (lit) {
+                // A soft teal light in the glass round the fill.
+                fill.color = ColorUtils.setAlphaComponent(teal, 46)
+                canvas.drawRoundRect(rect.left - 2f, rect.top - 2f, rect.right + 2f, rect.bottom + 2f, 12f, 12f, fill)
+            }
             fill.shader = LinearGradient(5f, 0f, W - 5f, 0f, intArrayOf(teal, LIME, orange, red), floatArrayOf(0f, 0.55f, 0.85f, 1f), Shader.TileMode.CLAMP)
-            if (lit) fill.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(teal, 150))
             canvas.drawRoundRect(rect, 10f, 10f, fill)
-            fill.clearShadowLayer(); fill.shader = null
+            fill.shader = null
         }
         // The glass's highlight.
         fill.color = ColorUtils.setAlphaComponent(Color.WHITE, 46)
@@ -352,7 +366,6 @@ class AtomicMeterView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (wasteDbg == 2) return
         val moving = smooth.step()
         val w = width.toFloat(); val h = height.toFloat()
         // The meter's housing.
