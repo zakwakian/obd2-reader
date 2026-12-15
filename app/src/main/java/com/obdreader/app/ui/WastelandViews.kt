@@ -687,10 +687,12 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         canvas.drawCircle(cx, cy, 74f * k, stroke)
         stroke.pathEffect = null
         mono.textSize = 12f; mono.color = dim; mono.clearShadowLayer()
+        // Their digits stand 9 units tall: sideways they keep 4 clear of the engine speed above (see below).
+        val endBase = if (wide) maxOf(polY(cy, 70f * k, 135f) + 14f, cy + 40f + 4f + 9f) else polY(cy, 70f * k, 135f) + 14f
         mono.textAlign = Paint.Align.LEFT
-        canvas.drawText("0", polX(cx, 70f * k, -135f) + 4f, polY(cy, 70f * k, -135f) + 14f, mono)
+        canvas.drawText("0", polX(cx, 70f * k, -135f) + 4f, endBase, mono)
         mono.textAlign = Paint.Align.RIGHT
-        canvas.drawText((rpmMax / 1000f).roundToInt().toString(), polX(cx, 70f * k, 135f) - 4f, polY(cy, 70f * k, 135f) + 14f, mono)
+        canvas.drawText((rpmMax / 1000f).roundToInt().toString(), polX(cx, 70f * k, 135f) - 4f, endBase, mono)
         // The speed in the middle, with its unit above and the exact engine speed below.
         mono.textAlign = Paint.Align.CENTER
         mono.textSize = 12f; mono.color = dim; mono.letterSpacing = 0.18f
@@ -699,12 +701,15 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         mono.textSize = 70f; mono.color = ink; glow(mono)
         canvas.drawText(speed?.roundToInt()?.toString() ?: "--", cx, cy + 22f, mono)
         val hot = rpm != null && rpm >= warnAt
+        // Sideways the ring is smaller, so its 0 and top number come up under the engine speed:
+        // the engine speed moves up and they move down, at least 4 units clear of each other.
+        val rpmBase = if (wide) cy + 40f else cy + 48f
         mono.textSize = 15f; mono.color = if (hot) red else ink; glow(mono, if (hot) red else ink)
         val r = rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"
         mono.textAlign = Paint.Align.RIGHT
-        canvas.drawText(r, cx + 14f, cy + 48f, mono)
+        canvas.drawText(r, cx + 14f, rpmBase, mono)
         mono.clearShadowLayer(); mono.textAlign = Paint.Align.LEFT; mono.textSize = 12f; mono.color = dim
-        canvas.drawText(" RPM", cx + 14f, cy + 48f, mono)
+        canvas.drawText(" RPM", cx + 14f, rpmBase, mono)
         // The four readings in the corners.
         slots.take(4).forEachIndexed { i, s ->
             val onLeft = i % 2 == 0
@@ -718,7 +723,8 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
             val text = "TOP ${it.roundToInt()} ${speedUnit.uppercase(Locale.US)}"
             mono.textSize = 13f; mono.textAlign = Paint.Align.LEFT; mono.color = ink; glow(mono)
             val tw = mono.measureText(text)
-            val y = if (wide) cy + 70f * k else areaTop + areaH + 8f
+            // Sideways: in the ring's open bottom, 4 units or more under the scale's 0 and top number.
+            val y = if (wide) maxOf(cy + 70f * k, endBase + 5f) else areaTop + areaH + 8f
             val boxLeft = if (wide) cx - (tw + 12f) / 2f else left
             canvas.drawText(text, boxLeft + 6f, y + 17f, mono)
             mono.clearShadowLayer()
@@ -728,11 +734,18 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
     }
 
     private fun corner(canvas: Canvas, s: Slot, x: Float, y: Float, onLeft: Boolean, w: Float) {
-        mono.textAlign = if (onLeft) Paint.Align.LEFT else Paint.Align.RIGHT
-        mono.textSize = 12f; mono.color = dim; mono.letterSpacing = 0.08f; mono.clearShadowLayer()
-        canvas.drawText(fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), w + 20f), x, y + 11f, mono)
-        mono.letterSpacing = 0f
         val hot = s.hot()
+        // The name, and HIGH after it in the danger colour when the reading is past its warning level:
+        // on the amber screen the danger orange alone is too close to the normal ink to tell apart.
+        mono.textAlign = Paint.Align.LEFT
+        mono.textSize = 12f; mono.color = dim; mono.letterSpacing = 0.08f; mono.clearShadowLayer()
+        val flag = if (hot) "  HIGH" else ""
+        val flagW = if (hot) mono.measureText(flag) else 0f
+        val name = fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), w + 20f - flagW)
+        val nameX = if (onLeft) x else x - mono.measureText(name) - flagW
+        canvas.drawText(name, nameX, y + 11f, mono)
+        if (hot) { mono.color = red; canvas.drawText(flag, nameX + mono.measureText(name), y + 11f, mono) }
+        mono.letterSpacing = 0f
         val c = if (hot) red else ink
         val value = s.text()
         val unit = if (s.unsupported) "" else " " + s.unit
