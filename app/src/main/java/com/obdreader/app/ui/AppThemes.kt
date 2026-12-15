@@ -92,6 +92,20 @@ object AppThemes {
         ),
     )
 
+    /** A dashboard layout, as the Style sheet lists it: its looks are the styles with this [id] as their layout. */
+    data class Layout(val id: String, val name: String, val description: String, val isNew: Boolean = false)
+
+    /** The layouts in the order the Style sheet shows them. */
+    val LAYOUTS: List<Layout> = listOf(
+        Layout("livery", "Classic", "A big rev dial and readings, in seven liveries."),
+        Layout("telemetry", "Race telemetry", "Shift lights, big numbers and a live 30-second trace for every reading."),
+        Layout("cockpit", "Digital cockpit", "Calm and premium, like a modern EV: one big speed in a glowing ring."),
+        Layout("cyberpunk", "Cyberpunk", "A neon heads-up display with glitch-split speed digits."),
+        Layout("retro", "Retro digital", "An 80s digital dash: a stepped rev bar and big glowing digits."),
+        Layout("rally", "Rally stage", "Like a co-driver's board: chunky numbers, easy to read in sun."),
+        Layout("hairline", "Hairline", "Fine lines like a watch face, round one big, thin speed."),
+    )
+
     /** Themes from earlier versions, mapped to their closest new style. */
     private val OLD = mapOf(
         "midnight" to "asphalt", "racing" to "asphalt", "daylight" to "pitlane", "lcd" to "drift",
