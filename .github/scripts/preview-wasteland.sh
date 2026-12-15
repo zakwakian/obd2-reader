@@ -1,0 +1,66 @@
+#!/bin/bash
+# TEMPORARY, removed before the pull request: screenshots of the new layouts and the Style list.
+set -u
+OUT=preview-shots; rm -rf $OUT; mkdir -p $OUT; PKG=com.obdreader.app
+log() { echo "$*" | tee -a "$OUT/result.txt"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
+  local b=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
+import re, sys
+want, path = sys.argv[1].lower(), sys.argv[2]
+xml = open(path, encoding='utf-8', errors='ignore').read()
+for m in re.finditer(r'<node [^>]*>', xml):
+    n = m.group(0)
+    t = (re.search(r' text="([^"]*)"', n) or [None, ''])[1].lower()
+    d = (re.search(r'content-desc="([^"]*)"', n) or [None, ''])[1].lower()
+    if t == want or d == want:
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+)
+  if [ -n "$b" ]; then adb shell input tap $b; sleep 1; return 0; fi
+  return 1
+}
+adb wait-for-device
+adb shell settings put global hide_error_dialogs 1
+sleep 20
+for i in $(seq 1 60); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && adb shell pm path android > /dev/null 2>&1 && break
+  sleep 5
+done
+adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "install: FAILED"; exit 1; }
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
+adb shell settings put system accelerometer_rotation 0
+adb logcat -c
+open_style() {   # $1 style id: opens the app afresh in it, with the demo car at a steady 94 km/h
+  adb shell am force-stop $PKG; sleep 1
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_style "$1" --ei demo_speed 94 > /dev/null 2>&1; sleep 6
+  tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
+}
+for ID in atomic atomic_day fieldunit fieldunit_day fieldunit2 fieldunit2_day; do
+  open_style $ID
+  shot "$ID-0-disconnected"
+  if tap_text "Demo car"; then sleep 2; tap_text "Allow" > /dev/null; sleep 10; else log "$ID: no Demo car button"; fi
+  shot "$ID-1-portrait"
+  adb shell input swipe 540 1700 540 700 400; sleep 2; shot "$ID-2-scrolled"
+  adb shell input swipe 540 700 540 1900 300; sleep 1
+  adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
+  adb shell settings put system user_rotation 0; sleep 4
+  adb shell pidof $PKG > /dev/null && log "$ID: OK" || log "$ID: FAILED (app stopped)"
+done
+# The Style list, from a dark and a light style, at the top and scrolled.
+for ID in fieldunit atomic_day asphalt; do
+  open_style $ID
+  if tap_text "Style"; then sleep 2; shot "list-$ID-1"; adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-2"
+    adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-3"
+    # Pick a new layout: the list should open again on its colours.
+    adb shell input swipe 540 600 540 1800 300; sleep 1
+    if tap_text "Hairline"; then sleep 6; shot "list-$ID-4-after-layout-tap"; fi
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  else log "list $ID: no Style button"; fi
+done
+adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
+[ -s "$OUT/crash.txt" ] && log "crashes: see crash.txt" || log "crashes: none"
+rm -f "$OUT/ui.xml"
