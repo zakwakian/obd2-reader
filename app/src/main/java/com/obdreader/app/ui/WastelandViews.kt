@@ -276,6 +276,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
                 fill.color = ColorUtils.setAlphaComponent(teal, 46)
                 canvas.drawRoundRect(rect.left - 2f, rect.top - 2f, rect.right + 2f, rect.bottom + 2f, 12f, 12f, fill)
             }
+            fill.color = Color.BLACK // opaque, so the gradient shows at full strength
             fill.shader = LinearGradient(5f, 0f, W - 5f, 0f, intArrayOf(teal, LIME, orange, red), floatArrayOf(0f, 0.55f, 0.85f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRoundRect(rect, 10f, 10f, fill)
             fill.shader = null
