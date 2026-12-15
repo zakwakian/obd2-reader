@@ -142,7 +142,8 @@ internal fun MainActivity.showThemePicker() {
                 }, again = looks.size > 1)
             }
             if (on && looks.size > 1) {
-                val chips = com.google.android.material.chip.ChipGroup(this).apply { setPadding(0, dp(4f).toInt(), 0, 0) }
+                // Rows of chips close together: each chip's 48dp touch area already spaces them.
+                val chips = com.google.android.material.chip.ChipGroup(this).apply { setPadding(0, dp(4f).toInt(), 0, 0); chipSpacingVertical = dp(2f).toInt() }
                 for (look in looks) chips.addView(lookChip(layout, look, look.id == chosen.id, pair) { pick(look, again = false) })
                 (card.getChildAt(0) as LinearLayout).addView(chips)
             }

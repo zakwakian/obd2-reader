@@ -865,6 +865,14 @@ open class MainActivity : AppCompatActivity() {
                 com.obdreader.app.obd.DemoTestHooks.fixedSpeed = intent.getIntExtra("demo_speed", 0).takeIf { it > 0 }
                 intent.removeExtra("demo_speed")
             }
+            if (intent?.hasExtra("demo_hot") == true) {
+                com.obdreader.app.obd.DemoTestHooks.hotEngine = intent.getBooleanExtra("demo_hot", false)
+                intent.removeExtra("demo_hot")
+            }
+            if (intent?.hasExtra("demo_no_fuel") == true) {
+                com.obdreader.app.obd.DemoTestHooks.noFuelLevel = intent.getBooleanExtra("demo_no_fuel", false)
+                intent.removeExtra("demo_no_fuel")
+            }
             if (intent?.hasExtra("compass_none") == true) {
                 com.obdreader.app.obd.DemoTestHooks.noHeading = intent.getBooleanExtra("compass_none", false)
                 intent.removeExtra("compass_none")

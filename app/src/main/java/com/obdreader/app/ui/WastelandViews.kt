@@ -636,8 +636,13 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         val left = SCREEN + 12f; val right = cw - SCREEN - 12f
         val areaTop = SCREEN + 12f; val areaH = if (wide) hh - 2 * SCREEN - 24f else 300f
         val cx = cw / 2f; val cy = areaTop + areaH / 2f
-        // The ring is drawn in a 200-unit box, 196 across (smaller sideways, to fit the height).
-        val k = if (wide) areaH / 196f else 196f / 200f
+        // The ring is drawn in a 200-unit box, 196 across. Sideways it fits the height, and keeps
+        // 8 units clear of the corner readings' level bars (which end barW in from the sides).
+        val barW = if (wide) 80f else 96f
+        val k = if (!wide) 196f / 200f else {
+            val dx = cx - left - barW; val dy = areaH / 2f - 52f
+            minOf(areaH / 196f, (kotlin.math.sqrt(dx * dx + dy * dy) - 8f) / 96f)
+        }
         // 28 segments round 270°, lit with the engine speed; red from the redline.
         val f = frac(rpm, 0f, rpmMax)
         for (i in 0 until RING_SEGS) {
@@ -683,7 +688,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
             val atTop = i < 2
             val x = if (onLeft) left else right
             val y = if (atTop) areaTop + 2f else areaTop + areaH - 50f
-            corner(canvas, s, x, y, onLeft, if (wide) 80f else 96f)
+            corner(canvas, s, x, y, onLeft, barW)
         }
         // The drive's top speed in a box under the ring (sideways, in the ring's open bottom).
         top?.let {

@@ -741,6 +741,19 @@ PY
       adb shell input keyevent KEYCODE_BACK; sleep 2
     else log "style list: FAILED (no Style button on $STYLE)"; FAIL=1; fi
   fi
+  # 2.5.34: the new layouts with a reading over its warning level (the engine hot) and one the car
+  # doesn't report (fuel level: read when the demo car connects). Debug builds only.
+  if [ $PASS = normal ] && case "$STYLE" in "Atomic gauges"|"Field unit"|"Field unit Mk II") true;; *) false;; esac \
+     && adb shell run-as $PKG true 2>/dev/null; then
+    disconnect_app
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot true --ez demo_no_fuel true > /dev/null 2>&1; sleep 2
+    if connect_demo; then
+      sleep 14; scroll_top; sleep 2; shot "5h-$SLUG-high-na"; log "high and N/A: shot on $STYLE"
+    else log "high and N/A: FAILED (no Demo car on $STYLE)"; FAIL=1; fi
+    disconnect_app
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false > /dev/null 2>&1; sleep 2
+    connect_demo; sleep 8
+  fi
   adb shell settings put system user_rotation 1; sleep 5
   shot "6-$SLUG-landscape"
   alive && log "style $STYLE: upright and sideways OK" || { log "style $STYLE: FAILED (app stopped)"; FAIL=1; }
