@@ -443,6 +443,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
     private val rect = RectF()
     private val path = Path()
     private val H = if (mk2) 402f else 386f
+    private val dotted = android.graphics.DashPathEffect(floatArrayOf(2f, 4f), 0f)
 
     /** A reading on the screen. */
     private inner class Slot(
@@ -615,7 +616,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         }
         // The dotted inner ring and the scale's ends (0 and the top, in thousands).
         stroke.color = ColorUtils.setAlphaComponent(dim, 128); stroke.strokeWidth = 1f
-        stroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(2f, 4f), 0f)
+        stroke.pathEffect = dotted
         canvas.drawCircle(cx, cy, 74f * k, stroke)
         stroke.pathEffect = null
         mono.textSize = 11f; mono.color = dim; mono.clearShadowLayer()
