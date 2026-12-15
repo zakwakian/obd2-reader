@@ -43,4 +43,4 @@ jobs:
           git config user.name "preview-bot"; git config user.email "preview-bot@users.noreply.github.com"
           [ -d preview-shots ] || exit 0
           git add -f preview-shots
-          git commit -qm "Preview shots for ${GITHUB_SHA::7}" && git push origin HEAD:${GITHUB_REF_NAME}
+          git commit -qm "Preview shots for ${GITHUB_SHA::7}" && git pull -q --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}

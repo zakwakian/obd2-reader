@@ -61,13 +61,14 @@ open_style() {   # $1 style id: opens the app afresh in it, with the demo car at
 }
 for ID in atomic fieldunit fieldunit2; do
   open_style $ID
-  shot "$ID-0-disconnected"
+  shot "$ID-0-disconnected"; log "$ID: opened $(date +%T)"
   if tap_text "Demo car"; then sleep 2; tap_text "Allow" > /dev/null; sleep 10; else log "$ID: no Demo car button"; fi
   shot "$ID-1-portrait"
   adb shell input swipe 540 1700 540 700 400; sleep 2; shot "$ID-2-scrolled"
   adb shell input swipe 540 700 540 1900 300; sleep 1
   adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
   adb shell settings put system user_rotation 0; sleep 4
+  adb get-state > /dev/null 2>&1 || { log "$ID: EMULATOR LOST"; adb logcat -d > "$OUT/logcat.txt" 2>/dev/null; exit 0; }
   adb shell pidof $PKG > /dev/null && log "$ID: OK" || log "$ID: FAILED (app stopped)"
 done
 # The Style list, from a dark and a light style, at the top and scrolled.
