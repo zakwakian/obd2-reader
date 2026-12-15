@@ -99,15 +99,35 @@ style_look() {
     *) echo "Night";;
   esac
 }
+# The list opens scrolled to the chosen layout, so a row can be above or below. Scroll up only
+# until the list's top ("Day and night") shows: past it, a swipe would drag the sheet closed.
+list_find() {   # $1 exact text in the open Style list: taps it
+  local i
+  tap_exact "$1" && return 0
+  for i in 1 2 3 4 5 6; do
+    grep -q 'text="Day and night"' "$OUT/ui.xml" && break
+    adb shell input swipe 540 900 540 1500 300; sleep 1
+    tap_exact "$1" && return 0
+  done
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 700 300; sleep 1; tap_exact "$1" && return 0; done
+  return 1
+}
 list_pick() {   # $1 style name, with the Style list open
-  local lay look i found=0
+  local lay look
   lay=$(style_layout "$1"); look=$(style_look "$1")
-  for i in 1 2 3 4 5 6; do tap_exact "$lay" && { found=1; break; }; adb shell input swipe 540 1800 540 700 300; sleep 1; done
-  [ $found = 1 ] || return 1
+  list_find "$lay" || return 1
   sleep 5
   [ -n "$look" ] || return 0
-  for i in 1 2 3 4 5 6; do tap_exact "$look" && return 0; adb shell input swipe 540 1800 540 700 300; sleep 1; done
-  return 1
+  list_find "$look"
+}
+# Opens the Style list: by its name, or else by its view id (when the screen can't be read while
+# gauges move, or something else came to the front).
+open_style() {
+  local XY
+  tap_text "Style" && return 0
+  app_front; scroll_top
+  XY=$(view_center themeButton); [ -n "$XY" ] || return 1
+  adb shell input tap $XY; sleep 1
 }
 # Taps the view with the app's id $1, for text boxes whose label the screen dump leaves out.
 tap_id() {
@@ -594,7 +614,7 @@ for STYLE in "Endurance" "Kerb" "Pit lane" "Drift" "Apex" "British racing" "Race
     adb shell am start -n $PKG/.HomeActivity --ez compass_none false > /dev/null 2>&1; sleep 2
     alive && log "compass stopped: shots taken after $LAST_SET" || { log "compass stopped: FAILED (app stopped)"; FAIL=1; }
   fi
-  tap_text "Style" || { log "style $STYLE: FAILED (no Style button)"; FAIL=1; continue; }
+  open_style || { log "style $STYLE: FAILED (no Style button)"; FAIL=1; continue; }
   sleep 1
   list_pick "$STYLE" && LAST_SET="$STYLE" || { log "style $STYLE: FAILED (not picked from the Style list)"; FAIL=1; }
   sleep 4
@@ -707,13 +727,13 @@ PY
   fi
   # Digital cockpit: a sheet must be solid (it was see-through glass before 2.5.11).
   if [ $PASS = normal ] && [ "$STYLE" = "Digital cockpit" ]; then
-    if tap_text "Style"; then sleep 2; shot 5c1-cockpit-sheet; adb shell input keyevent KEYCODE_BACK; sleep 2
+    if open_style; then sleep 2; shot 5c1-cockpit-sheet; adb shell input keyevent KEYCODE_BACK; sleep 2
     else log "cockpit sheet: FAILED (no Style button)"; FAIL=1; fi
   fi
   # 2.5.34: the Style list (layouts with pictures, the chosen one's colours under it), in a dark
   # livery, a light livery and a light own-layout look, at the top and scrolled to the end.
   if [ $PASS = normal ] && { [ "$STYLE" = "Endurance" ] || [ "$STYLE" = "Pit lane" ] || [ "$STYLE" = "Hairline day" ]; }; then
-    if tap_text "Style"; then sleep 2; shot "5l-$SLUG-style-list"
+    if open_style; then sleep 2; shot "5l-$SLUG-style-list"
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-style-list-$SLUG.xml" 2>/dev/null
       if grep -q 'text="Layouts"' "$OUT/ui-style-list-$SLUG.xml"; then log "style list: shown on $STYLE"
       else log "style list: not read on $STYLE (screenshot only)"; fi
@@ -769,7 +789,7 @@ adb shell wm density reset; adb shell settings put system font_scale 1.0; sleep 
 crash_window() {   # $1 style
   local slug; slug=$(echo "$1" | tr ' A-Z' '-a-z')
   app_front; disconnect_app; close_trip || true
-  if tap_text "Style"; then sleep 1; list_pick "$1"; sleep 3; fi
+  if open_style; then sleep 1; list_pick "$1"; sleep 3; fi
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --ez crash_report_demo true > /dev/null 2>&1
   local i; for i in 1 2 3 4; do
@@ -790,7 +810,7 @@ fi
 enhanced_unconfirmed() {   # $1 style
   local slug; slug=$(echo "$1" | tr ' A-Z' '-a-z')
   app_front; disconnect_app; close_trip || true
-  if tap_text "Style"; then sleep 1; list_pick "$1"; sleep 3; fi
+  if open_style; then sleep 1; list_pick "$1"; sleep 3; fi
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Subaru,2018,Forester > /dev/null 2>&1; sleep 4
   connect_demo || { log "enhanced unconfirmed ($1): FAILED (no Demo car)"; FAIL=1; return; }
@@ -822,7 +842,7 @@ shot_360dp() {   # $1 style slug
 top_bar_360dp() {   # $1 style
   local slug; slug=$(echo "$1" | tr ' A-Z' '-a-z')
   app_front; disconnect_app; close_trip || true
-  if tap_text "Style"; then sleep 1; list_pick "$1"; sleep 3; fi
+  if open_style; then sleep 1; list_pick "$1"; sleep 3; fi
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity > /dev/null 2>&1; sleep 4
   shot_360dp "$slug"
@@ -833,7 +853,7 @@ top_bar_360dp() {   # $1 style
 car_switcher() {   # $1 style, $2 "add" to also try Add a car
   local slug; slug=$(echo "$1" | tr ' A-Z' '-a-z')
   app_front; disconnect_app; close_trip || true
-  if tap_text "Style"; then sleep 1; list_pick "$1"; sleep 3; fi
+  if open_style; then sleep 1; list_pick "$1"; sleep 3; fi
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Subaru,2018,Forester --ez demo_cars_clear true > /dev/null 2>&1; sleep 4
   adb shell am force-stop $PKG; sleep 2
@@ -1184,7 +1204,7 @@ open_replies() {
 # Picks a style from the Dashboard's Style list (it closes when one is tapped).
 pick_style() {
   tap_tab Dashboard; sleep 2; scroll_top
-  tap_text "Style" > /dev/null || return 1
+  open_style > /dev/null || return 1
   sleep 1
   list_pick "$1"
   sleep 4
@@ -1854,9 +1874,9 @@ alive && log "still running after tour: OK" || log "still running after tour: FA
 DN=fail; DSTEP="Style"
 tap_tab Dashboard > /dev/null; sleep 2; disconnect_app; tap_text "Done" > /dev/null || true
 adb shell cmd uimode night no > /dev/null 2>&1; sleep 2; adb logcat -c
-if tap_text "Style"; then
+if open_style; then
   sleep 2; DSTEP="Day and night row"
-  if tap_text "Day and night"; then
+  if list_find "Day and night"; then
     sleep 2; shot 15a-day-night-modes; DSTEP="dark mode option"
     if tap_contains "phone's dark mode"; then
       sleep 6; shot 15b-style-day-and-night; DSTEP="night switch"
@@ -1881,7 +1901,7 @@ if tap_text "Style"; then
   fi
 fi
 # Switching off again (keeps the style showing).
-app_front; tap_text "Style" && sleep 2 && tap_text "Day and night" && sleep 2 && tap_text "Off" && sleep 4 && adb shell input keyevent KEYCODE_BACK; sleep 2
+app_front; open_style && sleep 2 && list_find "Day and night" && sleep 2 && tap_text "Off" && sleep 4 && adb shell input keyevent KEYCODE_BACK; sleep 2
 if [ $DN = skip ]; then log "day and night: not checked (this emulator doesn't turn dark mode on by command)"
 elif [ $DN = ok ]; then log "day and night: switched with the phone's dark mode and back ($(grep -o 'day/night: .*' "$OUT/day-night.txt" | tr '\n' ' '))"; else log "day and night: FAILED (at $DSTEP; $(grep -o 'day/night: .*' "$OUT/day-night.txt" 2>/dev/null | tr '\n' ' '))"; FAIL=1; fi
 # Back up and restore: save a backup through Android's file picker, then restore it (disconnected).
