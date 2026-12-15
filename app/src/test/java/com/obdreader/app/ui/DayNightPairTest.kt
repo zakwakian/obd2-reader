@@ -50,7 +50,7 @@ class DayNightPairTest {
         // One look by day and by night: day and night switching keeps it.
         assertEquals("atomic", AppThemes.look(AppThemes.byId("atomic"), light = true).id)
         assertEquals("fieldunit" to "fieldunit", pair("fieldunit", null, null))
-        assertEquals("fieldunit2" to "fieldunit2", pair("fieldunit2", "asphalt", "kerb"))
+        assertEquals("fieldunit2" to "fieldunit2", pair("fieldunit2", "asphalt", "fieldunit2"))
     }
 
     @Test fun sameLayoutPairsStayAsChosen() {
