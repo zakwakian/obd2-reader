@@ -156,7 +156,8 @@ class DemoTransport(
             0x33 -> one(100.0)
             0x10 -> two(((2.5 + drive * 30) * 100).toInt())
             0x0E -> one((12 + drive * 18 + 64) * 2)
-            0x2F -> one(pct(62.0))
+            // The tour's "no fuel level" car: left out of its list and no answer when asked anyway.
+            0x2F -> if (DemoTestHooks.noFuelLevel) null else one(pct(62.0))
             0x46 -> one(24.0 + 40)
             0x5C -> one(min(102.0, 40 + t * 1.2) + 40)
             else -> more(number, t, drive)

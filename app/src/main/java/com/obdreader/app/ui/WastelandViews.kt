@@ -15,6 +15,7 @@ import androidx.core.graphics.ColorUtils
 import com.obdreader.app.R
 import java.util.Locale
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -341,7 +342,24 @@ class AtomicMeterView(
         else String.format(Locale.US, "%.0f", min) to String.format(Locale.US, "%.0f", max)
 
     override var labelOverride: String? = null
-        set(v) { if (field != v) { field = v; invalidate() } }
+        // The meters beside this one match its letter spacing, so they redraw too.
+        set(v) { if (field != v) { field = v; siblings().forEach { it.invalidate() } } }
+
+    /** The meters in the same row as this one, this one included. */
+    private fun siblings(): List<AtomicMeterView> =
+        (parent as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).mapNotNull { g.getChildAt(it) as? AtomicMeterView } }
+            ?.takeIf { this in it } ?: listOf(this)
+
+    private fun title() = (labelOverride ?: name).uppercase(Locale.getDefault())
+
+    /** True when this meter's name doesn't fit at the normal letter spacing. */
+    private fun needsTight(): Boolean {
+        val keep = label.letterSpacing
+        label.letterSpacing = 0.15f
+        val tight = width > 0 && label.measureText(title()) > width - dp(12f)
+        label.letterSpacing = keep
+        return tight
+    }
 
     init {
         contentDescription = name
@@ -405,7 +423,12 @@ class AtomicMeterView(
         canvas.restore()
         // Its name and number.
         label.color = muted
-        canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
+        val title = title()
+        // A long name (THROTTLE BODY) closes its letter spacing up before it's cut short, and the
+        // meters beside it close up with it so the row's names match.
+        val tight = siblings().any { it.needsTight() }
+        label.letterSpacing = if (tight) 0.04f else 0.15f
+        canvas.drawText(fitText(label, title, w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
         val hot = v != null && warnAt != null && v >= warnAt
         valuePaint.color = if (unsupported) muted else if (hot) redText else number
         val text = when {
@@ -793,11 +816,19 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         }
         y += 18f
         // The readings: name, level bar, number and unit, status.
-        for (s in slots.take(4)) {
+        // All four names share one size: the size the longest needs to fit (THROTTLE BODY steps
+        // them down, to 12 at the least, before a name is cut short).
+        val shown = slots.take(4)
+        mono.textSize = 15f
+        val longest = shown.maxOfOrNull { mono.measureText((it.labelOverride ?: it.name).uppercase(Locale.getDefault())) } ?: 0f
+        val nameSize = if (longest > 92f) maxOf(12f, floor(15f * 92f / longest * 2f) / 2f) else 15f
+        for (s in shown) {
             val hot2 = s.hot()
             val c = if (hot2) red else ink
-            mono.textSize = 15f; mono.textAlign = Paint.Align.LEFT; mono.color = c; glow(mono, c)
-            canvas.drawText(fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), 92f), left, y + 16f, mono)
+            val name = (s.labelOverride ?: s.name).uppercase(Locale.getDefault())
+            mono.textSize = nameSize; mono.textAlign = Paint.Align.LEFT; mono.color = c; glow(mono, c)
+            canvas.drawText(fitText(mono, name, 92f), left, y + 16f, mono)
+            mono.textSize = 15f
             mono.textAlign = Paint.Align.RIGHT
             val value = s.text() + if (s.unsupported) "" else " " + s.unit
             mono.color = if (s.unsupported) dim else c
