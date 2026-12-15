@@ -377,6 +377,12 @@ open class MainActivity : AppCompatActivity() {
             AppPrefs.route(this).edit().putBoolean(AppPrefs.ROUTE_YES,
                 updated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && com.obdreader.app.session.LocationFeed.permitted(this)).apply()
         }
+        // Settings from earlier versions that nothing reads now (each car's learnt closed-throttle
+        // reading, before 2.5.34): cleared off the main thread, once there are none left this finds nothing.
+        Thread {
+            val old = prefs.all.keys.filter { com.obdreader.app.obd.BackupFile.isRetired(it) }
+            if (old.isNotEmpty()) prefs.edit().apply { old.forEach { remove(it) } }.apply()
+        }.start()
         super.onCreate(savedInstanceState)
         // While the app is open on screen, the phone doesn't lock, connected or not. Android drops
         // this by itself when the app is minimised, so it never keeps the screen on in the background.
