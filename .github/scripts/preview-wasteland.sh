@@ -35,6 +35,7 @@ adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "insta
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c
+(adb logcat -v time *:W > "$OUT/logcat.txt" 2>/dev/null &)
 tap_id() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
@@ -62,11 +63,12 @@ open_style() {   # $1 style id: opens the app afresh in it, with the demo car at
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_style "$1" --ei demo_speed 94 > /dev/null 2>&1; sleep 6
   tap_text "Wait" > /dev/null; tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
 }
-for ID in atomic fieldunit fieldunit2; do
+for ID in fieldunit2 fieldunit atomic; do
   open_style $ID
   shot "$ID-0-disconnected"; log "$ID: opened $(date +%T)"
+  log "$ID: demo car $(date +%T)"
   if tap_text "Demo car"; then sleep 2; tap_text "Allow" > /dev/null; sleep 10; else log "$ID: no Demo car button"; fi
-  shot "$ID-1-portrait"
+  shot "$ID-1-portrait"; log "$ID: driving shot $(date +%T)"
   adb shell input swipe 540 1700 540 700 400; sleep 2; shot "$ID-2-scrolled"
   adb shell input swipe 540 700 540 1900 300; sleep 1
   adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
