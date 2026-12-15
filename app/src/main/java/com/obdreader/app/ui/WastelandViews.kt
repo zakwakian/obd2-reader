@@ -57,6 +57,11 @@ private fun polY(cy: Float, r: Float, deg: Float) = cy - r * cos(Math.toRadians(
 /** The speed dial's top end: 240 km/h, or 160 mph. */
 private fun speedScale(unit: String) = if (unit.equals("mph", ignoreCase = true)) 160f else 240f
 
+// TEMP bisect (removed before the PR): debug.obd.waste switches parts of Atomic gauges off.
+internal val wasteDbg: Int by lazy {
+    try { (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "debug.obd.waste") as String).toIntOrNull() ?: 0 } catch (e: Throwable) { 0 }
+}
+
 /** Fraction of the way from [min] to [max], kept between 0 and 1. */
 private fun frac(v: Float?, min: Float, max: Float) = v?.let { ((it - min) / (max - min)).coerceIn(0f, 1f) } ?: 0f
 
@@ -81,7 +86,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
     private var rpm: Float? = null
     private val smoothSpeed = SmoothValue(tauMs = 140f, settle = 0.05f)
     private val smoothRpm = SmoothValue(tauMs = 110f, settle = 2f)
-    private val lit = context.themeBool(R.attr.obdGlow)
+    private val lit = context.themeBool(R.attr.obdGlow) && wasteDbg != 3
     private val screen = context.themeColor(R.attr.obdScreen)
     private val screenEdge = context.themeColor(R.attr.obdScreenEdge)
     private val ink = context.themeColor(R.attr.obdScreenInk)
@@ -123,6 +128,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (wasteDbg == 1) return
         val moving = smoothSpeed.step() or smoothRpm.step()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
@@ -130,8 +136,8 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         canvas.save()
         canvas.translate((width - W * u) / 2f, 0f)
         canvas.scale(u, u)
-        drawDial(canvas, speed)
-        drawTube(canvas, rpm)
+        if (wasteDbg != 5) drawDial(canvas, speed)
+        if (wasteDbg != 4) drawTube(canvas, rpm)
         canvas.restore()
         keepAnimating(moving)
     }
@@ -204,7 +210,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
             val x = left + i * (tw + gap)
             tube(canvas, x, y, tw, th)
             mono.color = NIXIE
-            mono.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(NIXIE_GLOW, 220))
+            if (wasteDbg != 3) mono.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(NIXIE_GLOW, 220))
             canvas.drawText(s[i].toString(), x + tw / 2f, y + th / 2f + 10.5f, mono)
             mono.clearShadowLayer()
         }
@@ -346,6 +352,7 @@ class AtomicMeterView(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (wasteDbg == 2) return
         val moving = smooth.step()
         val w = width.toFloat(); val h = height.toFloat()
         // The meter's housing.

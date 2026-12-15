@@ -35,6 +35,7 @@ adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "insta
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c
+adb shell setprop debug.obd.waste "${VARIANT:-0}"; log "variant ${VARIANT:-0}: $(adb shell getprop debug.obd.waste)"
 (adb logcat -v time > "$OUT/logcat-live.txt" 2>/dev/null &)
 (while sleep 2; do echo "$(date +%T) $(free -m | awk '/Mem:/{print "used",$3,"free",$4}') $(ps -eo rss,comm --sort=-rss | head -2 | tail -1)"; done > "$OUT/host-mem.txt" 2>&1 &)
 tap_id() {
@@ -72,13 +73,15 @@ for ID in atomic; do
   shot "$ID-1-portrait"; log "$ID: driving shot $(date +%T)"
   adb shell input swipe 540 1700 540 700 400; sleep 2; shot "$ID-2-scrolled"
   adb shell input swipe 540 700 540 1900 300; sleep 1
-  log "$ID: rotating $(date +%T)"; adb shell settings put system user_rotation 1; sleep 6; shot "$ID-3-landscape"
+  log "$ID: rotating $(date +%T)"; adb shell settings put system user_rotation 1
+  for k in 1 2 3 4 5 6 7 8; do log "mem $(date +%T.%N | cut -c1-12) $(timeout 3 adb shell dumpsys meminfo com.obdreader.app 2>/dev/null | grep -E 'Native Heap:|Graphics:|TOTAL PSS:|Java Heap:' | tr -s ' ' | tr '\n' '|')"; sleep 0.5; done
+  sleep 2; shot "$ID-3-landscape"
   adb shell settings put system user_rotation 0; sleep 4
   adb get-state > /dev/null 2>&1 || { log "$ID: EMULATOR LOST"; sleep 5; exit 0; }
   adb shell pidof $PKG > /dev/null && log "$ID: OK" || log "$ID: FAILED (app stopped)"
 done
 # The Style list, from a dark and a light style, at the top and scrolled.
-for ID in fieldunit atomic hairline_day; do
+for ID in; do
   open_style $ID
   if tap_id themeButton; then sleep 2; shot "list-$ID-1"; adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-2"
     adb shell input swipe 540 1800 540 600 400; sleep 2; shot "list-$ID-3"
