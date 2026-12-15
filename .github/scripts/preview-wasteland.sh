@@ -30,6 +30,7 @@ for i in $(seq 1 60); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && adb shell pm path android > /dev/null 2>&1 && break
   sleep 5
 done
+adb shell input keyevent KEYCODE_HOME; sleep 5
 adb install OBD2Reader.apk > /dev/null 2>&1 && log "install: OK" || { log "install: FAILED"; exit 1; }
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system accelerometer_rotation 0
@@ -50,14 +51,16 @@ PY
   return 1
 }
 # First launch: the car picker. "Not listed" closes it (scrolling down if it's below the screen).
-timeout 60 adb shell am start -W -n $PKG/.HomeActivity > /dev/null 2>&1; sleep 8
-tap_text "Later" > /dev/null
-for i in 1 2 3 4 5; do tap_text "Not listed" && break; adb shell input swipe 540 1800 540 1200 300; sleep 2; done
+# A car given up front (demo_car) skips the picker; "Wait" clears a launcher not-responding box.
+tap_text "Wait" > /dev/null
+timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Subaru,2018,Forester > /dev/null 2>&1; sleep 8
+tap_text "Wait" > /dev/null; tap_text "Later" > /dev/null
+for i in 1 2 3; do tap_text "Not listed" && break; tap_text "Wait" > /dev/null || break; sleep 2; done
 sleep 2
 open_style() {   # $1 style id: opens the app afresh in it, with the demo car at a steady 94 km/h
   adb shell am force-stop $PKG; sleep 1
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_style "$1" --ei demo_speed 94 > /dev/null 2>&1; sleep 6
-  tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
+  tap_text "Wait" > /dev/null; tap_text "Later" > /dev/null; tap_text "Not now" > /dev/null
 }
 for ID in atomic fieldunit fieldunit2; do
   open_style $ID
