@@ -4,7 +4,7 @@ import androidx.annotation.StyleRes
 import com.obdreader.app.R
 
 /**
- * The styles a user can pick: seven livery colourways, plus six layouts of their own, each of
+ * The styles a user can pick: seven livery colourways, plus nine layouts of their own, each of
  * those in a light (day) and a dark (night) look.
  */
 object AppThemes {
@@ -14,7 +14,7 @@ object AppThemes {
         val name: String,
         val description: String,
         @StyleRes val style: Int,
-        /** True for the styles with a layout of their own (telemetry, cockpit, cyberpunk, retro, rally, hairline), which change the dashboard's layout too. */
+        /** True for the styles with a layout of their own (all but the liveries), which change the dashboard's layout too. */
         val ownLayout: Boolean = false,
         /** True for the light looks, made for daylight (Pit lane, Rally stage and the day looks). */
         val light: Boolean = false,
@@ -90,6 +90,36 @@ object AppThemes {
             "Hairline on a white watch face: fine black lines and one big, thin speed.",
             R.style.Theme_ObdReader_Hairline_Day, ownLayout = true, light = true, layout = "hairline",
         ),
+        AppTheme(
+            "atomic", "Atomic gauges",
+            "1950s dials in cream and teal: an atom behind the speed needle, the speed in glowing number tubes and a glass rev tube.",
+            R.style.Theme_ObdReader_Atomic, ownLayout = true, layout = "atomic",
+        ),
+        AppTheme(
+            "atomic_day", "Atomic gauges day",
+            "Atomic gauges on cream bakelite with dark ink, for daylight.",
+            R.style.Theme_ObdReader_Atomic_Day, ownLayout = true, light = true, layout = "atomic",
+        ),
+        AppTheme(
+            "fieldunit", "Field unit",
+            "A rugged wrist computer with an amber screen: the speed in a ring of rev segments, a reading in each corner.",
+            R.style.Theme_ObdReader_FieldUnit, ownLayout = true, layout = "fieldunit",
+        ),
+        AppTheme(
+            "fieldunit_day", "Field unit day",
+            "Field unit in a sand-coloured casing, with a pale amber screen and dark ink for daylight.",
+            R.style.Theme_ObdReader_FieldUnit_Day, ownLayout = true, light = true, layout = "fieldunit",
+        ),
+        AppTheme(
+            "fieldunit2", "Field unit Mk II",
+            "The wrist computer with a green screen: a needle speed dial, and your readings as a list with level bars.",
+            R.style.Theme_ObdReader_FieldUnit2, ownLayout = true, layout = "fieldunit2",
+        ),
+        AppTheme(
+            "fieldunit2_day", "Field unit Mk II day",
+            "Field unit Mk II in a sand-coloured casing, with a grey-green screen and dark ink for daylight.",
+            R.style.Theme_ObdReader_FieldUnit2_Day, ownLayout = true, light = true, layout = "fieldunit2",
+        ),
     )
 
     /** A dashboard layout, as the Style sheet lists it: its looks are the styles with this [id] as their layout. */
@@ -104,6 +134,9 @@ object AppThemes {
         Layout("retro", "Retro digital", "An 80s digital dash: a stepped rev bar and big glowing digits."),
         Layout("rally", "Rally stage", "Like a co-driver's board: chunky numbers, easy to read in sun."),
         Layout("hairline", "Hairline", "Fine lines like a watch face, round one big, thin speed."),
+        Layout("atomic", "Atomic gauges", "1950s dials: an atom behind the needle, number tubes and a rev tube.", isNew = true),
+        Layout("fieldunit", "Field unit", "A rugged wrist computer: an amber screen with a ring of rev segments.", isNew = true),
+        Layout("fieldunit2", "Field unit Mk II", "The wrist computer with a green screen, a needle dial and a readings list.", isNew = true),
     )
 
     /** Themes from earlier versions, mapped to their closest new style. */

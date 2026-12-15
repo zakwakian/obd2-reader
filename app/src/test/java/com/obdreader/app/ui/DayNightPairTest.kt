@@ -38,6 +38,17 @@ class DayNightPairTest {
         assertEquals("cockpit_day", AppThemes.look(AppThemes.byId("cockpit_day"), light = true).id)
     }
 
+    /** The Style sheet lists styles by layout (2.5.34): every style's layout has a row, and every row has styles. */
+    @Test fun everyStyleIsInTheStyleList() {
+        val rows = AppThemes.LAYOUTS.map { it.id }
+        assertEquals(rows.size, rows.distinct().size)
+        for (theme in AppThemes.ALL) assertTrue("${theme.id}: no row for ${theme.layout}", theme.layout in rows)
+        for (row in rows) assertTrue("$row has no styles", AppThemes.ALL.any { it.layout == row })
+        assertEquals("atomic_day", AppThemes.look(AppThemes.byId("atomic"), light = true).id)
+        assertEquals("fieldunit2", AppThemes.look(AppThemes.byId("fieldunit2_day"), light = false).id)
+        assertEquals("fieldunit_day" to "fieldunit", pair("fieldunit", null, null))
+    }
+
     @Test fun sameLayoutPairsStayAsChosen() {
         assertEquals("pitlane" to "kerb", pair("kerb", "pitlane", "kerb"))
         assertEquals("hairline_day" to "hairline", pair("hairline", "hairline_day", "hairline"))
