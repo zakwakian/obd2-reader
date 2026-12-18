@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.obdreader.app.obd.PromptBufferTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T01:51:08.988Z" hostname="ip-10-0-132-232" time="0.698">
+  <properties/>
+  <testcase name="noPromptMeansATimeout" classname="com.obdreader.app.obd.PromptBufferTest" time="0.303"/>
+  <testcase name="aLateReplyIsDroppedBeforeTheNextCommand" classname="com.obdreader.app.obd.PromptBufferTest" time="0.272"/>
+  <testcase name="aDroppedLinkStopsTheWait" classname="com.obdreader.app.obd.PromptBufferTest" time="0.051"/>
+  <testcase name="aReplyThatNeverEndsIsCutOff" classname="com.obdreader.app.obd.PromptBufferTest" time="0.021"/>
+  <testcase name="aLongButNormalReplyIsKept" classname="com.obdreader.app.obd.PromptBufferTest" time="0.011"/>
+  <testcase name="aReplyInPiecesComesBackWhole" classname="com.obdreader.app.obd.PromptBufferTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

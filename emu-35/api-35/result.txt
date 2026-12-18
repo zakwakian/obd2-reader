@@ -1,0 +1,185 @@
+install: OK
+  versionCode=226 minSdk=26 targetSdk=34
+  versionName=2.5.36
+car picker: shown first
+engine list: opens on one tap
+open: OK
+record drive: hidden until connected
+record drive: on Graphs before connecting (greyed out)
+button 'Connect': visible
+button 'Demo car': visible
+demo: started
+button 'Disconnect': visible (996px)
+connected: Demo car hidden, Disconnect full width (996px of 1080px)
+landscape: OK (Disconnect 1068px, dial 1068px)
+back to portrait: OK
+picture-in-picture: off to start with
+compass strip: shown on Endurance
+style list: shown on Endurance
+style Endurance: upright and sideways OK
+compass strip: shown on Kerb
+style Kerb: upright and sideways OK
+compass strip: shown on Pit lane
+style list: shown on Pit lane
+style Pit lane: upright and sideways OK
+compass strip: shown on Drift
+style Drift: upright and sideways OK
+compass strip: shown on Apex
+style Apex: upright and sideways OK
+compass strip: shown on British racing
+style British racing: upright and sideways OK
+compass strip: shown on Race telemetry
+compass sheet: opened on Race telemetry
+g-force: g-meter on Race telemetry
+trace through style change: back on Race telemetry (view list), shots taken
+diagnostics sections: opened 4
+diagnostics sections: Your car first
+diagnostics sections: in alphabetical order, Alerts under Deeper checks
+route setting: shown in Car and connection
+style Race telemetry: upright and sideways OK
+compass stopped: shots taken after Race telemetry
+compass strip: shown on Race telemetry day
+style Race telemetry day: upright and sideways OK
+compass strip: shown on Digital cockpit
+style Digital cockpit: upright and sideways OK
+cockpit Connect after disconnect: bright (247)
+compass strip: shown on Digital cockpit day
+style Digital cockpit day: upright and sideways OK
+compass stopped: shots taken after Digital cockpit day
+compass strip: shown on Cyberpunk
+style Cyberpunk: upright and sideways OK
+compass strip: shown on Cyberpunk day
+style Cyberpunk day: upright and sideways OK
+compass strip: shown on Retro digital
+style Retro digital: upright and sideways OK
+compass strip: shown on Retro digital day
+style Retro digital day: upright and sideways OK
+compass strip: shown on Rally stage
+style Rally stage: upright and sideways OK
+compass strip: shown on Rally stage night
+style Rally stage night: upright and sideways OK
+compass strip: shown on Hairline
+style Hairline: upright and sideways OK
+compass strip: shown on Hairline day
+compass sheet: opened on Hairline day
+style list: not read on Hairline day (screenshot only)
+style Hairline day: upright and sideways OK
+compass strip: shown on Atomic gauges
+high and N/A: shot on Atomic gauges
+style Atomic gauges: upright and sideways OK
+compass strip: shown on Field unit
+high and N/A: shot on Field unit
+style Field unit: upright and sideways OK
+compass strip: shown on Field unit Mk II
+high and N/A: shot on Field unit Mk II
+style Field unit Mk II: upright and sideways OK
+style Race telemetry: upright and sideways OK
+style Digital cockpit: upright and sideways OK
+style Cyberpunk: upright and sideways OK
+style Retro digital: upright and sideways OK
+style Rally stage: upright and sideways OK
+style Hairline: upright and sideways OK
+style Atomic gauges: upright and sideways OK
+style Field unit: upright and sideways OK
+style Field unit Mk II: upright and sideways OK
+style Asphalt: upright and sideways OK
+crash report window (Pit lane): shown
+crash report window (Asphalt): shown
+enhanced unconfirmed (Pit lane): shown
+subaru cvt temp (Pit lane): graphed and in a readout
+enhanced unconfirmed (Asphalt): shown
+subaru cvt temp (Asphalt): graphed and in a readout
+gearbox temp (Jeep,2020,Wrangler): answered at 7E1 2204FE
+gearbox temp (Toyota,2020,Camry): answered at 701 221627
+gearbox temp unconfirmed (DS,2020,DS7): marked in Add a graph and the readout picker
+car switcher (Pit lane): OK
+drive history by car (Pit lane): OK
+car switcher (Asphalt): OK
+  (drive history by car, try 1:  topResumedActivity=ActivityRecord{7248a3c u0 com.obdreader.app/.HomeActivity t27})
+drive history by car (Asphalt): OK
+graphs record drive (Pit lane): shown
+graphs record drive (Atomic gauges): shown
+graphs record drive (Field unit): shown
+graphs record drive (Field unit Mk II): shown
+trip summary: shown
+g-force: trip summary shows peaks
+share preview: shown
+share preview: enlarges on hold
+drive card: made
+performance timers: shown
+drive history: listed
+diagnostics: OK
+freeze frame: shown with P0133
+battery check: FAILED (not measured)
+code report: saved to Downloads
+VIN from the plate: shown, with the car's own
+VIN tap to show (asphalt): whole VIN shown
+VIN tap to show (asphalt): hidden again by a second tap
+VIN details (asphalt): shown from the data in the app
+VIN details (asphalt): car choice filled in
+  app: VIN details: 13 found in 602 ms
+record and replay (asphalt): sheet shown
+record and replay (asphalt): recording sheet shown
+record and replay: Delete asks first
+graph lists (asphalt): shown
+record and replay (pit-lane): sheet shown
+record and replay (pit-lane): recording sheet shown
+graph lists (pit-lane): shown
+ev battery (pit-lane): not shown (screenshot only, not a failure)
+record and replay: sample recording replayed
+updates: GitHub checked (latest build 369, installed 226)
+updates: changes since this version shown
+graphs: OK
+graph order: changed (order: 0D,0C,11)
+graph order: dragged (order: 0D,0C,11)
+record drive: on Graphs under Saved drives while connected
+route setting: switched on
+record drive: on the Dashboard while connected
+  (record tap didn't take, tapping again)
+  (record tap didn't take, tapping again)
+route: saved with the recording
+route while minimised: kept (71 rows)
+drive card: route outline (67 points)
+  (record tap didn't take, tapping again)
+  (record tap didn't take, tapping again)
+same route: compared with last time (Time 30 s quicker)
+route outlines: kept beside the drives (4)
+status bar strip: page text hidden behind it
+saved drives: Delete asks first
+video overlay: made (2538105 bytes, ? s)
+car scan: shown
+readiness: readiness: 1 of 7 not complete yet
+self-tests: self-tests: 8
+modules: modules: Engine computer (PCM)=P0133,P0171; Transmission (TCM)=none; ABS and stability control=C1145-1C; Body / general 
+enhanced: enhanced: tried 12, answered Transmission fluid temperature=82.0 °C, Oil life remaining=65%, Odometer=123,456 km, 12-vo
+ev-battery: ev battery: 5B not listed, maker tried 0, answered none
+module information: ABS part number read
+module search: found Module at 7A0
+second network: cluster code read
+app icon: switched to Cobalt and back, app reopened each time
+widget: offered to the home screen
+widget readings: RPM chosen first
+android auto readings: Boost chosen first
+swipe down: one sheet at a time
+report a problem: form opened (version 2.5.36)
+faster live data: switched on
+dashboard readouts: intake air shown
+odometer readout: not seen in the screen dump (screenshot only)
+units: mph and °F saved
+alerts channel: created
+still running after tour: OK
+day and night: switched with the phone's dark mode and back (day/night: pitlane -> asphalt day/night: asphalt -> pitlane )
+back up and restore: saved and restored (restored 22 settings, 4 drives added, 0 already there)
+swipe between tabs: OK
+Android Auto tiles: drawn in every style (26 sheets)
+screen stays on while open: OK
+new code while driving: quiet notification (mImportance=2)
+new version: quiet notification (mImportance=2), daily check scheduled
+minimised: still running
+picture-in-picture: floated on Home and back, still connected (pinned=5)
+closed from Recents: not checked (couldn't swipe the app away on this emulator)
+start-up: 2095 ms (middle of 2095 2175 2231 1978 2054 ms)
+start-up steps: screen built in 804 ms (process start to screen: 377 ms): theme 207, layout 236, views 23, dashboard 149, buttons 104, settings 7, deeper checks 7, sections 8, graphs 38, rest 25
+crashes: none
+tour: 1 other check(s) failed, not blocking
+smoke: all passed

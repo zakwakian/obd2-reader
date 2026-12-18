@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.obdreader.app.obd.FasterLiveDataTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-18T01:50:59.127Z" hostname="ip-10-0-132-232" time="5.651">
+  <properties/>
+  <testcase name="severalReadingsAtOnceAreCountedToo" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.711"/>
+  <testcase name="theCountComesOffForEverythingThatReadsRequests" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.001"/>
+  <testcase name="carsThatArentOnCanAreNeverCounted" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.708"/>
+  <testcase name="aCountedAnswerThatHoldsFewerReadingsIsAskedAgainAndThatRequestIsNoLongerCounted" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.759"/>
+  <testcase name="offMeansNoCount" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.731"/>
+  <testcase name="framesAreCountedFromTheReply" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.0"/>
+  <testcase name="theFirstRequestGoesTheNormalWayThenWithACount" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.733"/>
+  <testcase name="aQuietCarDoesntStopTheCounting" classname="com.obdreader.app.obd.FasterLiveDataTest" time="0.71"/>
+  <testcase name="anAdapterThatDoesntKnowCountsLosesNoReadings" classname="com.obdreader.app.obd.FasterLiveDataTest" time="1.297"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.obdreader.app.obd.ReconnectLoopTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-18T01:51:09.697Z" hostname="ip-10-0-132-232" time="0.021">
+  <properties/>
+  <testcase name="aConnectTheUserTappedThatFailsIsNotRetried" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.002"/>
+  <testcase name="disconnectWhileWaitingStopsQuietly" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.002"/>
+  <testcase name="reachingTheCarAgainRestartsThe30Minutes" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.009"/>
+  <testcase name="aLinkThatDropsMidDriveIsRetriedQuicklyOnAFreshLink" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.001"/>
+  <testcase name="anAutomaticStartThatNeverReachesTheCarGivesUpAfterThreeMinutes" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.001"/>
+  <testcase name="withBluetoothOffItWaitsForBluetoothThenCarriesOn" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.001"/>
+  <testcase name="aDeviceThatIsntAnAdapterIsNotRetriedEvenOnAnAutomaticStart" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.001"/>
+  <testcase name="aCarThatStaysAwayIsGivenUpOnAfter30Minutes" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.003"/>
+  <testcase name="withReconnectingOffADroppedLinkEndsTheConnection" classname="com.obdreader.app.obd.ReconnectLoopTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
