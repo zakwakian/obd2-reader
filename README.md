@@ -1,6 +1,7 @@
 # OBD2 Reader
 
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zakwakian/obd2-reader/total?style=for-the-badge)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zakwakian/obd2-reader/total?style=for-the-badge) ![GitHub Release](https://img.shields.io/github/v/release/zakwakian/obd2-reader?display_name=release&style=for-the-badge)
+
 
 A free Android app for cheap ELM327 OBD2 adapters. It shows live engine data, explains your trouble codes in plain English and scores your driving. It also has an Android Auto screen, but Android Auto only shows apps installed from Google Play, and OBD2 Reader isn't on Google Play ([why](#android-auto)). No account, no ads, and it never changes anything in your car.
 
