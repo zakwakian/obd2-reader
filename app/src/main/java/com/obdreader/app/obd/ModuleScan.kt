@@ -248,11 +248,23 @@ object ModuleScan {
     /** Every family's known airbag addresses, for makes whose own aren't known. */
     private val AIRBAG_ANY: Set<String> = AIRBAG_CAN + setOf("780", "7D2", "752", "715", "744", "247") + AIRBAG_29BIT
 
-    /** True for any make's known airbag address (11-bit, or 29-bit written in full or without its "18"). */
-    fun isAirbagAddress(header: String): Boolean {
+    /**
+     * True when asking [header] would reach an airbag module of any make, read the way the adapter
+     * would use it on [protocolCode] (null: the car isn't known yet, so every way counts).
+     */
+    fun isAirbagAddress(header: String, protocolCode: String? = null): Boolean {
         val h = header.uppercase(Locale.US)
-        // A 29-bit address with any priority in front (GM's newer cars use 14), or none.
-        return h in AIRBAG_ANY || (h.length >= 6 && h.takeLast(6).startsWith("DA53"))
+        val value = h.toLongOrNull(16) ?: return false
+        // 11-bit CAN: the adapter uses only the last 11 bits, so F37 and 000737 are 737 too.
+        if (h.length <= 6 && hex3((value and 0x7FF).toInt()) in AIRBAG_ANY) return true
+        if (h.length < 6) return false
+        // 29-bit CAN: with any priority in front (GM's newer cars use 14), or none.
+        val last = h.takeLast(6)
+        if (last.startsWith("DA53")) return true
+        // Older cars: the middle byte is the module, and restraints have a range of their own (SAE
+        // J2178). On newer ones DA58F1 is a 29-bit address, and another module.
+        val older = protocolCode?.trim()?.uppercase(Locale.US)?.removePrefix("A") in setOf("1", "2", "3", "4", "5")
+        return last.substring(2, 4).toInt(16) in Pwm.AIRBAGS && (older || h.length == 6 && !h.startsWith("DA"))
     }
 
     /**
@@ -457,12 +469,15 @@ object ModuleScan {
      * The ways to ask the module at [header] (null: the usual request to the engine computer), best
      * first. On CAN the adapter has to be told which address the answer comes from, or it only
      * listens for the engine and gearbox computers; that address follows the make ([Family]). The
-     * last way sets only the address to ask, for a module that answers from somewhere else.
+     * last way sets only the address to ask, for a module that answers from somewhere else. There's
+     * no way for an airbag module, or on a protocol whose usual address isn't known: live readings
+     * would be left asking that module.
      */
     fun routesTo(header: String?, make: String?, protocolCode: String?): List<Route> {
         if (header == null) return listOf(Route(emptyList(), emptyList()))
-        val default = CarCoverage.defaultHeader(protocolCode)
-        val plain = Route(listOf("ATSH $header"), listOfNotNull(default?.let { "ATSH $it" }))
+        val default = CarCoverage.defaultHeader(protocolCode) ?: return emptyList()
+        if (isAirbagAddress(header, protocolCode)) return emptyList()
+        val plain = Route(listOf("ATSH $header"), listOf("ATSH $default"))
         val car29 = protocolCode in setOf("7", "9")
         val car11 = protocolCode in setOf("6", "8")
         val h = if (header.length == 6 && car29) "18$header" else header

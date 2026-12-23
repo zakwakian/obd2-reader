@@ -217,7 +217,8 @@ internal fun MainActivity.connectWifi() {
     }
 }
 /**
- * Lists paired adapters straight away, then adds nearby ones as they're found: Bluetooth LE
+ * Lists paired adapters straight away, then adds nearby ones as they're found (and everything else
+ * a few seconds later, see [com.obdreader.app.obd.AdapterList]): Bluetooth LE
  * adapters (the "iPhone-compatible" kind) from an LE scan, and unpaired Bluetooth Classic
  * adapters from a normal search. Tapping one connects the right way for its kind, pairing a
  * Classic adapter first if it needs it. People only ever see names.
@@ -296,6 +297,7 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
         scanner?.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), leCallback)
     } catch (e: SecurityException) {
         stopSearching()
+        if (list.showRest()) relabel() // no search to wait for
         if (list.entries.isEmpty()) { dialog.dismiss(); toast("Bluetooth permission was refused"); return }
     }
 

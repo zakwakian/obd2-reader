@@ -27,12 +27,15 @@ internal fun MainActivity.storageFull(e: Throwable): Boolean = StorageFull.isFul
 
 /** A recording that stopped by itself: says why, and whether the drive so far was kept. */
 internal fun MainActivity.showRecordingProblem(p: LogRecorder.Problem?) {
-    if (p == null) return
-    LogRecorder.problemShown()
+    // Coming back to the app asks again while the message is still up.
+    if (p == null || p === shownRecordingProblem) return
+    shownRecordingProblem = p
     MaterialAlertDialogBuilder(this)
         .setTitle(R.string.record_stopped_title)
-        .setMessage(getString(if (p.full) R.string.storage_full else R.string.record_stopped_other) + "\n\n" +
+        .setMessage(getString(if (p.full) R.string.record_stopped_full else R.string.record_stopped_other) + "\n\n" +
             getString(if (p.saved) R.string.record_stopped_kept else R.string.record_stopped_none))
         .setPositiveButton(android.R.string.ok, null)
+        // Only once it's closed, so turning the phone meanwhile doesn't lose it.
+        .setOnDismissListener { LogRecorder.problemShown(p) }
         .show()
 }

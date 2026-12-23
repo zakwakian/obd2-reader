@@ -325,11 +325,14 @@ open class MainActivity : AppCompatActivity() {
 
     /** Android 9 and older: the user picks where a saved file goes. */
     internal var pendingSave: java.io.File? = null
+    /** The message about a stopped recording that's on screen, or was last (see [showRecordingProblem]). */
+    internal var shownRecordingProblem: LogRecorder.Problem? = null
+
     internal val saveDocumentLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
             val file = pendingSave; pendingSave = null
             if (uri == null || file == null) return@registerForActivityResult
-            val ok = try { contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null } catch (e: Exception) { false }
+            val ok = try { contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null } catch (e: Exception) { saveFailed(e); return@registerForActivityResult }
             toast(if (ok) getString(R.string.file_saved_picked) else getString(R.string.file_save_failed))
         }
 

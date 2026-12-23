@@ -96,8 +96,9 @@ private fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.a
         gravity = Gravity.CENTER; setPadding(0, dp(6f).toInt(), 0, dp(10f).toInt())
     }
     // The card as it'll look, drawn again whenever the shape changes. The roast's space stays blank.
+    // The one before isn't recycled: it may still be up big, held under a finger (PeekZoom).
     fun put(bmp: android.graphics.Bitmap) {
-        image.setImageBitmap(bmp); preview?.recycle(); preview = bmp
+        image.setImageBitmap(bmp); preview = bmp
     }
     fun show(f: DriveCardRenderer.Format) {
         format = f
@@ -133,7 +134,7 @@ private fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.a
         .setView(androidx.core.widget.NestedScrollView(this).apply { addView(body) })
         .setPositiveButton(R.string.share_preview_share) { _, _ -> sendDriveCard(trip, card, format, route, roast) }
         .setNegativeButton("Cancel", null)
-        .setOnDismissListener { drawing?.cancel(); image.setImageDrawable(null); preview?.recycle(); preview = null }
+        .setOnDismissListener { drawing?.cancel(); image.setImageDrawable(null); preview = null }
         .show()
 }
 /** The car a drive's share card names: the one it was driven in (see [com.obdreader.app.obd.DriveCars.forCard]). */

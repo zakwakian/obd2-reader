@@ -92,6 +92,15 @@ class PerformanceTimer {
         return state
     }
 
+    /**
+     * Ends a run whose readings have stopped altogether, which [update] would never hear about.
+     * [nowMs] is on the readings' clock; a little is allowed on top for one still on its way.
+     */
+    fun check(nowMs: Long): State {
+        if (state is State.Running && nowMs - lastT > MAX_GAP_MS + LATE_MS) state = State.Aborted(GAP)
+        return state
+    }
+
     private fun stage(timeMs: Long, speed: Double, prevT: Long = -1, prevV: Double = 0.0) {
         val from = mode.from
         if (from != null) {
@@ -140,6 +149,7 @@ class PerformanceTimer {
          * (a 2.4-second gap at the start made a true 8.0 s run 8.2 s), so the run doesn't count.
          */
         const val MAX_GAP_MS = 1500L
+        private const val LATE_MS = 500L
         private const val GAP = "The car's speed readings paused, so the time wouldn't be right"
 
         /** Results saved as one line: "mode:seconds:trap:time" joined by ";". */

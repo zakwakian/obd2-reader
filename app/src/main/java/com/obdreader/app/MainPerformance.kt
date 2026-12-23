@@ -149,7 +149,17 @@ internal fun MainActivity.showPerformance() {
     arm()
     val job = lifecycleScope.launch {
         launch { ObdSession.samples.collect { if (it.key == SPEED_KEY) show(timer.update(it.timeMs, it.value)) } }
-        launch { while (true) { kotlinx.coroutines.delay(100); if (timer.state is PerformanceTimer.State.Ready || timer.state is PerformanceTimer.State.Staging) show(timer.state) } }
+        launch {
+            while (true) {
+                kotlinx.coroutines.delay(100)
+                when (timer.state) {
+                    PerformanceTimer.State.Ready, is PerformanceTimer.State.Staging -> show(timer.state)
+                    // The car can stop answering altogether part way through a run.
+                    is PerformanceTimer.State.Running -> timer.check(android.os.SystemClock.elapsedRealtime()).let { if (it is PerformanceTimer.State.Aborted) show(it) }
+                    else -> Unit
+                }
+            }
+        }
     }
     job.invokeOnCompletion { ObdSession.timedRun = PollPace.TimedRun.OFF }
     sheet.setOnDismissListener { job.cancel() }

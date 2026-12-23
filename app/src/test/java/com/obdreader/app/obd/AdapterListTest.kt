@@ -13,14 +13,14 @@ class AdapterListTest {
     @Test fun nothingEverMoves() {
         val l = list()
         l.addPaired(listOf(e("Car kit"), e("OBDII")))
-        assertEquals(listOf("OBDII", "Car kit"), l.names)
+        assertEquals(listOf("OBDII"), l.names)   // the car kit waits, so a new adapter can come above it
         val steps = mutableListOf(l.names)
         l.found(e("TV")); steps += l.names
         l.found(e("OBDLink")); steps += l.names
         l.showRest(); steps += l.names
         l.found(e("Watch")); steps += l.names
         l.found(e("vOBD late")); steps += l.names
-        assertEquals(listOf("OBDII", "Car kit", "OBDLink", "TV", "Watch", "vOBD late"), l.names)
+        assertEquals(listOf("OBDII", "OBDLink", "Car kit", "TV", "Watch", "vOBD late"), l.names)
         steps.zipWithNext { a, b -> assertEquals("moved", a, b.take(a.size)) }
     }
 

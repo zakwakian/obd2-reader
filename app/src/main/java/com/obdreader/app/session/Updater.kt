@@ -275,8 +275,9 @@ object Updater {
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         dropUnfinished(installer)
-        val id = installer.createSession(params)
+        var id = -1
         try {
+            id = installer.createSession(params)
             installer.openSession(id).use { session ->
                 session.openWrite("OBD2Reader.apk", 0, apk.length()).use { out ->
                     apk.inputStream().use { it.copyTo(out) }
@@ -288,7 +289,7 @@ object Updater {
             }
         } catch (e: Exception) {
             // Android keeps an unfinished install, with its copy of the update, until it's told to drop it.
-            try { installer.abandonSession(id) } catch (ignored: Exception) { }
+            if (id != -1) try { installer.abandonSession(id) } catch (ignored: Exception) { }
             AppPrefs.of(context).edit().remove(UPDATING_TO).apply()
             throw e
         }

@@ -3,8 +3,8 @@ package com.obdreader.app.obd
 /**
  * The Bluetooth list while it searches. Once something is on the list it never moves, so a tap
  * always lands on the one that was under the finger. To still get likely adapters near the top,
- * other nearby devices (headphones, TVs) wait for a moment ([HOLD_MS], then [showRest]) before they
- * join, and anything found later goes at the end.
+ * other devices (headphones, TVs, paired or not) wait for a moment ([HOLD_MS], then [showRest]) before
+ * they join, and anything found later goes at the end.
  */
 class AdapterList<T>(private val likely: (String) -> Boolean) {
 
@@ -16,10 +16,8 @@ class AdapterList<T>(private val likely: (String) -> Boolean) {
 
     val entries: List<Entry<T>> get() = shown
 
-    /** The devices already paired with the phone, before the list is shown: likely adapters first. */
-    fun addPaired(paired: List<Entry<T>>) {
-        paired.sortedByDescending { likely(it.name) }.forEach { if (isNew(it.id)) shown += it }
-    }
+    /** The devices already paired with the phone, before the search: they come first in each group. */
+    fun addPaired(paired: List<Entry<T>>) = paired.forEach { found(it) }
 
     /** A device the search found. True when the list on screen changed. */
     fun found(entry: Entry<T>): Boolean {

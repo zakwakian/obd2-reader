@@ -102,6 +102,16 @@ class PerformanceTimerTest {
         assertTrue(rolling.state is PerformanceTimer.State.Aborted)
     }
 
+    @Test fun readingsThatStopEndTheRun() {
+        val p = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
+        var t = 0L
+        while (t <= 2000) { p.update(t, 0.0); t += 200 }
+        assertEquals(PerformanceTimer.State.Ready, p.check(60_000)) // waiting for the car isn't a run
+        p.update(2200, 2.0)
+        assertTrue(p.check(3700) is PerformanceTimer.State.Running)
+        assertTrue(p.check(4300) is PerformanceTimer.State.Aborted)
+    }
+
     @Test fun aSlowButSteadyCarStillCounts() {
         val p = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
         assertTrue(launch(p, accel = 10.0, stepMs = 700, holdMs = 2800) is PerformanceTimer.State.Done)

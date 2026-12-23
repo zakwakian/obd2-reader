@@ -89,12 +89,12 @@ object LogRecorder {
         folder(context).listFiles { f -> f.extension == "csv" }?.sortedByDescending { it.lastModified() }.orEmpty()
 
     /** Why a recording stopped by itself: [full] when the phone's storage ran out, [saved] when the drive so far was kept. */
-    data class Problem(val full: Boolean, val saved: Boolean)
+    class Problem(val full: Boolean, val saved: Boolean)
 
     private val _problem = MutableStateFlow<Problem?>(null)
     /** Kept until the app's screen has shown it ([problemShown]), as the phone may be in a pocket when it happens. */
     val problem: StateFlow<Problem?> = _problem.asStateFlow()
-    fun problemShown() { _problem.value = null }
+    fun problemShown(p: Problem) { if (_problem.value === p) _problem.value = null }
 
     /** Debug builds only (set by the test tour): saving fails after a few seconds, as on a full phone. */
     @Volatile var pretendFull = false

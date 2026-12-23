@@ -229,7 +229,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             items.addItem(
                 GridItem.Builder()
                     .setTitle(t.title) // fixed, so every update is a free refresh
-                    .setText(if (pictures || raw == null) text else "${String.format(Locale.US, "%.${t.decimals}f", raw)} ${t.unit}")
+                    .setText(if (pictures) text else inWords(t, i == iRpm, raw, text, s))
                     .setImage(image, GridItem.IMAGE_TYPE_LARGE)
                     .build(),
             )
@@ -245,9 +245,23 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         return Frame(template, drawn, texts)
     }
 
-    /** A small icon from the app itself, which takes next to no memory. */
+    /** A tile's text when there's no picture to show its reading; [text] is what it says under a picture. */
+    private fun inWords(t: Tile, engineSpeed: Boolean, raw: Double?, text: String, s: ObdSession.State): String {
+        // "Not connected" and "Not supported" say it all.
+        if (engineSpeed && !s.isConnected || t.key in s.unsupported) return text
+        val number = when {
+            raw == null -> "—"
+            engineSpeed -> String.format(Locale.US, "%,d", (raw / 10).toInt() * 10) // in tens, as it's drawn
+            else -> String.format(Locale.US, "%.${t.decimals}f", raw)
+        }
+        val note = if (text == "High" || text == "Demo car") " · $text" else ""
+        return "$number ${t.unit}$note"
+    }
+
+    /** A small icon from the app itself, which takes next to no memory, in the car's own colour. */
     private val plainIcon by lazy {
-        androidx.car.app.model.CarIcon.Builder(androidx.core.graphics.drawable.IconCompat.createWithResource(carContext, com.obdreader.app.R.drawable.ic_car)).build()
+        androidx.car.app.model.CarIcon.Builder(androidx.core.graphics.drawable.IconCompat.createWithResource(carContext, com.obdreader.app.R.drawable.ic_car_tile))
+            .setTint(androidx.car.app.model.CarColor.DEFAULT).build()
     }
 
     private fun statusLine(s: ObdSession.State): String = when (s.phase) {
