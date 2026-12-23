@@ -192,6 +192,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 i == iRpm && !s.isConnected -> statusLine(s)
                 unsupported -> "Not supported"
                 high -> "High"
+                // The demo's readings are made up, and its button has no words, so say so here.
+                i == iRpm && s.isDemo -> "Demo car"
                 // The drive's top speed under the speed (tile text can change freely; only titles must stay fixed).
                 t.key == HEX_SPEED && top != null -> "Top ${top.roundToInt()} ${t.unit}"
                 // Battery: the estimated charging status under the voltage.
@@ -229,8 +231,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             .setActionStrip(actions(s))
             .setSingleList(items.build())
             .build()
-        // The buttons follow the connection and the number of codes.
-        texts += s.phase.name + ":" + (s.codes?.total ?: -1)
+        // The buttons follow the connection and the codes.
+        texts += s.phase.name + ":" + CarButtons.codesLabel(s.codes?.status)
         return Frame(template, pictures, texts)
     }
 
@@ -242,7 +244,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     }
 
     private fun actions(s: ObdSession.State): ActionStrip =
-        CarButtons.strip(carContext, s.phase, s.codes?.total, adapterSaved = ObdSession.lastAdapterName(carContext) != null, buttons)
+        CarButtons.strip(carContext, s.phase, s.codes?.status, adapterSaved = ObdSession.lastAdapterName(carContext) != null, buttons)
 
     private val buttons = CarButtons.Actions(
         codes = { screenManager.push(CodesScreen(carContext)) },
