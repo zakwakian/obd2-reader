@@ -272,7 +272,7 @@ object Exports {
                 historyLines(context).forEach { appendLine(it) }
                 return@buildString
             }
-            appendLine("${codes.total} trouble codes (${codes.stored.size} stored, ${codes.pending.size} pending). ${codes.status.detail}")
+            appendLine("${codes.status.title} (${codes.stored.size} stored, ${codes.pending.size} pending). ${codes.status.detail}")
             fun section(code: String, stored: Boolean) {
                 val d = DtcLibrary.lookup(code, ObdSession.carMake(context), ObdSession.carYear(context), ObdSession.carModel(context), ObdSession.carEngine(context))
                 appendLine()

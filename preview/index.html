@@ -1783,7 +1783,7 @@ const HELP = [
   ["If it won't connect", "Check the ignition is on and the adapter's light is lit. Then, on the Diagnostics tab, tap Your car and choose your car's make, year and model, so the app tries its usual protocol first. Older cars may not fully support OBD2 (it became required from 1996 in the US, 2001 in Europe, about 2006 in Australia and later in many other countries), and some cheap adapters can't talk to older Fords, GM and Chrysler cars."],
   ["Android Auto", "Android Auto only lists car apps like this one when they were installed from Google Play. OBD2 Reader isn't on Google Play, so it doesn't appear in Android Auto's app list. Google leaves apps like this out of Android Auto's \"Unknown sources\" developer setting, so turning that on doesn't help, on any phone or Android version.\n\nEverything else works as usual: the Dashboard, Graphs, Diagnostics, the home-screen widget and picture-in-picture.\n\nAny app on Google Play with this name isn't ours. Only install OBD2 Reader from github.com/zakwakian/obd2-reader."],
   ["What codes it reads", "OBD2 Reader reads the trouble codes the engine computer, and on many cars the automatic transmission, report through the OBD2 port. It doesn't read other systems such as ABS, airbags or body electrics; those need the maker's tool or a scanner made for your make.\n\nNearly all generic codes (P0, P2, P34, U0 and U3) are explained, with causes and what to check. The few that aren't are named by the system they belong to. Manufacturer-specific codes (such as P1 codes) are marked as such, with where to look them up for your make, because their meaning differs between brands. A few Ford and Lincoln codes use Ford's own definitions, for the model years Ford's documents cover."],
-  ["Battery status", "Beside the battery voltage, the app shows whether the battery looks like it's charging. Standard OBD2 has no battery-current (amps) reading, so this is an estimate from the voltage and engine speed, marked (est.).\n\nEngine running: 13.2 V or more is charging; 12.8 to 13.2 V is charging weakly (normal on cars with smart charging, which lower the voltage while cruising); under 12.8 V is not charging; over 15.2 V is overcharging. Engine off: under 12.2 V means the battery is low.\n\nScan what your car reports, on this tab, shows whether your car offers any battery readings of its own."],
+  ["Battery status", "Beside the battery voltage, the app shows whether the battery looks like it's charging. Standard OBD2 has no battery-current (amps) reading, so this is an estimate from the voltage and engine speed, marked (est.).\n\nEngine running: 13.2 V or more is charging; 12.2 to 13.2 V is charging weakly (often normal on cars with smart charging, which lower the voltage while cruising to save fuel, but if it stays under about 12.5 V, have it checked); under 12.2 V for a minute is not charging; over 15.2 V is overcharging. Engine off: under 12.2 V means the battery is low.\n\nScan what your car reports, on this tab, shows whether your car offers any battery readings of its own."],
   ["Your location", "Your location is never sent to the developer or anyone else. It's only saved when you record a drive and choose Save route, and then only on your phone, in that drive's CSV file. The app only uses it to draw the outline of your route on the drive's share card, and the card shows just that outline: no map, street names or coordinates. Delete the drive and its route goes with it. If you let the compass strip use location, GPS turns the strip while you're moving, and those positions aren't saved at all."],
   ["Read-only", "OBD2 Reader only reads from your car. It never clears trouble codes, turns off the check-engine light or changes any setting, and it blocks any command that could. After a repair, a workshop scan tool can clear the codes."],
 ];
@@ -2801,8 +2801,8 @@ $("historyBtn").onclick = () => showHistory();
 
 
 /* ===== Driving alerts (mirrors obd/AlertRules.kt and session/Alerts.kt) =====
-   Engine hot (coolant 110 °C for 5 s), battery not charging (under 12.8 V with the engine
-   running for 20 s) or overcharging (over 15.2 V for 10 s), and new trouble codes. In the app
+   Engine hot (coolant 110 °C for 5 s), battery not charging (under 12.2 V with the engine
+   running for a minute) or overcharging (over 15.2 V for 10 s), and new trouble codes. In the app
    they're notifications with sound and vibration, shown on Android Auto too. */
 let alertsOn = true;
 try { alertsOn = localStorage.getItem("alerts") !== "0"; } catch (e) {}
@@ -2831,7 +2831,7 @@ setInterval(() => {
   if (state !== "connected") { for (const k in alertWatch) delete alertWatch[k]; return; }
   const now = performance.now(), c = live["05"], r = live["0C"] || 0, v = live.VOLT, run = r > 500;
   if (c != null && watchAlert("hot", now, c >= 110, c < 104, 5000)) showAlert("Engine running hot", `Coolant is at ${Math.round(c)} °C. Pull over safely, let the engine idle or switch it off, and check the coolant once it's cool.`);
-  if (v != null && watchAlert("chg", now, run && v < 12.8, !run || v > 13.2, 20000)) showAlert("Battery not charging", `Only ${v.toFixed(1)} V with the engine running (normally 13.5–14.7 V). The alternator or its belt may be failing; get it checked soon.`);
+  if (v != null && watchAlert("chg", now, run && v < 12.2, !run || v > 12.6, 60000)) showAlert("Battery not charging", `Only ${v.toFixed(1)} V for a minute with the engine running. Most cars show 13.5–14.7 V, and ones that save fuel by charging less still show about 12.5 V. The alternator or its belt may be failing; get it checked soon.`);
   if (v != null && watchAlert("high", now, v > 15.2, v < 14.8, 10000)) showAlert("Charging voltage high", `${v.toFixed(1)} V is more than a battery should get. The voltage regulator may be faulty; get it checked.`);
 }, 1000);
 /* Preview only: make the demo car run hot, to see an alert */
@@ -3350,7 +3350,7 @@ setInterval(() => { $("noFuelBtn").hidden = $("ignBtn").hidden; if ($("ignBtn").
 var CHG = { CHARGING: "charging", WEAK: "charging weakly", NOT: "not charging", OVER: "overcharging", OFF: "engine off", OFF_LOW: "engine off, low" };
 function chargingOf(v, rpm) {
   if (v == null || rpm == null) return null;
-  if (rpm > 500) return v > 15.2 ? "OVER" : v >= 13.2 ? "CHARGING" : v >= 12.8 ? "WEAK" : "NOT";
+  if (rpm > 500) return v > 15.2 ? "OVER" : v >= 13.2 ? "CHARGING" : v >= 12.2 ? "WEAK" : "NOT";
   return v >= 12.2 ? "OFF" : "OFF_LOW";
 }
 var chgShown = null, chgCand = null, chgSince = 0, simNoCharge = false;

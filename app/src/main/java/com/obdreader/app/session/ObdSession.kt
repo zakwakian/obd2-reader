@@ -115,6 +115,8 @@ object ObdSession {
         /** The battery check from the engine starting during this connection, if it was caught. */
         val batteryCheck: com.obdreader.app.obd.BatteryCheck.Result? = null,
         val codes: Codes? = null,
+        /** When the car last answered with its codes (elapsedRealtime), so an answer with the same codes still counts as new. */
+        val codesReadAt: Long = 0L,
         /** Readings per second over the last few seconds, for the Graphs tab. */
         val rate: Double = 0.0,
         /** The standard readings (service 01 PIDs) the car says it supports; null until known, or if the car won't say. */
@@ -564,7 +566,7 @@ object ObdSession {
         _codeLog.value = listOf("Trouble codes read at $time") + storedLines + pendingLines + permanentLines +
             listOfNotNull(frame?.let { "Freeze frame stored with ${it.code}: ${it.lines().joinToString("; ")}" })
         val codes = read.copy(freezeFrame = frame, permanent = permanent)
-        _state.update { it.copy(codes = codes) }
+        _state.update { it.copy(codes = codes, codesReadAt = SystemClock.elapsedRealtime()) }
         recordHistory(codes, permanentRead = true)
         // Once per connection, so the code report can say whether the codes look recently cleared.
         if (_state.value.cleared == null) try { readClearedCheck() } catch (ignored: AdapterTimeoutException) { }
@@ -1140,7 +1142,7 @@ object ObdSession {
                     askCodes(c, retry = before != null && before.total > 0)?.let { read ->
                         // Keep the freeze frame read earlier while its code is still stored.
                         val codes = read.copy(freezeFrame = before?.freezeFrame?.takeIf { it.code in read.stored }, permanent = before?.permanent)
-                        _state.update { it.copy(codes = codes) }
+                        _state.update { it.copy(codes = codes, codesReadAt = SystemClock.elapsedRealtime()) }
                         recordHistory(codes, permanentRead = false)
                     }
                 } catch (ignored: AdapterTimeoutException) {

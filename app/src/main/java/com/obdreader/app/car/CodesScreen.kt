@@ -66,7 +66,7 @@ class CodesScreen(carContext: CarContext) : Screen(carContext) {
         when {
             error != null -> list.setNoItemsMessage("Couldn't read codes: $error")
             codes == null -> list.setNoItemsMessage("The codes haven't been read yet")
-            codes.total == 0 -> list.setNoItemsMessage(codes.status.title)
+            codes.total == 0 -> list.setNoItemsMessage(codes.status.titleAlone)
             else -> {
                 codes.stored.forEach { list.addItem(row(it, stored = true, CodeStatus.label(pending = false, lightOn = codes.lightOn))) }
                 codes.pending.forEach { list.addItem(row(it, stored = false, CodeStatus.label(pending = true, lightOn = codes.lightOn))) }

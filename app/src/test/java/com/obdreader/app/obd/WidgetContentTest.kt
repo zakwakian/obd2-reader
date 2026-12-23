@@ -39,6 +39,12 @@ class WidgetContentTest {
         // Nothing seen yet: N/A with why.
         assertEquals(listOf("N/A", "N/A", "N/A"), build(WidgetContent.Phase.IDLE).cells.map { it.value })
         assertEquals("None", build(WidgetContent.Phase.IDLE, codes = WidgetContent.CodesSeen(0, 0, now)).cells[1].value)
+        // No codes came back, but that isn't the whole story.
+        fun codesCell(note: WidgetContent.CodesNote, stored: Int = 0) =
+            build(WidgetContent.Phase.IDLE, codes = WidgetContent.CodesSeen(stored, 0, now, note)).cells[1].value
+        assertEquals("Light on", codesCell(WidgetContent.CodesNote.LIGHT_ON))
+        assertEquals("Read again", codesCell(WidgetContent.CodesNote.INCOMPLETE))
+        assertEquals("2 stored", codesCell(WidgetContent.CodesNote.LIGHT_ON, stored = 2))
         // Ignition off: the battery is live.
         assertEquals("12.6", build(WidgetContent.Phase.IGNITION_OFF, mapOf("VOLT" to 12.6)).cells[0].value)
     }
@@ -92,6 +98,9 @@ class WidgetContentTest {
         assertEquals(s, WidgetContent.decodeSeen(WidgetContent.encodeSeen(s)))
         val c = WidgetContent.CodesSeen(2, 0, 456L)
         assertEquals(c, WidgetContent.decodeCodes(WidgetContent.encodeCodes(c)))
+        for (note in WidgetContent.CodesNote.entries) assertEquals(c.copy(note = note), WidgetContent.decodeCodes(WidgetContent.encodeCodes(c.copy(note = note))))
+        // Kept by an older version, without the note.
+        assertEquals(c, WidgetContent.decodeCodes("2|0|456"))
         assertEquals(null, WidgetContent.decodeSeen("rubbish"))
         assertEquals("just now", WidgetContent.ago(now - 10_000, now))
     }

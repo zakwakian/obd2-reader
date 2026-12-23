@@ -64,13 +64,17 @@ data class CodeStatus(
         else -> "No trouble codes"
     }
 
+    /** The title where it stands alone in place of the list of codes, as on Android Auto. */
+    val titleAlone: String get() = if (total == 0 && complete && lightOn == true) "$title, but no codes came back" else title
+
     val detail: String get() = when {
-        total == 0 && !complete -> "The car started sending codes, but not all of it arrived. Read them again."
-        total == 0 && lightOn == true -> "The car says the light is on but gave no codes. Read them again, or look in the other modules under Deeper checks."
+        total == 0 && !complete -> "The car started sending codes, but not all of them arrived. Read them again."
+        total == 0 && lightOn == true -> "The car says the light is on but gave no codes. Read them again, or try Codes from other modules, under Deeper checks."
         total == 0 && told == Told.SILENT -> "The car had nothing to report. Older cars often stay silent when they have no codes."
         total == 0 && !pendingRead -> "The engine computer has no stored faults. It didn't answer about pending ones."
         total == 0 -> "The engine computer has no stored or pending faults."
         else -> (when {
+            stored == 1 && lightOn == true -> "A stored code is keeping the check-engine light on."
             stored > 0 && lightOn == true -> "Stored codes are keeping the check-engine light on."
             stored > 0 && lightOn == false -> "The check-engine light is off. A code can stay stored for a while after its fault has gone."
             stored > 0 -> "Stored in the car's computer."
@@ -82,7 +86,7 @@ data class CodeStatus(
 
     val look: Look get() = when {
         lightShown -> Look.ATTENTION
-        total == 0 && complete && told == Told.YES -> Look.ALL_CLEAR
+        total == 0 && complete && told == Told.YES && pendingRead -> Look.ALL_CLEAR
         else -> Look.PLAIN
     }
 
@@ -90,6 +94,9 @@ data class CodeStatus(
     val lightShown: Boolean get() = lightOn ?: (stored > 0)
 
     companion object {
+        /** Added to a failed read's message when codes from an earlier one are still listed under it. */
+        const val EARLIER_CODES = "The codes below are from the last time they were read."
+
         /** The words beside one code. */
         fun label(pending: Boolean, lightOn: Boolean?): String = when {
             pending -> "Pending, not yet confirmed"

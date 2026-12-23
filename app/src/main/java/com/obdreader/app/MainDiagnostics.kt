@@ -47,25 +47,38 @@ internal fun MainActivity.readDtcs() {
         dtcContainer.removeAllViews()
         setDtcStatus("Reading trouble codes…", "Asking the engine computer for stored and pending codes.")
         try {
-            renderCodes(ObdSession.readCodes())
+            val codes = ObdSession.readCodes()
+            codesNotRead = null
+            renderCodes(codes)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            setDtcStatus("Couldn't read codes", e.message ?: "The adapter didn't answer.")
+            val state = ObdSession.state.value
+            val failed = MainActivity.CodesNotRead(e.message ?: "The adapter didn't answer.", state.codesReadAt)
+            codesNotRead = failed
+            // Codes read earlier stay listed, as they do on the tab's badge and in the code report.
+            if (state.codes != null) renderCodes(state.codes) else showCodesNotRead(failed, earlierCodes = false)
         }
     }
 }
+private fun MainActivity.showCodesNotRead(failed: MainActivity.CodesNotRead, earlierCodes: Boolean) =
+    setDtcStatus("Couldn't read codes", if (earlierCodes) failed.message + " " + CodeStatus.EARLIER_CODES else failed.message)
 internal fun MainActivity.renderCodes(codes: ObdSession.Codes) {
     lastCodes = codes // the code cards read the freeze frame from here
     dtcContainer.removeAllViews()
     setCodeBadge(codes.total)
     val status = codes.status
     roundel?.checkEngine = status.lightShown
-    setDtcStatus(status.title, status.detail, when (status.look) {
-        CodeStatus.Look.ATTENTION -> MilBannerView.State.ON
-        CodeStatus.Look.ALL_CLEAR -> MilBannerView.State.OK
-        CodeStatus.Look.PLAIN -> MilBannerView.State.NONE
-    })
+    val failed = codesNotRead
+    if (failed != null) {
+        showCodesNotRead(failed, earlierCodes = codes.total > 0)
+    } else {
+        setDtcStatus(status.title, status.detail, when (status.look) {
+            CodeStatus.Look.ATTENTION -> MilBannerView.State.ON
+            CodeStatus.Look.ALL_CLEAR -> MilBannerView.State.OK
+            CodeStatus.Look.PLAIN -> MilBannerView.State.NONE
+        })
+    }
     codes.stored.forEach { addDtcRow(it, CodeStatus.label(pending = false, lightOn = codes.lightOn), pending = false) }
     codes.pending.forEach { addDtcRow(it, CodeStatus.label(pending = true, lightOn = codes.lightOn), pending = true) }
     codes.permanent?.takeIf { it.isNotEmpty() }?.let { p ->

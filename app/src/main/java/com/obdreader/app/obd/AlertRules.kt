@@ -51,7 +51,7 @@ class AlertRules {
         val running = (rpm ?: 0.0) > 500
         if (volts != null) {
             if (notCharging.check(nowMs, running && volts < NOT_CHARGING, !running || volts > NOT_CHARGING + 0.4)) {
-                out += Alert(Kind.NOT_CHARGING, "Battery not charging", "Only ${fmt(volts)} V with the engine running for a minute. Most cars show 13.5–14.7 V, and ones that charge less to save fuel about 12.5 V or more. The alternator or its belt may be failing; get it checked soon.")
+                out += Alert(Kind.NOT_CHARGING, "Battery not charging", "Only ${fmt(volts)} V for a minute with the engine running. Most cars show 13.5–14.7 V, and ones that save fuel by charging less still show about 12.5 V. The alternator or its belt may be failing; get it checked soon.")
             }
             if (low.check(nowMs, !running && volts < BATTERY_LOW, running || volts > BATTERY_LOW + 0.4)) {
                 out += Alert(Kind.BATTERY_LOW, "Battery low", "Only ${fmt(volts)} V with the engine off. The car may not start; charge the battery or start the engine.")

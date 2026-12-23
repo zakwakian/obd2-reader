@@ -126,6 +126,43 @@ class CodeReadTest {
         assertEquals(DtcRead.Outcome.ANSWERED, connected(Car(mapOf("03" to listOf("4300")))).readDtcs(pending = false).outcome)
     }
 
+    @Test fun aDamagedAnswerIsNeverAllClear() {
+        for (reply in listOf("43", "4300|CAN ERROR", "4300|BUFFER FULL", "4300|<DATA ERROR", "4300|4302013304<RX ERROR")) {
+            val r = ElmParser.readDtcs(reply.split("|"), "43", isCan = true)
+            assertFalse(reply, r.complete)
+            assertTrue(reply, CodeStatus(r.codes.size, 0, lightOn = false, complete = r.complete).look != CodeStatus.Look.ALL_CLEAR)
+        }
+        for (reply in listOf("7E80143", "7E8024300|CAN ERROR", "7E8024300|7E90643020133<RX ERROR")) {
+            assertFalse(reply, ElmParser.readDtcsByAddress(reply.split("|"), "43").complete)
+        }
+        assertFalse(ElmParser.readDtcs(listOf("43013300000000", "DATA ERROR"), "43", isCan = false).complete)
+        // Undamaged ones still are.
+        assertTrue(ElmParser.readDtcs(listOf("4300", "4300"), "43", isCan = true).complete)
+        assertTrue(ElmParser.readDtcs(listOf("43000000000000"), "43", isCan = false).complete)
+    }
+
+    @Test fun aDamagedAnswerIsAskedForAgain() = runBlocking {
+        // Asked again, the second module's code comes through.
+        val car = Car(mapOf("03" to listOf("4300\r4302013304<RX ERROR", "7E8024300\r7E9064302013304200000")))
+        val r = connected(car).readDtcs(pending = false)
+        assertEquals(listOf("P0133", "P0420"), r.codes)
+        assertTrue(r.complete)
+        assertEquals(listOf("03", "ATH1", "03", "ATH0"), car.asked)
+        // Still damaged: said so.
+        assertFalse(connected(Car(mapOf("03" to listOf("4300\rCAN ERROR", "CAN ERROR")))).readDtcs(pending = false).complete)
+    }
+
+    @Test fun aHugeBrokenReplyIsReadQuickly() {
+        val size = 64 * 1024
+        for (line in listOf("0:4", "0:43", "1:43", "00A", "0:430401330420")) {
+            val lines = List(size / (line.length + 1)) { line }
+            val start = System.nanoTime()
+            repeat(5) { ElmParser.readDtcs(lines, "43", isCan = true) }
+            val ms = (System.nanoTime() - start) / 5_000_000
+            assertTrue("$line took $ms ms", ms < 200)
+        }
+    }
+
     @Test fun aFailedReadIsTriedOnceMoreWhenAsked() = runBlocking {
         val answers = mapOf("03" to listOf("BUS BUSY", "430201330420"))
         assertEquals(listOf("P0133", "P0420"), connected(Car(answers)).readDtcs(pending = false, retry = true).codes)
@@ -143,6 +180,7 @@ class CodeReadTest {
 
     @Test fun theWordsMatchWhatTheCarSaid() {
         assertEquals("Stored codes are keeping the check-engine light on.", CodeStatus(2, 0, lightOn = true).detail)
+        assertEquals("A stored code is keeping the check-engine light on.", CodeStatus(1, 1, lightOn = true).detail)
         assertTrue(CodeStatus(2, 0, lightOn = false).detail.startsWith("The check-engine light is off."))
         assertFalse(CodeStatus(2, 0, lightOn = null).detail.contains("light"))
         assertFalse(CodeStatus(2, 0, lightOn = false).lightShown)
@@ -155,10 +193,15 @@ class CodeReadTest {
         // Never the green all-clear unless the car really said "none" and its light is off.
         for (s in listOf(
             CodeStatus(0, 0, lightOn = true), CodeStatus(0, 0, null, told = CodeStatus.Told.SILENT), CodeStatus(0, 0, false, complete = false),
+            CodeStatus(0, 0, false, pendingRead = false),
         )) {
             assertTrue(s.look != CodeStatus.Look.ALL_CLEAR); assertTrue(s.title != "No trouble codes")
         }
         assertEquals("No stored codes", CodeStatus(0, 0, false, pendingRead = false).title)
+        // On its own, where there's no line under it to say so.
+        assertEquals("Check-engine light on, but no codes came back", CodeStatus(0, 0, lightOn = true).titleAlone)
+        assertEquals("Some codes didn't come through", CodeStatus(0, 0, lightOn = true, complete = false).titleAlone)
+        assertEquals("No trouble codes", CodeStatus(0, 0, lightOn = false).titleAlone)
     }
 
     @Test fun anyModulesLightCounts() {

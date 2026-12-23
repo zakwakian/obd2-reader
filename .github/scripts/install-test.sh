@@ -2144,22 +2144,39 @@ adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 3
 if adb shell dumpsys window windows 2>/dev/null | grep -A12 "Window{.*$PKG/$PKG\.\(MainActivity\|HomeActivity\)" | grep -q "KEEP_SCREEN_ON"; then log "screen stays on while open: OK"; else log "screen stays on while open: FAILED"; FAIL=1; fi
 # Minimised (Home), the app keeps running in the background.
 connect_demo
-# How a code read is shown (2.5.37, debug builds): when the adapter reports an error, when codes are
-# stored but the light is off, and when the engine and gearbox answer at once with their lines mixed.
+# How a code read is shown (2.5.37, debug builds): when the adapter reports an error (with the codes
+# read before it still listed), when codes are stored but the light is off, and when the engine and
+# gearbox answer at once with their lines mixed. In a dark style, the light Pit lane and Digital
+# cockpit, which draws the banner its own way, for the design check.
+read_codes_until() {
+  local try
+  for try in 1 2 3; do
+    diag_top; tap_scrolled "Read codes" > /dev/null; sleep 5
+    adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-codes-$2.xml" 2>/dev/null
+    grep -q "$1" "$OUT/ui-codes-$2.xml" && return 0
+  done
+  return 1
+}
 if adb shell run-as $PKG ls > /dev/null 2>&1; then
-  for want in "failed|Couldn.t read codes" "light_off|The check-engine light is off" "two_modules|7 trouble codes"; do
-    adb shell am start -n $PKG/.HomeActivity --es demo_codes "${want%%|*}" > /dev/null 2>&1; sleep 2
-    CR=no
-    for try in 1 2 3; do
-      diag_top; tap_scrolled "Read codes" > /dev/null; sleep 5
-      adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-codes-${want%%|*}.xml" 2>/dev/null
-      grep -q "${want#*|}" "$OUT/ui-codes-${want%%|*}.xml" && { CR=yes; break; }
+  for ST in "Asphalt" "Pit lane" "Digital cockpit"; do
+    SLUG=$(echo "$ST" | tr 'A-Z ' 'a-z-')
+    # As in the style loop: disconnected, so the screen is still enough to pick a style.
+    tap_tab Dashboard > /dev/null; sleep 2; disconnect_app; close_trip || true
+    pick_style "$ST" || log "code read ($ST): style not picked"
+    connect_demo || log "code read ($ST): no Demo car"
+    adb shell am start -n $PKG/.HomeActivity --es demo_codes usual > /dev/null 2>&1; sleep 2
+    read_codes_until "[0-9] trouble codes" "usual-$SLUG" || log "code read ($ST): codes not read first"
+    for want in "failed|Couldn.t read codes.*The codes below are from the last time" "light_off|The check-engine light is off" "two_modules|7 trouble codes"; do
+      adb shell am start -n $PKG/.HomeActivity --es demo_codes "${want%%|*}" > /dev/null 2>&1; sleep 2
+      read_codes_until "${want#*|}" "${want%%|*}-$SLUG" && CR=yes || CR=no
+      shot "4k-codes-${want%%|*}-$SLUG"
+      if [ $CR = yes ]; then log "code read ${want%%|*} ($ST): OK"; else log "code read ${want%%|*} ($ST): FAILED (not shown)"; FAIL=1; fi
     done
-    shot "4k-codes-${want%%|*}"
-    if [ $CR = yes ]; then log "code read ${want%%|*}: OK"; else log "code read ${want%%|*}: FAILED (not shown)"; FAIL=1; fi
   done
   adb shell am start -n $PKG/.HomeActivity --es demo_codes usual > /dev/null 2>&1; sleep 1
-  diag_top; tap_scrolled "Read codes" > /dev/null; sleep 4; scroll_top
+  tap_tab Dashboard > /dev/null; sleep 2; disconnect_app; close_trip || true
+  pick_style "Asphalt" || log "code read: Asphalt not picked again"
+  connect_demo; diag_top; tap_scrolled "Read codes" > /dev/null; sleep 4; scroll_top
 fi
 # New trouble code mid-drive (debug builds): the demo car starts reporting a pending P0300; within the
 # 30-second code check a quiet notification appears (its own low-importance channel: no sound or pop-up).

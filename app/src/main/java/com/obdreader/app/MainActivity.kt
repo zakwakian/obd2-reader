@@ -248,6 +248,9 @@ open class MainActivity : AppCompatActivity() {
     internal var lastUnsupported: Set<String> = emptySet()
     internal var lastVinChecked = false
     internal var lastCodes: ObdSession.Codes? = null
+    /** Set when Read codes got no answer: the message, and when the codes still listed were read. */
+    internal class CodesNotRead(val message: String, val readAt: Long)
+    internal var codesNotRead: CodesNotRead? = null
 
     internal val prefs by lazy { getSharedPreferences(AppPrefs.FILE, MODE_PRIVATE) }
 
@@ -1113,7 +1116,10 @@ open class MainActivity : AppCompatActivity() {
             lastVinChecked = true
         }
         val codes = s.codes
-        if (codes != null && codes != lastCodes) renderCodes(codes)
+        // After a failed read, a later answer redraws the banner even when the codes are the same.
+        val answered = codesNotRead?.let { it.readAt != s.codesReadAt } == true
+        if (answered) codesNotRead = null
+        if (codes != null && (codes != lastCodes || answered)) renderCodes(codes)
         lastCodes = codes
         shareReportBtn.visibility = if (codes != null) View.VISIBLE else View.GONE
     }

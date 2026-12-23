@@ -239,13 +239,13 @@ class ElmClient(
     }
 
     /**
-     * One code request. If the modules' answers came mixed together, or one is short of the number of
-     * codes it announced, it's asked again with headers on, so each line says which module sent it.
+     * One code request. If the modules' answers came mixed together, one is short of the number of codes
+     * it announced, or the adapter reported an error beside them, it's asked again with headers on, so each line says which module sent it.
      */
     private suspend fun askDtcs(cmd: String, header: String): DtcRead {
         val read = ElmParser.readDtcs(command(cmd, 6000), header, isCan)
         if (!isCan || read.outcome != DtcRead.Outcome.ANSWERED || read.complete) return read
-        logger("= Several modules answered at once, so the app asks again with their addresses on")
+        logger("= Part of the answer was missing or mixed up, so the app asks again with each module's address on")
         val again = ElmParser.readDtcsByAddress(sequence(listOf("ATH1" to 1500L, cmd to 6000L), listOf("ATH0")).last(), header)
         if (again.outcome == DtcRead.Outcome.ANSWERED && again.complete) return again
         return read.copy(codes = (read.codes + again.codes).distinct())
@@ -256,7 +256,7 @@ class ElmClient(
      * fault is fixed; no scan tool can clear them. Null when the car doesn't answer (cars before
      * about 2010 don't have them), so "none" and "not reported" aren't mixed up.
      */
-    suspend fun readPermanentDtcs(): List<String>? = askDtcs("0A", "4A").takeIf { it.outcome == DtcRead.Outcome.ANSWERED }?.codes
+    suspend fun readPermanentDtcs(): List<String>? = askDtcs("0A", "4A").takeIf { it.outcome == DtcRead.Outcome.ANSWERED && (it.complete || it.codes.isNotEmpty()) }?.codes
 
     /** The readiness monitors and check-engine light (service 01 PID 01) from every module that answers; null if none does. */
     suspend fun readReadiness(): Readiness? = Readiness.combine(ElmParser.extractAll(command("0101", 3000), "4101").mapNotNull { Readiness.decode(it) })

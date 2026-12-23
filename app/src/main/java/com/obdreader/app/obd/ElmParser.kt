@@ -16,6 +16,8 @@ object ElmParser {
 
     /** "0:" .. "F:" prefixes on ISO-TP multi-frame lines. */
     private val FRAME = Regex("^[0-9A-Fa-f]:")
+    /** More answers in progress at once than any car sends (up to eight modules answer a request). */
+    private const val MAX_OPEN = 16
 
     /** The line in front of a multi-frame answer: how many bytes it has ("00A"). */
     private val LENGTH = Regex("^[0-9A-F]{3}$")
@@ -51,14 +53,16 @@ object ElmParser {
      * One module's answer. [framed]: it came in numbered frames ("0:", "1:"…); [cut]: some of its
      * frames couldn't be told apart from another module's, so [hex] stops where that started.
      */
-    internal class Message(var hex: String, val framed: Boolean, private val length: Int? = null) {
+    internal class Message(start: String, val framed: Boolean, private val length: Int? = null) {
+        private val text = StringBuilder(start)
+        val hex: String get() = text.toString()
         var cut = false
         private var frames = 1
         /** The number the next frame carries: one hex digit, so it starts again at 0 after F. */
         val next: Int get() = frames % 16
-        val open: Boolean get() = framed && !cut && (length == null || hex.length < length * 2)
+        val open: Boolean get() = framed && !cut && (length == null || text.length < length * 2)
         val wraps: Boolean get() = open && frames >= 16 && next == 0
-        fun add(part: String) { hex += part; frames++ }
+        fun add(part: String) { text.append(part); frames++ }
     }
 
     /**
@@ -71,6 +75,10 @@ object ElmParser {
         val compact = lines.map { it.replace(" ", "").uppercase(Locale.US) }
         val out = mutableListOf<Message>()
         val lengths = ArrayDeque<Int>()
+        // The answers still waiting for lines. More at once than a car has modules answering is a broken
+        // reply; giving up on those keeps a long one quick to read.
+        val open = mutableListOf<Message>()
+        fun cutOpen() { open.forEach { it.cut = true }; open.clear() }
         for (line in compact) {
             val hex = hexOnly(line) ?: continue
             if (!FRAME.containsMatchIn(line)) {
@@ -79,12 +87,18 @@ object ElmParser {
             }
             val number = line[0].digitToInt(16)
             // A very long answer counts past F, back to 0; a new answer has its length in front of it.
-            if (number == 0 && (lengths.isNotEmpty() || out.none { it.wraps })) {
-                out += Message(hex, framed = true, length = lengths.removeFirstOrNull())
+            if (number == 0 && (lengths.isNotEmpty() || open.none { it.wraps })) {
+                if (open.size >= MAX_OPEN) cutOpen()
+                val message = Message(hex, framed = true, length = lengths.removeFirstOrNull())
+                out += message
+                if (message.open) open += message
                 continue
             }
-            val fits = out.filter { it.open && it.next == number }
-            if (fits.size == 1) fits[0].add(hex) else out.filter { it.open }.forEach { it.cut = true }
+            val fits = open.filter { it.next == number }
+            if (fits.size == 1) {
+                fits[0].add(hex)
+                if (!fits[0].open) open -= fits[0]
+            } else cutOpen()
         }
         // Frames with no first one (it was lost): what's there, joined, so nothing that was read before is lost.
         if (out.none { it.framed }) {
@@ -180,7 +194,7 @@ object ElmParser {
 
     /** Like [parseDtcs], but also says whether the car answered and whether every code came through. */
     fun readDtcs(lines: List<String>, header: String, isCan: Boolean): DtcRead =
-        dtcsOf(messages(lines).map { it.hex to it.cut }, header, isCan) ?: DtcRead.unanswered(lines)
+        dtcsOf(messages(lines).map { it.hex to it.cut }, header, isCan, damaged = errorIn(lines) != null) ?: DtcRead.unanswered(lines)
 
     /**
      * Parses a mode 03 / 07 / 0A reply asked for with headers on (CAN only): each line then starts
@@ -201,27 +215,33 @@ object ElmParser {
                 '0' -> if (!data.startsWith("037F") || !WAIT.matches(data.substring(2).take(6))) modules[address] = Part(low, data.substring(2))
                 '1' -> modules[address] = Part(data.substring(1, 4).toInt(16), data.substring(4))
                 '2' -> modules[address]?.let { m ->
+                    if (m.hex.length >= m.length * 2) return@let // all there already
                     if (m.cut || low != m.next % 16) m.cut = true else { m.hex += data.substring(2); m.next++ }
                 }
             }
         }
         val answers = modules.values.map { m -> m.hex.take(m.length * 2) to (m.cut || m.hex.length < m.length * 2) }
-        return dtcsOf(answers, header, isCan = true) ?: DtcRead.unanswered(lines)
+        return dtcsOf(answers, header, isCan = true, damaged = errorIn(lines) != null) ?: DtcRead.unanswered(lines)
     }
 
-    /** The codes in [answers] (each one's hex, and whether it was cut short), or null if none is an answer to [header]. */
-    private fun dtcsOf(answers: List<Pair<String, Boolean>>, header: String, isCan: Boolean): DtcRead? {
+    /**
+     * The codes in [answers] (each one's hex, and whether it was cut short), or null if none is an
+     * answer to [header]. [damaged]: the adapter reported an error as well, so an answer may be missing.
+     */
+    private fun dtcsOf(answers: List<Pair<String, Boolean>>, header: String, isCan: Boolean, damaged: Boolean): DtcRead? {
         val codes = LinkedHashSet<String>()
         var answered = false
-        var complete = true
+        var complete = !damaged
         for ((hex, cut) in answers) {
             var data = dataAfter(hex, header) ?: continue
             answered = true
             var limit = Int.MAX_VALUE
-            if (isCan && data.length >= 2) {
-                limit = data.substring(0, 2).toInt(16)
-                data = data.substring(2)
-                if (data.length / 4 < limit) complete = false
+            if (isCan) {
+                // The number of codes comes first; without it the answer stopped before saying anything.
+                val count = data.take(2).takeIf { it.length == 2 }?.toInt(16)
+                data = data.drop(2)
+                if (count == null || data.length / 4 < count) complete = false
+                limit = count ?: 0
             }
             if (cut) complete = false
             data.chunked(4)
