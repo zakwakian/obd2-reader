@@ -181,7 +181,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         val rpmShown = shownAll[iRpm].second
         val speedShown = shownAll[iSpeed].second
         val top = DriveScorer.topSpeed.value?.let { Units.speed(it).toFloat() }
-        val checkEngine = (s.codes?.total ?: 0) > 0
+        val checkEngine = s.codes?.status?.lightShown == true
         val pictures = mutableListOf<android.graphics.Bitmap?>()
         val texts = mutableListOf<String>()
         tiles.forEachIndexed { i, t ->
@@ -192,6 +192,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 i == iRpm && !s.isConnected -> statusLine(s)
                 unsupported -> "Not supported"
                 high -> "High"
+                // The demo's readings are made up, and its button has no words, so say so here.
+                i == iRpm && s.isDemo -> "Demo car"
                 // The drive's top speed under the speed (tile text can change freely; only titles must stay fixed).
                 t.key == HEX_SPEED && top != null -> "Top ${top.roundToInt()} ${t.unit}"
                 // Battery: the estimated charging status under the voltage.
@@ -229,8 +231,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             .setActionStrip(actions(s))
             .setSingleList(items.build())
             .build()
-        // The buttons follow the connection and the number of codes.
-        texts += s.phase.name + ":" + (s.codes?.total ?: -1)
+        // The buttons follow the connection and the codes.
+        texts += s.phase.name + ":" + CarButtons.codesLabel(s.codes?.status)
         return Frame(template, pictures, texts)
     }
 
@@ -241,31 +243,18 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         else -> if (ObdSession.lastAdapterName(carContext) != null) "Not connected" else "Pair on phone"
     }
 
-    private fun actions(s: ObdSession.State): ActionStrip {
-        val strip = ActionStrip.Builder()
-        when (s.phase) {
-            ObdSession.Phase.CONNECTED -> {
-                val codes = s.codes
-                strip.addAction(
-                    Action.Builder()
-                        .setTitle(when { codes == null -> "Codes"; codes.total == 0 -> "No codes"; else -> "Codes (${codes.total})" })
-                        .setOnClickListener { screenManager.push(CodesScreen(carContext)) }
-                        .build(),
-                )
-                strip.addAction(Action.Builder().setTitle("Disconnect").setOnClickListener { ObdSession.disconnect() }.build())
-            }
-            ObdSession.Phase.CONNECTING, ObdSession.Phase.WAITING -> {
-                strip.addAction(Action.Builder().setTitle("Stop").setOnClickListener { ObdSession.disconnect() }.build())
-            }
-            else -> {
-                if (ObdSession.lastAdapterName(carContext) != null) {
-                    strip.addAction(Action.Builder().setTitle("Connect").setOnClickListener { connectLast() }.build())
-                }
-                strip.addAction(Action.Builder().setTitle("Demo").setOnClickListener { ObdSession.connect(carContext, DemoTransport(com.obdreader.app.obd.VinDecoder.sampleVin(com.obdreader.app.session.AppPrefs.savedCar(com.obdreader.app.session.AppPrefs.of(carContext))?.make, com.obdreader.app.session.AppPrefs.savedCar(com.obdreader.app.session.AppPrefs.of(carContext))?.year))) }.build())
-            }
-        }
-        return strip.build()
-    }
+    private fun actions(s: ObdSession.State): ActionStrip =
+        CarButtons.strip(carContext, s.phase, s.codes?.status, adapterSaved = ObdSession.lastAdapterName(carContext) != null, buttons)
+
+    private val buttons = CarButtons.Actions(
+        codes = { screenManager.push(CodesScreen(carContext)) },
+        connect = { connectLast() },
+        demo = {
+            val car = AppPrefs.savedCar(AppPrefs.of(carContext))
+            ObdSession.connect(carContext, DemoTransport(com.obdreader.app.obd.VinDecoder.sampleVin(car?.make, car?.year)))
+        },
+        disconnect = { ObdSession.disconnect() },
+    )
 
     private fun connectLast() {
         val t = ObdSession.lastAdapter(carContext)

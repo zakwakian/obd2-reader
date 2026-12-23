@@ -33,8 +33,9 @@ object CodeHistory {
     /**
      * Adds one code read to [history]. [seen] has the codes read for each kind; a kind that's left
      * out or null wasn't read (or the car doesn't report it), so its entries are left as they were.
+     * With [complete] false some codes didn't come through, so none is marked as gone.
      */
-    fun record(history: List<Entry>, car: String, seen: Map<Kind, List<String>?>, at: Long): List<Entry> {
+    fun record(history: List<Entry>, car: String, seen: Map<Kind, List<String>?>, at: Long, complete: Boolean = true): List<Entry> {
         var out = history
         for ((kind, codes) in seen) {
             if (codes == null) continue
@@ -43,7 +44,7 @@ object CodeHistory {
                 when {
                     e.car != car || e.kind != kind -> e
                     e.code in now -> e.copy(lastSeen = at, goneSince = null)
-                    e.active -> e.copy(goneSince = at)
+                    e.active && complete -> e.copy(goneSince = at)
                     else -> e
                 }
             }

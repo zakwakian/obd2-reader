@@ -27,6 +27,16 @@ object DemoTestHooks {
 
     /** The demo car doesn't list fuel level (read when it connects), so the tour can picture N/A. */
     @Volatile var noFuelLevel = false
+
+    /**
+     * How the demo car answers a code read, so the tour can picture each result: [CODES_FAILED] (the
+     * adapter reports an error), [CODES_LIGHT_OFF] (codes stored, light off) or [CODES_TWO_MODULES]
+     * (engine and gearbox answer at once, their lines mixed). Null: as usual.
+     */
+    @Volatile var codes: String? = null
+    const val CODES_FAILED = "failed"
+    const val CODES_LIGHT_OFF = "light_off"
+    const val CODES_TWO_MODULES = "two_modules"
 }
 
 class DemoTransport(
@@ -76,7 +86,7 @@ class DemoTransport(
             cmd == "STPR" -> if (msCan) "53" else "31"
             cmd.startsWith("STP") -> { msCan = cmd == "STP53"; "OK" }
             // Readiness: check-engine light on with 2 codes; all monitors done except the evaporative system.
-            cmd == "0101" -> "410182076504"
+            cmd == "0101" -> if (DemoTestHooks.codes == DemoTestHooks.CODES_LIGHT_OFF) "410102076504" else "410182076504"
             cmd == "0904" -> "490401" + "1L8A-14C204-AAA".padEnd(16, '\u0000').map { String.format(Locale.US, "%02X", it.code) }.joinToString("")
             cmd.length == 4 && cmd.startsWith("06") -> mode06(cmd.substring(2).toInt(16))?.let { "46$it" } ?: "NO DATA"
             // Other modules: the ABS has a stored code, the transmission has none, the rest don't answer.
@@ -85,6 +95,12 @@ class DemoTransport(
             // Enhanced readings and module information, as a Ford's modules answer them.
             cmd.startsWith("22") && cmd.length == 6 -> enhanced(header, cmd.substring(2))?.let { "62${cmd.substring(2)}$it" } ?: "NO DATA"
             cmd == "090A" -> "490A01" + "ECM-EngineControl".padEnd(20, '\u0000').map { String.format(Locale.US, "%02X", it.code) }.joinToString("")
+            cmd == "03" && DemoTestHooks.codes == DemoTestHooks.CODES_FAILED -> "CAN ERROR"
+            cmd == "03" && DemoTestHooks.codes == DemoTestHooks.CODES_TWO_MODULES -> if (headers) {
+                "7E81008430301330420\r7E91008430307000741\r7E8210171AAAAAAAAAA\r7E9210730AAAAAAAAAA"
+            } else {
+                "008\r0:430301330420\r008\r0:430307000741\r1:0171AAAAAAAAAA\r1:0730AAAAAAAAAA"
+            }
             cmd == "03" -> "430201330420"
             cmd == "07" -> DemoTestHooks.newPendingCode?.let { "470201710" + it.removePrefix("P0").padStart(3, '0') } ?: "47010171"
             // Permanent codes: the catalyst code stays until the car's own test passes.

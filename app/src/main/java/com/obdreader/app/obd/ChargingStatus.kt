@@ -7,7 +7,7 @@ package com.obdreader.app.obd
  * battery alerts never disagree.
  *
  * Cars with "smart" charging lower the charging voltage on purpose while cruising (to about
- * 12.8–13.2 V), which shows as "charging weakly" rather than a fault.
+ * 12.6–13.1 V), which shows as "charging weakly" rather than a fault.
  */
 object ChargingStatus {
 
@@ -45,7 +45,7 @@ object ChargingStatus {
 
     /**
      * Holds the shown status steady: a new status only shows once it has lasted a few seconds,
-     * and "not charging" or "charging weakly" only after 20 seconds (like the alert), so a
+     * "charging weakly" only after 20 seconds and "not charging" after a minute (like the alert), so a
      * moment's dip with the fans or lights coming on doesn't flip it.
      */
     class Watch {
@@ -66,7 +66,8 @@ object ChargingStatus {
         }
 
         private fun holdMs(s: State) = when (s) {
-            State.NOT_CHARGING, State.WEAK -> 20_000L
+            State.NOT_CHARGING -> AlertRules.NOT_CHARGING_MS
+            State.WEAK -> 20_000L
             State.OVERCHARGING -> 10_000L
             else -> 5_000L
         }

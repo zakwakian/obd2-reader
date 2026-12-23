@@ -19,8 +19,14 @@ class AlertRulesTest {
 
     @Test fun lowVoltageWithEngineRunningIsNotCharging() {
         val a = AlertRules()
-        val got = run(a, 0, 25000, 2000.0, 90.0, 12.3)
+        assertTrue(run(a, 0, 55000, 2000.0, 90.0, 11.9).isEmpty())         // not for long enough yet
+        val got = run(a, 56000, 70000, 2000.0, 90.0, 11.9)
         assertEquals(listOf(AlertRules.Kind.NOT_CHARGING), got.map { it.kind })
+    }
+
+    /** GM's bulletin for its trucks gives 12.6–13.1 V as normal while the car saves fuel. */
+    @Test fun smartChargingIsNotAFault() {
+        for (v in listOf(12.5, 12.6, 13.1)) assertTrue(run(AlertRules(), 0, 600_000, 2000.0, 90.0, v).isEmpty())
     }
 
     @Test fun normalBatteryWithEngineOffIsFine() {
@@ -29,6 +35,13 @@ class AlertRulesTest {
 
     @Test fun overcharging() {
         assertEquals(listOf(AlertRules.Kind.OVERCHARGING), run(AlertRules(), 0, 15000, 2000.0, 90.0, 15.6).map { it.kind })
+    }
+
+    @Test fun aPartReadIsNotTheStartingPoint() {
+        val a = AlertRules()
+        assertTrue(a.codes(listOf("P0133"), complete = false) { it }.isEmpty())
+        assertTrue(a.codes(listOf("P0133", "P0420")) { it }.isEmpty())     // the rest was there all along
+        assertEquals(listOf("P0301"), a.codes(listOf("P0133", "P0301"), complete = false) { it }.map { it.code })
     }
 
     @Test fun onlyCodesThatAppearDuringTheDriveAreNew() {

@@ -9,6 +9,7 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
+import com.obdreader.app.obd.CodeStatus
 import com.obdreader.app.obd.DtcLibrary
 import com.obdreader.app.session.ObdSession
 import kotlinx.coroutines.CancellationException
@@ -64,19 +65,20 @@ class CodesScreen(carContext: CarContext) : Screen(carContext) {
         val codes = ObdSession.state.value.codes
         when {
             error != null -> list.setNoItemsMessage("Couldn't read codes: $error")
-            codes == null || codes.total == 0 -> list.setNoItemsMessage("No trouble codes")
+            codes == null -> list.setNoItemsMessage("The codes haven't been read yet")
+            codes.total == 0 -> list.setNoItemsMessage(codes.status.titleAlone)
             else -> {
-                codes.stored.forEach { list.addItem(row(it, "Stored, check-engine light on")) }
-                codes.pending.forEach { list.addItem(row(it, "Pending, not yet confirmed")) }
+                codes.stored.forEach { list.addItem(row(it, stored = true, CodeStatus.label(pending = false, lightOn = codes.lightOn))) }
+                codes.pending.forEach { list.addItem(row(it, stored = false, CodeStatus.label(pending = true, lightOn = codes.lightOn))) }
             }
         }
         return builder.setSingleList(list.build()).build()
     }
 
     /** Each code on the same plate as the phone's Diagnostics tab, beside its description. */
-    private fun row(code: String, kind: String) = Row.Builder()
+    private fun row(code: String, stored: Boolean, kind: String) = Row.Builder()
         .setTitle(DtcLibrary.title(code, ObdSession.carMake(carContext), ObdSession.carYear(carContext), ObdSession.carModel(carContext), ObdSession.carEngine(carContext)))
         .addText("$code, $kind")
-        .setImage(plate(code, kind.startsWith("Stored")), Row.IMAGE_TYPE_LARGE)
+        .setImage(plate(code, stored), Row.IMAGE_TYPE_LARGE)
         .build()
 }

@@ -29,7 +29,7 @@ class AlertRules {
 
     private val coolant = Watch(5_000)
     private val oil = Watch(5_000)
-    private val notCharging = Watch(20_000)
+    private val notCharging = Watch(NOT_CHARGING_MS)
     private val low = Watch(20_000)
     private val high = Watch(10_000)
     private var knownCodes: Set<String>? = null
@@ -51,7 +51,7 @@ class AlertRules {
         val running = (rpm ?: 0.0) > 500
         if (volts != null) {
             if (notCharging.check(nowMs, running && volts < NOT_CHARGING, !running || volts > NOT_CHARGING + 0.4)) {
-                out += Alert(Kind.NOT_CHARGING, "Battery not charging", "Only ${fmt(volts)} V with the engine running (normally 13.5–14.7 V). The alternator or its belt may be failing; get it checked soon.")
+                out += Alert(Kind.NOT_CHARGING, "Battery not charging", "Only ${fmt(volts)} V for a minute with the engine running. Most cars show 13.5–14.7 V, and ones that save fuel by charging less still show about 12.5 V. The alternator or its belt may be failing; get it checked soon.")
             }
             if (low.check(nowMs, !running && volts < BATTERY_LOW, running || volts > BATTERY_LOW + 0.4)) {
                 out += Alert(Kind.BATTERY_LOW, "Battery low", "Only ${fmt(volts)} V with the engine off. The car may not start; charge the battery or start the engine.")
@@ -66,9 +66,11 @@ class AlertRules {
     /**
      * Checks the car's trouble codes. The first check of a drive is what the car already had;
      * after that, each code not seen before is a new alert. [describe] gives a code's title.
+     * With [complete] false some codes didn't come through, so it can't say what the car already had.
      */
-    fun codes(codes: Collection<String>, describe: (String) -> String): List<Alert> {
+    fun codes(codes: Collection<String>, complete: Boolean = true, describe: (String) -> String): List<Alert> {
         val known = knownCodes
+        if (known == null && !complete) return emptyList()
         knownCodes = (known ?: emptySet()) + codes
         if (known == null) return emptyList()
         return codes.filter { it !in known }.distinct().map { Alert(Kind.NEW_CODE, "New trouble code $it", "${describe(it)}. Tap to see what it means and how soon to get it checked.", code = it) }
@@ -79,7 +81,14 @@ class AlertRules {
     companion object {
         const val COOLANT_HOT = 110.0
         const val OIL_HOT = 130.0
-        const val NOT_CHARGING = 12.8
+        /**
+         * Below this with the engine running, the battery isn't being charged. Cars with "smart"
+         * charging hold it lower on purpose to save fuel: GM's bulletin for its 2005–2014 trucks gives
+         * 12.6–13.1 V as normal, so the limit sits under that, with room for the adapter's own error.
+         */
+        const val NOT_CHARGING = 12.2
+        /** How long it has to stay there: a moment's heavy load can pull a healthy car's voltage down too. */
+        const val NOT_CHARGING_MS = 60_000L
         const val BATTERY_LOW = 11.8
         const val OVERCHARGING = 15.2
     }

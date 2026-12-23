@@ -228,9 +228,27 @@ class ElmClient(
             ?.trim()
             ?.toDoubleOrNull()
 
-    suspend fun readDtcs(pending: Boolean): List<String> {
+    /**
+     * The stored (service 03) or [pending] (07) codes of every module that answers. [retry] asks once
+     * more when nobody answered or the adapter reported an error, before that's taken as the result.
+     */
+    suspend fun readDtcs(pending: Boolean, retry: Boolean = false): DtcRead {
         val (cmd, header) = if (pending) "07" to "47" else "03" to "43"
-        return ElmParser.parseDtcs(command(cmd, 6000), header, isCan)
+        val first = askDtcs(cmd, header)
+        return if (retry && first.outcome != DtcRead.Outcome.ANSWERED) askDtcs(cmd, header) else first
+    }
+
+    /**
+     * One code request. If the modules' answers came mixed together, one is short of the number of codes
+     * it announced, or the adapter reported an error beside them, it's asked again with headers on, so each line says which module sent it.
+     */
+    private suspend fun askDtcs(cmd: String, header: String): DtcRead {
+        val read = ElmParser.readDtcs(command(cmd, 6000), header, isCan)
+        if (!isCan || read.outcome != DtcRead.Outcome.ANSWERED || read.complete) return read
+        logger("= Part of the answer was missing or mixed up, so the app asks again with each module's address on")
+        val again = ElmParser.readDtcsByAddress(sequence(listOf("ATH1" to 1500L, cmd to 6000L), listOf("ATH0")).last(), header)
+        if (again.outcome == DtcRead.Outcome.ANSWERED && again.complete) return again
+        return read.copy(codes = (read.codes + again.codes).distinct())
     }
 
     /**
@@ -238,11 +256,10 @@ class ElmClient(
      * fault is fixed; no scan tool can clear them. Null when the car doesn't answer (cars before
      * about 2010 don't have them), so "none" and "not reported" aren't mixed up.
      */
-    suspend fun readPermanentDtcs(): List<String>? {
-        val lines = command("0A", 6000)
-        if (ElmParser.extractAll(lines, "4A").isEmpty()) return null
-        return ElmParser.parseDtcs(lines, "4A", isCan)
-    }
+    suspend fun readPermanentDtcs(): List<String>? = askDtcs("0A", "4A").takeIf { it.outcome == DtcRead.Outcome.ANSWERED && (it.complete || it.codes.isNotEmpty()) }?.codes
+
+    /** The readiness monitors and check-engine light (service 01 PID 01) from every module that answers; null if none does. */
+    suspend fun readReadiness(): Readiness? = Readiness.combine(ElmParser.extractAll(command("0101", 3000), "4101").mapNotNull { Readiness.decode(it) })
 
     suspend fun readVin(): String? = ElmParser.parseVin(command("0902", 6000))
 

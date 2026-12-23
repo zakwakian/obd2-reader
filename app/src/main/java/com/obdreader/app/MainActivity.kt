@@ -248,6 +248,9 @@ open class MainActivity : AppCompatActivity() {
     internal var lastUnsupported: Set<String> = emptySet()
     internal var lastVinChecked = false
     internal var lastCodes: ObdSession.Codes? = null
+    /** Set when Read codes got no answer: the message, and when the codes still listed were read. */
+    internal class CodesNotRead(val message: String, val readAt: Long)
+    internal var codesNotRead: CodesNotRead? = null
 
     internal val prefs by lazy { getSharedPreferences(AppPrefs.FILE, MODE_PRIVATE) }
 
@@ -907,6 +910,10 @@ open class MainActivity : AppCompatActivity() {
                 com.obdreader.app.obd.DemoTestHooks.noFuelLevel = intent.getBooleanExtra("demo_no_fuel", false)
                 intent.removeExtra("demo_no_fuel")
             }
+            // How the demo car answers a code read ("failed", "light_off", "two_modules"; anything else: as usual).
+            intent?.getStringExtra("demo_codes")?.let {
+                com.obdreader.app.obd.DemoTestHooks.codes = it; intent.removeExtra("demo_codes")
+            }
             if (intent?.hasExtra("compass_none") == true) {
                 com.obdreader.app.obd.DemoTestHooks.noHeading = intent.getBooleanExtra("compass_none", false)
                 intent.removeExtra("compass_none")
@@ -922,6 +929,9 @@ open class MainActivity : AppCompatActivity() {
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0 || intent?.getBooleanExtra("car_tiles", false) != true) return
         intent.removeExtra("car_tiles")
         Thread {
+            // The buttons first: drawing every style takes a couple of minutes.
+            try { android.util.Log.i("OBD2CarTiles", "buttons: ${com.obdreader.app.car.CarButtons.check(applicationContext)} states OK") }
+            catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "buttons broken: ${e.message}", e) }
             val files = try { com.obdreader.app.car.CarTiles.renderSamples(applicationContext) } catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "failed", e); emptyList() }
             android.util.Log.i("OBD2CarTiles", "drew ${files.size}: ${files.joinToString(" ") { it.name }}")
         }.start()
@@ -1109,7 +1119,10 @@ open class MainActivity : AppCompatActivity() {
             lastVinChecked = true
         }
         val codes = s.codes
-        if (codes != null && codes != lastCodes) renderCodes(codes)
+        // After a failed read, a later answer redraws the banner even when the codes are the same.
+        val answered = codesNotRead?.let { it.readAt != s.codesReadAt } == true
+        if (answered) codesNotRead = null
+        if (codes != null && (codes != lastCodes || answered)) renderCodes(codes)
         lastCodes = codes
         shareReportBtn.visibility = if (codes != null) View.VISIBLE else View.GONE
     }

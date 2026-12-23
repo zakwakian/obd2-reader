@@ -54,7 +54,7 @@ object Alerts {
                     val year = ObdSession.carYear(app)
                     val model = ObdSession.carModel(app)
                     val engine = ObdSession.carEngine(app)
-                    rules.codes(codes.stored + codes.pending) { DtcLibrary.title(it, make, year, model, engine) }.forEach { notify(app, it) }
+                    rules.codes(codes.stored + codes.pending, codes.complete) { DtcLibrary.title(it, make, year, model, engine) }.forEach { notify(app, it) }
                 }
                 // Readings arrive many times a second; once a second is plenty for these.
                 val now = SystemClock.elapsedRealtime()

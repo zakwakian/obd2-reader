@@ -22,7 +22,17 @@ object WidgetContent {
 
     /** A reading the app saw on a real car, with when. */
     data class Seen(val value: Double, val atMs: Long)
-    data class CodesSeen(val stored: Int, val pending: Int, val atMs: Long)
+    data class CodesSeen(val stored: Int, val pending: Int, val atMs: Long, val note: CodesNote = CodesNote.NONE)
+    /** What else the last code check said, for when it gave no codes. [key] is how it's kept. */
+    enum class CodesNote(val key: String) {
+        NONE(""),
+        /** The car says its check-engine light is on. */
+        LIGHT_ON("light"),
+        /** Some of the codes didn't come through. */
+        INCOMPLETE("incomplete"),
+        /** No stored codes, but the car didn't answer about pending ones. */
+        STORED_ONLY("stored"),
+    }
     data class LastDrive(val distanceKm: Double, val score: Int?, val endedAtMs: Long)
 
     const val NA = "N/A"
@@ -105,7 +115,12 @@ object WidgetContent {
         val lastBattery = battery?.let { Cell("Battery", format(it.value, 1) + " V", ago(it.atMs, nowMs)) } ?: Cell("Battery", NA, "Not read yet")
         val codesCell = codes?.let {
             val text = when {
-                it.stored == 0 && it.pending == 0 -> "None"
+                it.stored == 0 && it.pending == 0 -> when (it.note) {
+                    CodesNote.NONE -> "None"
+                    CodesNote.LIGHT_ON -> "Light on"
+                    CodesNote.INCOMPLETE -> "Read again"
+                    CodesNote.STORED_ONLY -> "None stored"
+                }
                 it.pending == 0 -> "${it.stored} stored"
                 it.stored == 0 -> "${it.pending} pending"
                 else -> "${it.stored} + ${it.pending}"
@@ -150,9 +165,10 @@ object WidgetContent {
     // How the last-seen values are kept on the phone (real cars only, never the demo).
     fun encodeSeen(s: Seen) = "${s.value}|${s.atMs}"
     fun decodeSeen(t: String?): Seen? = t?.split("|")?.takeIf { it.size == 2 }?.let { p -> p[0].toDoubleOrNull()?.let { v -> p[1].toLongOrNull()?.let { Seen(v, it) } } }
-    fun encodeCodes(c: CodesSeen) = "${c.stored}|${c.pending}|${c.atMs}"
-    fun decodeCodes(t: String?): CodesSeen? = t?.split("|")?.takeIf { it.size == 3 }?.let { p ->
+    fun encodeCodes(c: CodesSeen) = "${c.stored}|${c.pending}|${c.atMs}|${c.note.key}"
+    /** Before 2.5.37 there were three parts, with no note. */
+    fun decodeCodes(t: String?): CodesSeen? = t?.split("|")?.takeIf { it.size == 3 || it.size == 4 }?.let { p ->
         val a = p[0].toIntOrNull(); val b = p[1].toIntOrNull(); val c = p[2].toLongOrNull()
-        if (a == null || b == null || c == null) null else CodesSeen(a, b, c)
+        if (a == null || b == null || c == null) null else CodesSeen(a, b, c, CodesNote.entries.firstOrNull { it.key == p.getOrNull(3) } ?: CodesNote.NONE)
     }
 }

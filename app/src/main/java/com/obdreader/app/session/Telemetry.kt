@@ -267,17 +267,17 @@ object Exports {
             }
             appendLine()
             if (codes == null || codes.total == 0) {
-                appendLine("No trouble codes stored or pending.")
+                appendLine(codes?.status?.let { "${it.title}. ${it.detail}" } ?: "The trouble codes haven't been read.")
                 codes?.let { permanentLines(it).forEach { l -> appendLine(l) } }
                 historyLines(context).forEach { appendLine(it) }
                 return@buildString
             }
-            appendLine("${codes.total} trouble codes (${codes.stored.size} stored, ${codes.pending.size} pending)")
+            appendLine("${codes.status.title} (${codes.stored.size} stored, ${codes.pending.size} pending). ${codes.status.detail}")
             fun section(code: String, stored: Boolean) {
                 val d = DtcLibrary.lookup(code, ObdSession.carMake(context), ObdSession.carYear(context), ObdSession.carModel(context), ObdSession.carEngine(context))
                 appendLine()
                 appendLine("$code  ${d.title}")
-                appendLine("Status: " + if (stored) "Stored, check-engine light on" else "Pending, not yet confirmed")
+                appendLine("Status: " + com.obdreader.app.obd.CodeStatus.label(!stored, codes.lightOn))
                 appendLine("Urgency: ${d.severity.label}. ${d.severity.advice}")
                 if (d.system.isNotEmpty()) appendLine("Type: ${d.system}")
                 appendLine("What it means: ${d.meaning}")
