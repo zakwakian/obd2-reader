@@ -100,6 +100,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 ## Trouble codes
 
 - **Read codes:** stored, pending and permanent codes from the engine computer, and on many cars the automatic transmission.
+- **Check-engine light:** whether the car says its light is on or off, shown with your codes.
 - **Codes explained:** about 2,860 generic codes, each with what it means, how urgent it is, common causes and what to check.
 - **Maker codes for your car:** over 300 manufacturer-specific codes across 33 makes, explained only for the models and years the maker's own documents name. [Which cars get which codes](CODE-SUPPORT.md).
 - **Freeze frame:** the engine's readings at the moment a code was stored.

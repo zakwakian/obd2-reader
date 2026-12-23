@@ -11,6 +11,8 @@ import androidx.core.content.ContextCompat
 import com.obdreader.app.obd.AdapterTimeoutException
 import com.obdreader.app.obd.CarCoverage
 import com.obdreader.app.obd.ChargingStatus
+import com.obdreader.app.obd.CodeStatus
+import com.obdreader.app.obd.DtcRead
 import com.obdreader.app.obd.ElmParser
 import com.obdreader.app.obd.LockedAdapters
 import com.obdreader.app.obd.BleTransport
@@ -81,8 +83,16 @@ object ObdSession {
         val freezeFrame: com.obdreader.app.obd.FreezeFrame? = null,
         /** Permanent codes (service 0A); null when the car doesn't report them. Not counted in [total]: they stay after a repair until the car's own test passes. */
         val permanent: List<String>? = null,
+        /** The check-engine light as the car reports it; null when it didn't say. */
+        val lightOn: Boolean? = null,
+        val told: CodeStatus.Told = CodeStatus.Told.YES,
+        /** False when the car didn't answer about pending codes, so [pending] is only empty for want of an answer. */
+        val pendingRead: Boolean = true,
+        /** False when some codes didn't come through. */
+        val complete: Boolean = true,
     ) {
         val total: Int get() = stored.size + pending.size
+        val status: CodeStatus get() = CodeStatus(stored.size, pending.size, lightOn, told, pendingRead, complete)
     }
 
     data class State(
@@ -125,6 +135,8 @@ object ObdSession {
     private const val MAX_LOG_LINES = 200
     /** Shown when the connection stopped over a problem in the app itself, not the adapter or the car. */
     const val UNEXPECTED_ERROR = "Something went wrong in the app. Tap Connect to try again. If it keeps happening, share the adapter log from the Diagnostics tab with the developer."
+    /** Shown when the car didn't answer the request for its codes, so it never looks like "no codes". */
+    const val CODES_NOT_READ = "The car didn't answer, so its codes aren't known. Check the ignition is on, then read them again."
     private const val FIRST_CODE_CHECK_MS = 8_000L
     private const val MISSES_BEFORE_NA = 3
     /** How often the codes are read again while connected, so a new one shows up within half a minute. */
@@ -511,12 +523,34 @@ object ObdSession {
 
     // ---------- Requests while connected ----------
 
+    /**
+     * The stored and pending codes with the check-engine light, or null when the car didn't really
+     * answer: then nothing is known, which isn't the same as no codes. [retry] asks again before giving up.
+     */
+    private suspend fun askCodes(c: ElmClient, retry: Boolean): Codes? {
+        val stored = c.readDtcs(pending = false, retry = retry)
+        val readiness = try { c.readReadiness() } catch (e: AdapterTimeoutException) { null }
+        val told = CodeStatus.told(stored, readiness, c.isCan)
+        if (told == CodeStatus.Told.NO) return null
+        val pending = c.readDtcs(pending = true, retry = retry)
+        // Older cars may stay silent when they have none; a CAN car that does so doesn't report them.
+        val pendingRead = pending.outcome == DtcRead.Outcome.ANSWERED || (pending.outcome == DtcRead.Outcome.SILENT && !c.isCan)
+        return Codes(
+            stored.codes, pending.codes, lightOn = readiness?.milOn, told = told,
+            pendingRead = pendingRead, complete = stored.complete && pending.complete,
+        )
+    }
+
     suspend fun readCodes(): Codes {
         val c = client ?: throw IOException("Not connected")
-        val stored = c.readDtcs(pending = false)
-        val storedLines = logCodes(stored, pending = false)
-        val pending = c.readDtcs(pending = true)
-        val pendingLines = logCodes(pending, pending = true)
+        val read = askCodes(c, retry = true)
+        if (read == null) {
+            appendLog("= The car didn't answer the request for its codes, so nothing is known about them")
+            throw IOException(CODES_NOT_READ)
+        }
+        val (stored, pending) = read
+        val storedLines = logCodes(stored, "stored")
+        val pendingLines = if (read.pendingRead) logCodes(pending, "pending") else listOf("= The car didn't answer about pending codes").onEach { appendLog(it) }
         // The freeze frame only exists once a code has been stored.
         val frame = if (stored.isEmpty()) null else try { c.readFreezeFrame() } catch (e: AdapterTimeoutException) { null }
         val permanent = try { c.readPermanentDtcs() } catch (e: AdapterTimeoutException) { null }
@@ -529,7 +563,7 @@ object ObdSession {
         val time = SimpleDateFormat("h:mm:ss a", Locale.getDefault()).format(Date())
         _codeLog.value = listOf("Trouble codes read at $time") + storedLines + pendingLines + permanentLines +
             listOfNotNull(frame?.let { "Freeze frame stored with ${it.code}: ${it.lines().joinToString("; ")}" })
-        val codes = Codes(stored, pending, frame, permanent)
+        val codes = read.copy(freezeFrame = frame, permanent = permanent)
         _state.update { it.copy(codes = codes) }
         recordHistory(codes, permanentRead = true)
         // Once per connection, so the code report can say whether the codes look recently cleared.
@@ -623,7 +657,7 @@ object ObdSession {
     /** The readiness monitors (service 01 PID 01), or null if the car didn't answer. */
     suspend fun readReadiness(): com.obdreader.app.obd.Readiness? {
         val c = client ?: throw IOException("Not connected")
-        return com.obdreader.app.obd.Readiness.decode(ElmParser.extractData(c.command("0101", 3000), "4101"))
+        return c.readReadiness()
     }
 
     /** The engine computer's calibration IDs (its software versions), or an empty list. */
@@ -1101,11 +1135,14 @@ object ObdSession {
             if (SystemClock.elapsedRealtime() >= nextCodeCheck) {
                 nextCodeCheck = SystemClock.elapsedRealtime() + CODE_CHECK_MS
                 try {
-                    val stored = c.readDtcs(pending = false)
-                    // Keep the freeze frame read earlier while its code is still stored.
-                    val codes = Codes(stored, c.readDtcs(pending = true), _state.value.codes?.freezeFrame?.takeIf { it.code in stored }, _state.value.codes?.permanent)
-                    _state.update { it.copy(codes = codes) }
-                    recordHistory(codes, permanentRead = false)
+                    val before = _state.value.codes
+                    // Without an answer the codes shown stay as they were. Codes that seem to have gone are asked for twice.
+                    askCodes(c, retry = before != null && before.total > 0)?.let { read ->
+                        // Keep the freeze frame read earlier while its code is still stored.
+                        val codes = read.copy(freezeFrame = before?.freezeFrame?.takeIf { it.code in read.stored }, permanent = before?.permanent)
+                        _state.update { it.copy(codes = codes) }
+                        recordHistory(codes, permanentRead = false)
+                    }
                 } catch (ignored: AdapterTimeoutException) {
                 }
             }
@@ -1172,11 +1209,11 @@ object ObdSession {
         val prefs = AppPrefs.of(ctx)
         val seen = mapOf(
             com.obdreader.app.obd.CodeHistory.Kind.STORED to codes.stored,
-            com.obdreader.app.obd.CodeHistory.Kind.PENDING to codes.pending,
+            com.obdreader.app.obd.CodeHistory.Kind.PENDING to codes.pending.takeIf { codes.pendingRead },
             com.obdreader.app.obd.CodeHistory.Kind.PERMANENT to codes.permanent.takeIf { permanentRead },
         )
         val history = com.obdreader.app.obd.CodeHistory.parse(prefs.getString(AppPrefs.CODE_HISTORY, null))
-        val updated = com.obdreader.app.obd.CodeHistory.record(history, historyCar(ctx), seen, System.currentTimeMillis())
+        val updated = com.obdreader.app.obd.CodeHistory.record(history, historyCar(ctx), seen, System.currentTimeMillis(), codes.complete)
         prefs.edit().putString(AppPrefs.CODE_HISTORY, com.obdreader.app.obd.CodeHistory.encode(updated)).apply()
     }
 
@@ -1184,8 +1221,7 @@ object ObdSession {
     fun historyCar(context: Context): String = AppPrefs.savedCar(AppPrefs.of(context))?.label ?: "Your car"
 
     /** Writes each decoded trouble code and its meaning under the raw reply, so the log reads on its own. */
-    private fun logCodes(codes: List<String>, pending: Boolean): List<String> {
-        val kind = if (pending) "pending" else "stored"
+    private fun logCodes(codes: List<String>, kind: String): List<String> {
         val lines = if (codes.isEmpty()) listOf("= No $kind codes")
         else listOf("= ${codes.size} $kind ${if (codes.size == 1) "code" else "codes"}:") + codes.map { "=   " + DtcLibrary.logLine(it, carMake(appContext), carYear(appContext), carModel(appContext), carEngine(appContext)) }
         lines.forEach { appendLog(it) }

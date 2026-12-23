@@ -18,6 +18,7 @@ import com.obdreader.app.MainActivity.Companion.PREF_CAR_MODEL
 import com.obdreader.app.MainActivity.Companion.PREF_CAR_YEAR
 import com.obdreader.app.MainActivity.Companion.PREF_LAST_PROTOCOL
 import com.obdreader.app.MainActivity.Companion.VIN_DATA
+import com.obdreader.app.obd.CodeStatus
 import com.obdreader.app.obd.VehicleCatalog
 import com.obdreader.app.obd.VinDecoder
 import com.obdreader.app.session.AppPrefs
@@ -58,18 +59,15 @@ internal fun MainActivity.renderCodes(codes: ObdSession.Codes) {
     lastCodes = codes // the code cards read the freeze frame from here
     dtcContainer.removeAllViews()
     setCodeBadge(codes.total)
-    roundel?.checkEngine = codes.stored.isNotEmpty()
-    if (codes.total == 0) {
-        setDtcStatus("No trouble codes", "The engine computer has no stored or pending faults.", MilBannerView.State.OK)
-    } else {
-        setDtcStatus(
-            if (codes.total == 1) "1 trouble code" else "${codes.total} trouble codes",
-            if (codes.stored.isNotEmpty()) "Stored codes are keeping the check-engine light on." else "Pending codes only, so the light isn't on yet.",
-            if (codes.stored.isNotEmpty()) MilBannerView.State.ON else MilBannerView.State.NONE,
-        )
-        codes.stored.forEach { addDtcRow(it, pending = false) }
-        codes.pending.forEach { addDtcRow(it, pending = true) }
-    }
+    val status = codes.status
+    roundel?.checkEngine = status.lightShown
+    setDtcStatus(status.title, status.detail, when (status.look) {
+        CodeStatus.Look.ATTENTION -> MilBannerView.State.ON
+        CodeStatus.Look.ALL_CLEAR -> MilBannerView.State.OK
+        CodeStatus.Look.PLAIN -> MilBannerView.State.NONE
+    })
+    codes.stored.forEach { addDtcRow(it, CodeStatus.label(pending = false, lightOn = codes.lightOn), pending = false) }
+    codes.pending.forEach { addDtcRow(it, CodeStatus.label(pending = true, lightOn = codes.lightOn), pending = true) }
     codes.permanent?.takeIf { it.isNotEmpty() }?.let { p ->
         dtcContainer.addView(TextView(this).apply {
             text = getString(R.string.permanent_codes, p.joinToString(", "))

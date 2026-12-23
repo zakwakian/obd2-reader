@@ -22,6 +22,13 @@ data class Readiness(val milOn: Boolean, val codeCount: Int, val diesel: Boolean
     }
 
     companion object {
+        /**
+         * One result from every module that answered: the light is on if any of them says so, their
+         * codes are added up, and the monitors are the ones of the module that lists the most (the engine's).
+         */
+        fun combine(all: List<Readiness>): Readiness? =
+            all.maxByOrNull { it.monitors.size }?.copy(milOn = all.any { it.milOn }, codeCount = all.sumOf { it.codeCount })
+
         private val CONTINUOUS = listOf(
             "Misfire" to "Checks every cylinder fires properly",
             "Fuel system" to "Checks the fuel mixture control",

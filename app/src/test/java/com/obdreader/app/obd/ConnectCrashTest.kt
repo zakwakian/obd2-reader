@@ -73,7 +73,7 @@ class ConnectCrashTest {
         // Both computers' supported lists count, and the VIN comes through the STN's framed reply.
         assertTrue(0x0C in c.supportedPids()!!)
         assertEquals(lx.vin, c.readVin())
-        assertEquals(listOf("P0300"), c.readDtcs(pending = false))
+        assertEquals(listOf("P0300"), c.readDtcs(pending = false).codes)
         assertEquals(1000.0, c.readPid(Pids.dashboard.first { it.number == Pids.RPM })!!, 0.1)
         // Read-only: nothing but adapter settings and read services went to the car.
         assertTrue(lx.sent.all { ReadOnlyGuard.isAllowed(it) })

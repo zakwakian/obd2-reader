@@ -907,6 +907,10 @@ open class MainActivity : AppCompatActivity() {
                 com.obdreader.app.obd.DemoTestHooks.noFuelLevel = intent.getBooleanExtra("demo_no_fuel", false)
                 intent.removeExtra("demo_no_fuel")
             }
+            // How the demo car answers a code read ("failed", "light_off", "two_modules"; anything else: as usual).
+            intent?.getStringExtra("demo_codes")?.let {
+                com.obdreader.app.obd.DemoTestHooks.codes = it; intent.removeExtra("demo_codes")
+            }
             if (intent?.hasExtra("compass_none") == true) {
                 com.obdreader.app.obd.DemoTestHooks.noHeading = intent.getBooleanExtra("compass_none", false)
                 intent.removeExtra("compass_none")

@@ -11,7 +11,8 @@ class ChargingStatusTest {
     fun runningEngineByVoltage() {
         assertEquals(State.CHARGING, ChargingStatus.of(14.2, 800.0))
         assertEquals(State.WEAK, ChargingStatus.of(12.9, 2000.0))
-        assertEquals(State.NOT_CHARGING, ChargingStatus.of(12.4, 800.0))
+        assertEquals(State.WEAK, ChargingStatus.of(12.6, 2000.0)) // smart charging: normal
+        assertEquals(State.NOT_CHARGING, ChargingStatus.of(12.1, 800.0))
         assertEquals(State.OVERCHARGING, ChargingStatus.of(15.4, 800.0))
     }
 
@@ -41,13 +42,13 @@ class ChargingStatusTest {
         assertNull(w.update(4_000, 14.2, 800.0))
         assertEquals(State.CHARGING, w.update(5_000, 14.2, 800.0))
         // A short dip doesn't flip it to "not charging".
-        assertEquals(State.CHARGING, w.update(6_000, 12.3, 800.0))
+        assertEquals(State.CHARGING, w.update(6_000, 12.0, 800.0))
         assertEquals(State.CHARGING, w.update(10_000, 14.1, 800.0))
-        // A dip that lasts 20 seconds does.
-        w.update(11_000, 12.3, 800.0)
-        assertEquals(State.CHARGING, w.update(30_000, 12.3, 800.0))
-        assertEquals(State.NOT_CHARGING, w.update(31_000, 12.3, 800.0))
+        // One that lasts a minute does.
+        w.update(11_000, 12.0, 800.0)
+        assertEquals(State.CHARGING, w.update(70_000, 12.0, 800.0))
+        assertEquals(State.NOT_CHARGING, w.update(71_000, 12.0, 800.0))
         // Losing a reading clears it rather than keeping an old status.
-        assertNull(w.update(32_000, null, 800.0))
+        assertNull(w.update(72_000, null, 800.0))
     }
 }

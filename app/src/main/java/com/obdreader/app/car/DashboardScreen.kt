@@ -181,7 +181,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         val rpmShown = shownAll[iRpm].second
         val speedShown = shownAll[iSpeed].second
         val top = DriveScorer.topSpeed.value?.let { Units.speed(it).toFloat() }
-        val checkEngine = (s.codes?.total ?: 0) > 0
+        val checkEngine = s.codes?.status?.lightShown == true
         val pictures = mutableListOf<android.graphics.Bitmap?>()
         val texts = mutableListOf<String>()
         tiles.forEachIndexed { i, t ->

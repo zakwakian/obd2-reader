@@ -347,7 +347,7 @@ internal fun MainActivity.setDtcStatus(title: String, sub: String = "", state: M
  * One trouble code: its plate and name, then (tap to open) how urgent it is, what it means,
  * what you might notice, common causes and what to check first.
  */
-internal fun MainActivity.addDtcRow(code: String, pending: Boolean) {
+internal fun MainActivity.addDtcRow(code: String, status: String, pending: Boolean) {
     val info = DtcLibrary.lookup(code, ObdSession.carMake(this), ObdSession.carYear(this), ObdSession.carModel(this), ObdSession.carEngine(this))
     val pad = dp(14f).toInt()
     val card = LinearLayout(this).apply {
@@ -368,7 +368,7 @@ internal fun MainActivity.addDtcRow(code: String, pending: Boolean) {
             setTextColor(context.themeColor(R.attr.obdTextPrimary))
         })
         addView(TextView(context).apply {
-            text = (if (pending) "Pending, not yet confirmed" else "Stored, check-engine light on") + ". " + info.severity.label + "."
+            text = status + ". " + info.severity.label + "."
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(context.themeColor(R.attr.obdTextSecondary))
             setPadding(0, dp(2f).toInt(), 0, 0)
