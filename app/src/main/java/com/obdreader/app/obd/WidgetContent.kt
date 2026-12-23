@@ -30,6 +30,8 @@ object WidgetContent {
         LIGHT_ON("light"),
         /** Some of the codes didn't come through. */
         INCOMPLETE("incomplete"),
+        /** No stored codes, but the car didn't answer about pending ones. */
+        STORED_ONLY("stored"),
     }
     data class LastDrive(val distanceKm: Double, val score: Int?, val endedAtMs: Long)
 
@@ -117,6 +119,7 @@ object WidgetContent {
                     CodesNote.NONE -> "None"
                     CodesNote.LIGHT_ON -> "Light on"
                     CodesNote.INCOMPLETE -> "Read again"
+                    CodesNote.STORED_ONLY -> "None stored"
                 }
                 it.pending == 0 -> "${it.stored} stored"
                 it.stored == 0 -> "${it.pending} pending"

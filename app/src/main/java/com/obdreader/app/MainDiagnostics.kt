@@ -71,7 +71,7 @@ internal fun MainActivity.renderCodes(codes: ObdSession.Codes) {
     roundel?.checkEngine = status.lightShown
     val failed = codesNotRead
     if (failed != null) {
-        showCodesNotRead(failed, earlierCodes = codes.total > 0)
+        showCodesNotRead(failed, earlierCodes = codes.total > 0 || !codes.permanent.isNullOrEmpty())
     } else {
         setDtcStatus(status.title, status.detail, when (status.look) {
             CodeStatus.Look.ATTENTION -> MilBannerView.State.ON

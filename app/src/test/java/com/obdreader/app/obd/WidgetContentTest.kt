@@ -44,6 +44,7 @@ class WidgetContentTest {
             build(WidgetContent.Phase.IDLE, codes = WidgetContent.CodesSeen(stored, 0, now, note)).cells[1].value
         assertEquals("Light on", codesCell(WidgetContent.CodesNote.LIGHT_ON))
         assertEquals("Read again", codesCell(WidgetContent.CodesNote.INCOMPLETE))
+        assertEquals("None stored", codesCell(WidgetContent.CodesNote.STORED_ONLY))
         assertEquals("2 stored", codesCell(WidgetContent.CodesNote.LIGHT_ON, stored = 2))
         // Ignition off: the battery is live.
         assertEquals("12.6", build(WidgetContent.Phase.IGNITION_OFF, mapOf("VOLT" to 12.6)).cells[0].value)

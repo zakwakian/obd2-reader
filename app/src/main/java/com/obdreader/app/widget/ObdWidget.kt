@@ -271,6 +271,7 @@ class ObdWidget : AppWidgetProvider() {
                 val note = when {
                     !it.complete -> WidgetContent.CodesNote.INCOMPLETE
                     it.lightOn == true -> WidgetContent.CodesNote.LIGHT_ON
+                    !it.pendingRead -> WidgetContent.CodesNote.STORED_ONLY
                     else -> WidgetContent.CodesNote.NONE
                 }
                 edit.putString(PREF_CODES, WidgetContent.encodeCodes(WidgetContent.CodesSeen(it.stored.size, it.pending.size, now, note)))
