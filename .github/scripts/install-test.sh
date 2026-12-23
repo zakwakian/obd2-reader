@@ -2132,7 +2132,7 @@ case "$SW" in *"tab 1"*"tab 0"*) log "swipe between tabs: OK" ;; *) log "swipe b
 if adb shell run-as $PKG ls > /dev/null 2>&1; then
   adb logcat -c
   adb shell am start -W -n $PKG/.HomeActivity --ez car_tiles true > /dev/null 2>&1
-  for i in $(seq 1 40); do adb logcat -d -s OBD2CarTiles:V | grep -q "drew\|failed" && break; sleep 3; done
+  for i in $(seq 1 80); do adb logcat -d -s OBD2CarTiles:V | grep -q "drew\|failed" && break; sleep 3; done
   adb logcat -d -s OBD2CarTiles:V > "$OUT/car-tiles.txt" 2>/dev/null
   mkdir -p "$OUT/car"
   for f in $(adb shell run-as $PKG ls files/car-tiles 2>/dev/null | tr -d '\r'); do adb exec-out run-as $PKG cat "files/car-tiles/$f" > "$OUT/car/$f"; done

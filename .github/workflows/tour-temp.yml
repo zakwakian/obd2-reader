@@ -1,7 +1,8 @@
-name: Test tour (temporary)
+name: Android Auto buttons (temporary)
 
-# TEMPORARY, for PR #93: builds this branch and runs the full emulator tour on that build, before
-# the merge (4th run, with the Android Auto fix and its review). Read-only: it releases nothing and pushes nothing. Remove before merging.
+# TEMPORARY, for PR #93: the full tour ran on 7fc2598 (run 51372275014), but read the log before the
+# Android Auto button check had run. This runs that check alone. Read-only: it releases nothing
+# and pushes nothing. Remove before merging.
 on:
   push:
     branches: [claude/project-thread-2mo1ik]
@@ -32,10 +33,10 @@ jobs:
           name: tour-app
           path: OBD2Reader.apk
 
-  tour:
+  car-buttons:
     needs: app
     runs-on: ubuntu-24.04
-    timeout-minutes: 200
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -49,8 +50,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Tour on Android API ${{ matrix.api }}
-        timeout-minutes: 180
+      - name: Android Auto buttons on Android API ${{ matrix.api }}
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api }}
@@ -60,9 +61,4 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/install-test.sh ${{ matrix.api }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: tour-api-${{ matrix.api }}
-          path: reports/
+          script: bash .github/scripts/car-buttons-temp.sh

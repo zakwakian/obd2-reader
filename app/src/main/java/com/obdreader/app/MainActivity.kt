@@ -929,10 +929,10 @@ open class MainActivity : AppCompatActivity() {
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0 || intent?.getBooleanExtra("car_tiles", false) != true) return
         intent.removeExtra("car_tiles")
         Thread {
-            val files = try { com.obdreader.app.car.CarTiles.renderSamples(applicationContext) } catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "failed", e); emptyList() }
-            // First, so it's in the log by the time the install test sees the tiles are done.
+            // The buttons first: drawing every style takes a couple of minutes.
             try { android.util.Log.i("OBD2CarTiles", "buttons: ${com.obdreader.app.car.CarButtons.check(applicationContext)} states OK") }
             catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "buttons broken: ${e.message}", e) }
+            val files = try { com.obdreader.app.car.CarTiles.renderSamples(applicationContext) } catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "failed", e); emptyList() }
             android.util.Log.i("OBD2CarTiles", "drew ${files.size}: ${files.joinToString(" ") { it.name }}")
         }.start()
     }
