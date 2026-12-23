@@ -241,31 +241,18 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         else -> if (ObdSession.lastAdapterName(carContext) != null) "Not connected" else "Pair on phone"
     }
 
-    private fun actions(s: ObdSession.State): ActionStrip {
-        val strip = ActionStrip.Builder()
-        when (s.phase) {
-            ObdSession.Phase.CONNECTED -> {
-                val codes = s.codes
-                strip.addAction(
-                    Action.Builder()
-                        .setTitle(when { codes == null -> "Codes"; codes.total == 0 -> "No codes"; else -> "Codes (${codes.total})" })
-                        .setOnClickListener { screenManager.push(CodesScreen(carContext)) }
-                        .build(),
-                )
-                strip.addAction(Action.Builder().setTitle("Disconnect").setOnClickListener { ObdSession.disconnect() }.build())
-            }
-            ObdSession.Phase.CONNECTING, ObdSession.Phase.WAITING -> {
-                strip.addAction(Action.Builder().setTitle("Stop").setOnClickListener { ObdSession.disconnect() }.build())
-            }
-            else -> {
-                if (ObdSession.lastAdapterName(carContext) != null) {
-                    strip.addAction(Action.Builder().setTitle("Connect").setOnClickListener { connectLast() }.build())
-                }
-                strip.addAction(Action.Builder().setTitle("Demo").setOnClickListener { ObdSession.connect(carContext, DemoTransport(com.obdreader.app.obd.VinDecoder.sampleVin(com.obdreader.app.session.AppPrefs.savedCar(com.obdreader.app.session.AppPrefs.of(carContext))?.make, com.obdreader.app.session.AppPrefs.savedCar(com.obdreader.app.session.AppPrefs.of(carContext))?.year))) }.build())
-            }
-        }
-        return strip.build()
-    }
+    private fun actions(s: ObdSession.State): ActionStrip =
+        CarButtons.strip(carContext, s.phase, s.codes?.total, adapterSaved = ObdSession.lastAdapterName(carContext) != null, buttons)
+
+    private val buttons = CarButtons.Actions(
+        codes = { screenManager.push(CodesScreen(carContext)) },
+        connect = { connectLast() },
+        demo = {
+            val car = AppPrefs.savedCar(AppPrefs.of(carContext))
+            ObdSession.connect(carContext, DemoTransport(com.obdreader.app.obd.VinDecoder.sampleVin(car?.make, car?.year)))
+        },
+        disconnect = { ObdSession.disconnect() },
+    )
 
     private fun connectLast() {
         val t = ObdSession.lastAdapter(carContext)

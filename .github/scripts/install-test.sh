@@ -2138,6 +2138,9 @@ if adb shell run-as $PKG ls > /dev/null 2>&1; then
   for f in $(adb shell run-as $PKG ls files/car-tiles 2>/dev/null | tr -d '\r'); do adb exec-out run-as $PKG cat "files/car-tiles/$f" > "$OUT/car/$f"; done
   N=$(ls "$OUT/car" 2>/dev/null | wc -l)
   [ "$N" -ge 10 ] && log "Android Auto tiles: drawn in every style ($N sheets)" || { log "Android Auto tiles: FAILED ($N sheets: $(tail -1 "$OUT/car-tiles.txt" | cut -c1-120))"; FAIL=1; }
+  # Android Auto closes the app when a screen's buttons break its rules (issue #84): every state's are tried.
+  CB=$(grep -o "buttons: [0-9]* states OK" "$OUT/car-tiles.txt" | head -1)
+  [ -n "$CB" ] && log "Android Auto $CB" || { log "Android Auto buttons: FAILED ($(grep -o "buttons broken.*" "$OUT/car-tiles.txt" | head -1 | cut -c1-120))"; FAIL=1; }
 fi
 # Open on screen, the phone doesn't lock, connected or not.
 adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 3
