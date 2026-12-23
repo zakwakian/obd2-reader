@@ -111,7 +111,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                     while (isActive) {
                         delay(REFRESH_MS)
                         if (ObdSession.state.value.isConnected || tiles.any { it.smooth.target != null && it.smooth.shown != it.smooth.target }) {
-                            val frame = build()
+                            // Not enough memory for the pictures just now: leave the screen as it is and try again shortly.
+                            val frame = try { build() } catch (e: OutOfMemoryError) { outOfMemory(e); delay(MEMORY_REST_MS); continue }
                             val last = sent
                             // Comparing pictures is work for a background thread (the pictures don't change once drawn).
                             if (!kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { frame.looksLike(last) }) {
@@ -156,13 +157,21 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     private var next: Frame? = null
 
     override fun onGetTemplate(): Template {
-        val frame = next ?: build()
+        // The car must get a screen here. Without the memory to draw the pictures, the readings go in as words.
+        val frame = next ?: try { build() } catch (e: OutOfMemoryError) { outOfMemory(e); build(pictures = false) }
         next = null
         sent = frame
         return frame.template
     }
 
-    private fun build(): Frame {
+    private fun outOfMemory(e: OutOfMemoryError) {
+        android.util.Log.w("OBD2Car", "no memory for the tiles: ${e.message}")
+        carTiles.reset() // the pieces they're drawn with can go too
+        next = null
+    }
+
+    /** The car screen as it is now. Without [pictures] each tile has a plain icon, with its reading in the text. */
+    private fun build(pictures: Boolean = true): Frame {
         val s = ObdSession.state.value
         val now = SystemClock.uptimeMillis()
         val tiles = currentTiles()
@@ -182,7 +191,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         val speedShown = shownAll[iSpeed].second
         val top = DriveScorer.topSpeed.value?.let { Units.speed(it).toFloat() }
         val checkEngine = s.codes?.status?.lightShown == true
-        val pictures = mutableListOf<android.graphics.Bitmap?>()
+        val drawn = mutableListOf<android.graphics.Bitmap?>()
         val texts = mutableListOf<String>()
         tiles.forEachIndexed { i, t ->
             val (raw, shown) = shownAll[i]
@@ -203,7 +212,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 else -> t.unit
             }
             var picture: android.graphics.Bitmap? = null
-            val image = try {
+            val image = if (!pictures) plainIcon else try {
                 carTiles.image(
                     CarTiles.Reading(t.key, t.unit, t.decimals, t.min, t.max, t.warnAt, shown, unsupported),
                     speed = speedShown, rpm = rpmShown, rpmMax = rpmTile.max, redline = rpmTile.warnAt ?: 6500f,
@@ -215,12 +224,12 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 if (t.key == HEX_RPM) CarLivery.roundel(carContext, ((shown ?: 0f) / t.max).coerceIn(0f, 1f), shown?.let { String.format(Locale.US, "%,d", ((it / 10f).toInt() * 10)) } ?: "—")
                 else CarLivery.readingTile(carContext, if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${t.decimals}f", it) } ?: "—", shown?.let { ((it - t.min) / (t.max - t.min)).coerceIn(0f, 1f) }, high)
             }
-            pictures += picture
+            drawn += picture
             texts += text
             items.addItem(
                 GridItem.Builder()
                     .setTitle(t.title) // fixed, so every update is a free refresh
-                    .setText(text)
+                    .setText(if (pictures || raw == null) text else "${String.format(Locale.US, "%.${t.decimals}f", raw)} ${t.unit}")
                     .setImage(image, GridItem.IMAGE_TYPE_LARGE)
                     .build(),
             )
@@ -233,7 +242,12 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             .build()
         // The buttons follow the connection and the codes.
         texts += s.phase.name + ":" + CarButtons.codesLabel(s.codes?.status)
-        return Frame(template, pictures, texts)
+        return Frame(template, drawn, texts)
+    }
+
+    /** A small icon from the app itself, which takes next to no memory. */
+    private val plainIcon by lazy {
+        androidx.car.app.model.CarIcon.Builder(androidx.core.graphics.drawable.IconCompat.createWithResource(carContext, com.obdreader.app.R.drawable.ic_car)).build()
     }
 
     private fun statusLine(s: ObdSession.State): String = when (s.phase) {
@@ -268,6 +282,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     companion object {
         /** About 5 refreshes a second: smooth to the eye, and within what Android Auto shows. */
         private const val REFRESH_MS = 200L
+        /** How long to leave the screen alone after running out of memory. */
+        private const val MEMORY_REST_MS = 3_000L
         private val HEX_RPM = String.format(Locale.US, "%02X", Pids.RPM)
         private val HEX_SPEED = String.format(Locale.US, "%02X", Pids.SPEED)
         /** Shorter tile titles where the phone's label is long. */

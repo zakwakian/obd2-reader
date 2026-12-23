@@ -1676,6 +1676,36 @@ else
   gps_release
   log "same route: FAILED (couldn't record a second drive)"; FAIL=1
 fi
+# The phone's storage runs out while recording (debug builds pretend it does, about 10 seconds in): the
+# recording stops with a message, the rows so far are kept whole, and the app stays open.
+if adb shell run-as $PKG true > /dev/null 2>&1; then
+  tap_tab Dashboard > /dev/null; sleep 1; close_trip || true; connect_demo; sleep 2; scroll_top
+  adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full true > /dev/null 2>&1; sleep 2
+  adb logcat -c; SF=no
+  if record_set on; then
+    for i in $(seq 1 15); do
+      adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-storage.xml" 2>/dev/null
+      grep -q "Recording stopped" "$OUT/ui-storage.xml" && grep -q "storage is full" "$OUT/ui-storage.xml" && { SF=yes; break; }; sleep 1
+    done
+  fi
+  shot 8a6-storage-full
+  F=$(adb logcat -d -s OBD2Record:W 2>/dev/null | grep -o "OBD2Reader_[0-9_-]*\.csv" | tail -1)
+  if [ -n "$F" ]; then
+    adb exec-out run-as $PKG cat "files/logs/$F" > "$OUT/storage-full.csv"
+    # Every row has as many columns as the header, and the last one isn't cut short.
+    python3 - "$OUT/storage-full.csv" <<'PY' && WHOLE=yes || WHOLE=no
+import csv, sys
+text = open(sys.argv[1], encoding='utf-8').read()
+rows = list(csv.reader(text.splitlines()))
+sys.exit(0 if text.endswith('\n') and len(rows) > 20 and all(len(r) == len(rows[0]) for r in rows) else 1)
+PY
+    adb shell run-as $PKG rm -f "files/logs/$F"   # the video overlay below uses the newest drive
+  else WHOLE=no; fi
+  if [ $SF = yes ] && [ $WHOLE = yes ]; then log "storage full while recording: message shown, drive so far kept"; else log "storage full while recording: FAILED (message: $SF, rows whole: $WHOLE)"; FAIL=1; fi
+  [ $SF = yes ] && { tap_text "OK" > /dev/null || adb shell input keyevent KEYCODE_BACK; }
+  adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full false > /dev/null 2>&1; sleep 1
+  tap_tab Dashboard > /dev/null; disconnect_app; sleep 2; close_trip || true
+fi
 tap_tab Graphs; sleep 2
 XY=$(view_center_bottom savedLogsButton pageGraphs)
 # The page is scrolled to the bottom now, so its chips and text sit under the status bar. The strip

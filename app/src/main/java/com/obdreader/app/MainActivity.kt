@@ -522,7 +522,9 @@ open class MainActivity : AppCompatActivity() {
         shrinkClockAmPm()
         startSteps.mark("buttons")
         findViewById<View>(R.id.logShare).setOnClickListener {
-            offerFile(Exports.adapterLog(this, ObdSession.fullLog(), ObdSession.state.value), "OBD2 Reader adapter log")
+            lifecycleScope.launch {
+                makeFile { Exports.adapterLog(this@MainActivity, ObdSession.fullLog(), ObdSession.state.value) }?.let { offerFile(it, "OBD2 Reader adapter log") }
+            }
         }
         shareReportBtn = findViewById(R.id.shareReportButton)
         shareReportBtn.setOnClickListener {
@@ -531,7 +533,8 @@ open class MainActivity : AppCompatActivity() {
                 if (ObdSession.state.value.isConnected && ObdSession.state.value.cleared == null) {
                     try { ObdSession.readClearedCheck() } catch (e: CancellationException) { throw e } catch (ignored: Exception) { }
                 }
-                offerFile(Exports.codeReport(this@MainActivity, ObdSession.state.value, savedCar()?.label), "OBD2 Reader trouble code report")
+                val car = savedCar()?.label
+                makeFile { Exports.codeReport(this@MainActivity, ObdSession.state.value, car) }?.let { offerFile(it, "OBD2 Reader trouble code report") }
             }
         }
         findViewById<MaterialSwitch>(R.id.reconnectSwitch).apply {
@@ -665,6 +668,7 @@ open class MainActivity : AppCompatActivity() {
                         }
                 }
                 launch { LogRecorder.active.collect { renderRecording(it) } }
+                launch { LogRecorder.problem.collect { showRecordingProblem(it) } }
                 launch { DriveScorer.results.collect { renderScore() } }
                 launch { DriveScorer.topSpeed.collect { showTopSpeed(it) } }
                 launch { com.obdreader.app.session.PhoneMotion.status.collect { showMotionStatus(it) } }
@@ -810,7 +814,7 @@ open class MainActivity : AppCompatActivity() {
     }
 
     /** A device in the Bluetooth list, and how to talk to it. */
-    internal class Found(val device: BluetoothDevice, val name: String, var ble: Boolean, val paired: Boolean)
+    internal class Found(val device: BluetoothDevice, val name: String, val ble: Boolean)
 
     // ---------- Session ----------
 
@@ -913,6 +917,11 @@ open class MainActivity : AppCompatActivity() {
             // How the demo car answers a code read ("failed", "light_off", "two_modules"; anything else: as usual).
             intent?.getStringExtra("demo_codes")?.let {
                 com.obdreader.app.obd.DemoTestHooks.codes = it; intent.removeExtra("demo_codes")
+            }
+            // The phone's storage "fills up" a few seconds into the next recorded drive.
+            if (intent?.hasExtra("demo_storage_full") == true) {
+                LogRecorder.pretendFull = intent.getBooleanExtra("demo_storage_full", false)
+                intent.removeExtra("demo_storage_full")
             }
             if (intent?.hasExtra("compass_none") == true) {
                 com.obdreader.app.obd.DemoTestHooks.noHeading = intent.getBooleanExtra("compass_none", false)

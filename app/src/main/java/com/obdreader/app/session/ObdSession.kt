@@ -198,6 +198,10 @@ object ObdSession {
     @Volatile
     var focus: Set<String> = emptySet()
 
+    /** What the performance timer is doing, so live polling keeps the speed coming without a gap ([PollPace.timedRound]). */
+    @Volatile
+    var timedRun = PollPace.TimedRun.OFF
+
     /**
      * What is showing live readings right now: the phone screen, the Android Auto screen. With
      * none, and no drive being recorded, live data eases off ([PollPace]) instead of running flat
@@ -229,6 +233,9 @@ object ObdSession {
         val isDemo = t is DemoTransport || t is ReplayTransport
         // "Record car replies": only a real car's, and kept across automatic reconnects.
         val recorder = if (!isDemo && AppPrefs.recordReplies(prefs)) ReplyRecorder() else null
+        // Whose recording it is, noted now: switching cars disconnects, and by the time it's saved another is chosen.
+        val recordedCar = AppPrefs.savedCar(prefs)?.label
+        val recordedVins = Exports.knownVins(app, null)
         _log.value = emptyList()
         _codeLog.value = emptyList()
         _state.value = State(
@@ -300,9 +307,9 @@ object ObdSession {
                 }
             } finally {
                 if (recorder != null) {
-                    val vin = _state.value.vin
+                    val vins = (recordedVins + Exports.knownVins(app, _state.value.vin)).distinct()
                     scope.launch(Dispatchers.IO) {
-                        try { ReplyRecordings.save(app, recorder, vin) } catch (e: Exception) { android.util.Log.w("OBD2Replies", "Couldn't save the recording", e) }
+                        try { ReplyRecordings.save(app, recorder, recordedCar ?: AppPrefs.savedCar(prefs)?.label, vins) } catch (e: Exception) { android.util.Log.w("OBD2Replies", "Couldn't save the recording", e) }
                     }
                 }
                 if (isCurrent()) {
@@ -375,6 +382,7 @@ object ObdSession {
         // Maker readings this car can graph or show in a readout (the transmission temperature, Gearbox temp).
         makerTries = com.obdreader.app.obd.MakerLive.forCar(carMake(appContext), carModel(appContext), carYear(appContext)).associate { (l, tries) -> l.key to tries }
         makerFound.clear(); makerProbes.clear(); makerLastMs.clear()
+        customRoutes.clear()
         chargingWatch.reset()
         batteryWatch.reset()
         // Boost comes from manifold pressure less the outside air pressure, when the car gives it.
@@ -638,18 +646,17 @@ object ObdSession {
         }
         val protocol = _state.value.protocolCode
         val probes = CarCoverage.enhancedFor(carMake(context), AppPrefs.savedCar(AppPrefs.of(context))?.model, protocol)
-        val answers = mutableListOf<Pair<CarCoverage.Enhanced, String?>>()
-        var header: String? = null
-        try {
-            for (p in probes) {
-                if (p.header != null && p.header != header) { c.command("ATSH ${p.header}"); header = p.header }
-                val lines = try { c.command(p.request, 2000) } catch (e: AdapterTimeoutException) { emptyList() }
-                val data = if (ElmParser.errorIn(lines) == null) ElmParser.extractData(lines, "62" + p.request.substring(2)) else null
-                answers += p to data?.joinToString(" ") { String.format(Locale.US, "%02X", it) }
+        // Each one points the adapter at its module and back in one go, so a live reading in between
+        // never goes to the wrong module. With no usual address to go back to, the adapter isn't moved.
+        val usual = CarCoverage.defaultHeader(protocol)
+        val answers = probes.map { p ->
+            val lines = when {
+                p.header == null -> c.sequence(listOf(p.request to 2000L)).last()
+                usual == null -> emptyList()
+                else -> c.sequence(listOf("ATSH ${p.header}" to 1500L, p.request to 2000L), listOf("ATSH $usual")).last()
             }
-        } finally {
-            // Back to the usual header for live data.
-            if (header != null) CarCoverage.defaultHeader(protocol)?.let { try { c.command("ATSH $it") } catch (ignored: Exception) {} }
+            val data = if (ElmParser.errorIn(lines) == null) ElmParser.extractData(lines, "62" + p.request.substring(2)) else null
+            p to data?.joinToString(" ") { String.format(Locale.US, "%02X", it) }
         }
         return Scan(supported, answers, battery)
     }
@@ -992,14 +999,22 @@ object ObdSession {
         return out
     }
 
+    /** How each module custom readings ask was last reached on this connection, by its address. */
+    private val customRoutes = java.util.concurrent.ConcurrentHashMap<String, ModuleScan.Route>()
+
     /** One custom reading's value now, or null when the car didn't give one. */
     suspend fun readCustom(r: com.obdreader.app.obd.CustomReading): Double? {
         val c = client ?: throw IOException("Not connected")
-        val back = if (r.header == null) emptyList() else listOfNotNull(CarCoverage.defaultHeader(_state.value.protocolCode)?.let { "ATSH $it" })
-        val cmds = listOfNotNull(r.header?.let { "ATSH $it" to 1500L }, r.request to 3000L)
-        val lines = c.sequence(cmds, back).last()
-        if (ElmParser.errorIn(lines) != null) return null
-        return ElmParser.extractData(lines, r.replyHeader)?.let { r.value(it) }
+        val key = r.header.orEmpty()
+        val routes = customRoutes[key]?.let { listOf(it) } ?: ModuleScan.routesTo(r.header, carMake(appContext), _state.value.protocolCode)
+        for (route in routes) {
+            val lines = c.sequence(route.point.map { it to 1500L } + (r.request to 3000L), route.back).last()
+            if (ElmParser.errorIn(lines) != null) continue
+            val data = ElmParser.extractData(lines, r.replyHeader) ?: continue
+            customRoutes[key] = route
+            return r.value(data)
+        }
+        return null
     }
 
     suspend fun readVin(): String? {
@@ -1057,7 +1072,10 @@ object ObdSession {
                 val n = minOf(if (reads.multi) ElmClient.MAX_MULTI_PIDS else 1, extras.size)
                 (0 until n).map { extras[(nextExtra + it) % extras.size] }.also { nextExtra = (nextExtra + n) % extras.size }
             }
-            val wanted = pids.filter { p ->
+            // A run being timed on a car that answers one reading at a time: the speed every round.
+            val timing = timedRun
+            val timedRound = if (timing != PollPace.TimedRun.OFF && !reads.multi) PollPace.timedRound(pids + extras, cycle) else null
+            val wanted = timedRound ?: pids.filter { p ->
                 when {
                     focused.isNotEmpty() -> p.hex in focused || cycle % 10 == 0
                     else -> p.fast || slowTurn
@@ -1077,7 +1095,7 @@ object ObdSession {
             val asked = values.size
             // Maker readings on screen (Gearbox temp), every couple of seconds. They're
             // left out of the ignition-off check, like the extra readings: a car may never answer them.
-            values.putAll(readMakerLive(focused))
+            if (timedRound == null && timing != PollPace.TimedRun.RUNNING) values.putAll(readMakerLive(focused))
             // Stand-in readings take the place of the dashboard reading they stand in for.
             standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
             // A reading the car didn't answer keeps its last value for a couple of tries (one missed
@@ -1134,7 +1152,8 @@ object ObdSession {
                 _state.update { it.copy(batteryCheck = result) }
             }
 
-            if (SystemClock.elapsedRealtime() >= nextCodeCheck) {
+            // The check can take seconds on older cars, so it waits for a timed run to finish (a minute at most).
+            if (SystemClock.elapsedRealtime() >= nextCodeCheck && timing != PollPace.TimedRun.RUNNING) {
                 nextCodeCheck = SystemClock.elapsedRealtime() + CODE_CHECK_MS
                 try {
                     val before = _state.value.codes

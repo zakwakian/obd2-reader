@@ -38,35 +38,50 @@ import kotlinx.coroutines.withContext
  * Says "Reading the drive…" if reading takes more than a moment (a long drive), so the tap
  * doesn't seem to have done nothing. Call what it returns once the reading is done.
  */
-internal fun MainActivity.readingNotice(): () -> Unit {
+internal fun MainActivity.readingNotice(text: String = "Reading the drive…"): () -> Unit {
     var shown: Toast? = null
     val job = lifecycleScope.launch {
         kotlinx.coroutines.delay(300)
-        shown = Toast.makeText(this@readingNotice, "Reading the drive…", Toast.LENGTH_SHORT).also { it.show() }
+        shown = Toast.makeText(this@readingNotice, text, Toast.LENGTH_SHORT).also { it.show() }
     }
     return { job.cancel(); shown?.cancel() }
 }
 /**
  * A picture of the drive in this style, for Shorts, TikTok, Reels or an Instagram post. The
  * route is read from the drive's recording in the background first: a long drive's file can be
- * several megabytes, too slow to read while the screen waits.
+ * several megabytes, too slow to read while the screen waits. The picture is drawn there too.
  */
 internal fun MainActivity.shareDriveCard(trip: TripSummary) {
     if (readingDrive) return
     readingDrive = true
     lifecycleScope.launch {
         val done = readingNotice()
-        val route = try { withContext(Dispatchers.IO) { routeFor(trip) } } finally { readingDrive = false; done() }
-        showDriveCard(trip, route)
+        val card = shareScore(trip)
+        val roast = com.obdreader.app.obd.Roast.line(card, trip.startedAt)
+        val (route, first) = try {
+            val route = withContext(Dispatchers.IO) { routeFor(trip) }
+            route to drawCard(trip, card, DriveCardRenderer.Format.STORY, route, roast, hideRoast = true)
+        } finally { readingDrive = false; done() }
+        if (first == null) toast(getString(R.string.picture_failed)) else showDriveCard(trip, route, card, roast, first)
     }
 }
-internal fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.app.obd.Route?) {
+/** The drive card, drawn away from the screen's thread; null when the phone hasn't the memory for it. */
+private suspend fun MainActivity.drawCard(
+    trip: TripSummary, card: com.obdreader.app.obd.ShareScore, format: DriveCardRenderer.Format, route: com.obdreader.app.obd.Route?, roast: String, hideRoast: Boolean,
+): android.graphics.Bitmap? {
+    val renderer = DriveCardRenderer(this) // reads the style's colours and fonts, so it's made here
+    val car = cardCar(trip)
+    return withContext(Dispatchers.Default) {
+        try { renderer.render(trip, card, car, format, route, roast, hideRoast) } catch (e: OutOfMemoryError) { null }
+    }
+}
+/** The card's preview with its shapes to choose from; [first] is the first shape, already drawn. */
+private fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.app.obd.Route?, card: com.obdreader.app.obd.ShareScore, roast: String, first: android.graphics.Bitmap) {
     val formats = DriveCardRenderer.Format.values()
-    val card = shareScore(trip)
-    val roast = com.obdreader.app.obd.Roast.line(card, trip.startedAt)
     android.util.Log.i("OBD2Share", "drive card: route of ${route?.points?.size ?: 0} points")
     var format = DriveCardRenderer.Format.STORY
     var preview: android.graphics.Bitmap? = null
+    var drawing: kotlinx.coroutines.Job? = null
     val pad = dp(20f).toInt()
     val image = android.widget.ImageView(this).apply {
         adjustViewBounds = true
@@ -81,12 +96,17 @@ internal fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.
         gravity = Gravity.CENTER; setPadding(0, dp(6f).toInt(), 0, dp(10f).toInt())
     }
     // The card as it'll look, drawn again whenever the shape changes. The roast's space stays blank.
+    fun put(bmp: android.graphics.Bitmap) {
+        image.setImageBitmap(bmp); preview?.recycle(); preview = bmp
+    }
     fun show(f: DriveCardRenderer.Format) {
         format = f
-        image.setImageDrawable(null); preview?.recycle()
-        preview = DriveCardRenderer(this).render(trip, card, cardCar(trip), f, route, roast, hideRoast = true)
-        image.setImageBitmap(preview)
         use.text = f.label.substringAfter(") ").replaceFirstChar { it.uppercase() }
+        drawing?.cancel()
+        drawing = lifecycleScope.launch {
+            // The shape before stays up until this one is drawn.
+            drawCard(trip, card, f, route, roast, hideRoast = true)?.let { put(it) } ?: toast(getString(R.string.picture_failed))
+        }
     }
     val group = com.google.android.material.button.MaterialButtonToggleGroup(this).apply {
         isSingleSelection = true; isSelectionRequired = true
@@ -106,13 +126,14 @@ internal fun MainActivity.showDriveCard(trip: TripSummary, route: com.obdreader.
         addView(use, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
-    show(format)
+    put(first)
+    use.text = format.label.substringAfter(") ").replaceFirstChar { it.uppercase() }
     MaterialAlertDialogBuilder(this)
         .setTitle(R.string.share_picture)
         .setView(androidx.core.widget.NestedScrollView(this).apply { addView(body) })
         .setPositiveButton(R.string.share_preview_share) { _, _ -> sendDriveCard(trip, card, format, route, roast) }
         .setNegativeButton("Cancel", null)
-        .setOnDismissListener { image.setImageDrawable(null); preview?.recycle(); preview = null }
+        .setOnDismissListener { drawing?.cancel(); image.setImageDrawable(null); preview?.recycle(); preview = null }
         .show()
 }
 /** The car a drive's share card names: the one it was driven in (see [com.obdreader.app.obd.DriveCars.forCard]). */
@@ -121,16 +142,32 @@ internal fun MainActivity.cardCar(trip: TripSummary): String? =
 /** Race telemetry shares the Racing score; every other layout the average of Everyday and Efficiency. */
 internal fun MainActivity.shareScore(trip: TripSummary) = com.obdreader.app.obd.ShareScore.of(trip.scores, dashLayout() == com.obdreader.app.ui.DashLayout.TELEMETRY)
 internal fun MainActivity.sendDriveCard(trip: TripSummary, card: com.obdreader.app.obd.ShareScore, format: DriveCardRenderer.Format, route: com.obdreader.app.obd.Route?, roast: String) {
-    val bmp = DriveCardRenderer(this).render(trip, card, cardCar(trip), format, route, roast)
+    if (readingDrive) return
+    readingDrive = true
     val name = "OBD2Reader_drive_" + java.text.SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(java.util.Date(trip.startedAt)) + "_${format.name.lowercase(Locale.US)}.png"
-    val file = Exports.exportFile(this, name)
-    file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-    bmp.recycle()
-    Exports.saveToPictures(this, file)
     // The post's text: just the score and the tag. The line on the card stays on the card.
     val score = card.score
     val text = listOfNotNull(score?.let { "My drive: $it/100 ${card.kind.label.lowercase(Locale.getDefault())} score." }, "#OBD2Reader").joinToString(" ")
-    Exports.share(this, file, "image/png", "My drive", text = text)
+    lifecycleScope.launch {
+        val done = readingNotice(getString(R.string.making_picture))
+        val file = try {
+            val bmp = drawCard(trip, card, format, route, roast, hideRoast = false)
+            if (bmp == null) { toast(getString(R.string.picture_failed)); return@launch }
+            makeFile {
+                Exports.exportFile(this@sendDriveCard, name).also { f ->
+                    // Android says false, rather than why, when the picture couldn't be written.
+                    val saved = try { f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } } finally { bmp.recycle() }
+                    if (!saved) {
+                        val full = com.obdreader.app.obd.StorageFull.isFull(null, f.parentFile?.usableSpace)
+                        f.delete()
+                        throw IOException(if (full) "No space left for the picture" else "the picture wasn't written")
+                    }
+                    Exports.saveToPictures(this@sendDriveCard, f)
+                }
+            }
+        } finally { readingDrive = false; done() }
+        if (file != null) Exports.share(this@sendDriveCard, file, "image/png", "My drive", text = text)
+    }
 }
 /**
  * Same route as before? When [trip] was recorded with its route and an earlier recorded drive

@@ -127,4 +127,43 @@ class OtherNetworksTest {
         assertTrue("713" in ModuleScan.sweepsFor("Audi", false).single().requests)
         assertTrue("18DA28F1" in ModuleScan.sweepsFor("Honda", false).first { it.is29Bit }.requests)
     }
+
+    // ---------- Custom readings: reaching the module and hearing its answer ----------
+
+    private fun listensTo(header: String, make: String?, protocol: String) =
+        ModuleScan.routesTo(header, make, protocol).first().point.firstOrNull { it.startsWith("ATCRA") }
+
+    @Test fun customReadingsListenToTheModuleAsked() {
+        assertEquals("ATCRA 7B8", listensTo("7B0", "Toyota", "6"))
+        assertEquals("ATCRA 760", listensTo("740", "Nissan", "6"))
+        assertEquals("ATCRA 77D", listensTo("713", "Volkswagen", "6"))
+        assertEquals("ATCRA 641", listensTo("241", "Holden", "6"))
+        assertEquals("ATCRA 4C7", listensTo("747", "Jeep", "6"))
+        // The engine and gearbox computers answer 8 higher on every make.
+        for (make in listOf("Holden", "Jeep", "Nissan", "Honda", null)) assertEquals("ATCRA 7E9", listensTo("7E1", make, "8"))
+        assertEquals("ATCRA 18DAF128", listensTo("18DA28F1", "Honda", "7"))
+        assertEquals("ATCRA 18DAF110", listensTo("DA10F1", "Honda", "7"))
+    }
+
+    @Test fun customReadingsPutTheAdapterBack() {
+        for (p in listOf("6", "8", "7", "9")) for (h in listOf("7B0", "18DA28F1", "14DA18F1", "DA10F1")) for (r in ModuleScan.routesTo(h, "Toyota", p)) {
+            assertEquals("$h on $p", "ATSH ${CarCoverage.defaultHeader(p)}", r.back.last { it.startsWith("ATSH") })
+            if (r.point.any { it.startsWith("ATCRA") }) assertTrue("ATCRA" in r.back)
+            if (r.point.any { it.startsWith("ATSP") }) assertTrue(r.back.last().startsWith("ATSP$p"))
+            if (r.point.any { it == "ATCP 14" }) assertTrue("ATCP 18" in r.back)
+            assertTrue((r.point + r.back).all { ReadOnlyGuard.isAllowed(it) })
+        }
+    }
+
+    @Test fun olderCarsAndNoAddressAreAskedAsBefore() {
+        assertEquals(listOf(ModuleScan.Route(emptyList(), emptyList())), ModuleScan.routesTo(null, "Ford", "6"))
+        assertEquals(listOf(ModuleScan.Route(listOf("ATSH C410F1"), listOf("ATSH 616AF1"))), ModuleScan.routesTo("C410F1", "Ford", "1"))
+        // The old way is still tried last on CAN, for a module that answers from an unexpected address.
+        assertEquals(ModuleScan.Route(listOf("ATSH 7B0"), listOf("ATSH 7DF")), ModuleScan.routesTo("7B0", "Toyota", "6").last())
+    }
+
+    @Test fun airbagsAreRefusedWithAnyPriority() {
+        for (h in listOf("18DA53F1", "14DA53F1", "DA53F1", "18DA53F9", "737", "7D2")) assertTrue(h, ModuleScan.isAirbagAddress(h))
+        for (h in listOf("18DA10F1", "7E0", "DA10F1")) assertFalse(h, ModuleScan.isAirbagAddress(h))
+    }
 }

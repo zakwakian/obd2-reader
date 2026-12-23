@@ -66,7 +66,7 @@ class PerformanceTimer {
         if (dt <= 0) return state
         when (state) {
             is State.Staging, State.Ready -> stage(timeMs, speed, prevT, prevV)
-            is State.Running -> {
+            is State.Running -> if (timeMs - prevT > MAX_GAP_MS) state = State.Aborted(GAP) else {
                 // Distance: average speed over the gap.
                 val before = metres
                 metres += (prevV + speed) / 2 / 3.6 * dt
@@ -97,6 +97,7 @@ class PerformanceTimer {
         if (from != null) {
             if (speed < from) { state = if (speed < from - 5) State.Ready else state; return }
             if (state == State.Ready && prevT >= 0 && prevV < from) {
+                if (timeMs - prevT > MAX_GAP_MS) { state = State.Aborted(GAP); return }
                 startT = cross(prevT, prevV, timeMs, speed, from); metres = 0.0
                 state = State.Running(timeMs / 1000.0 - startT, 0.0)
             }
@@ -109,6 +110,8 @@ class PerformanceTimer {
         }
         stoppedSince = null
         if (state == State.Ready && prevT >= 0) {
+            // The car moved off somewhere in a long gap, so the start isn't known.
+            if (timeMs - prevT > MAX_GAP_MS) { state = State.Aborted(GAP); return }
             // Moving off: the run started at the last moment the car was still.
             startT = prevT / 1000.0
             metres = (prevV + speed) / 2 / 3.6 * ((timeMs - prevT) / 1000.0)
@@ -131,6 +134,13 @@ class PerformanceTimer {
     companion object {
         const val QUARTER_MILE = 402.336
         const val MAX_RUN_S = 60.0
+
+        /**
+         * The longest wait between two speed readings during a run. Past it the time would be a guess
+         * (a 2.4-second gap at the start made a true 8.0 s run 8.2 s), so the run doesn't count.
+         */
+        const val MAX_GAP_MS = 1500L
+        private const val GAP = "The car's speed readings paused, so the time wouldn't be right"
 
         /** Results saved as one line: "mode:seconds:trap:time" joined by ";". */
         fun encode(results: List<Result>): String =

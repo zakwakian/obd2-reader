@@ -214,8 +214,10 @@ internal fun MainActivity.recordingActions(file: java.io.File, parent: BottomShe
         buttons += getString(R.string.replies_share) to {
             sheet.dismiss()
             // Shared from the exports folder (the one the file provider serves), never from the recordings folder itself.
-            val copy = try { Exports.exportFile(this, "OBD2Reader_" + file.name).also { file.copyTo(it, overwrite = true) } } catch (e: Exception) { null }
-            if (copy == null) toast(getString(R.string.file_save_failed)) else offerFile(copy, "OBD2 Reader recording")
+            lifecycleScope.launch {
+                makeFile { Exports.exportFile(this@recordingActions, "OBD2Reader_" + file.name).also { file.copyTo(it, overwrite = true) } }
+                    ?.let { offerFile(it, "OBD2 Reader recording") }
+            }
         }
         sheetStackedButtons(body, buttons, getString(R.string.history_delete) to {
             MaterialAlertDialogBuilder(this)

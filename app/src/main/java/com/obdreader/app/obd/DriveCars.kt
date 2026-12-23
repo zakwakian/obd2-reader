@@ -52,6 +52,16 @@ object DriveCars {
     fun filter(trips: List<TripSummary>, key: String?, garage: CarProfiles.Garage): List<TripSummary> =
         if (key == null) trips else trips.filter { keyOf(it, garage) == key }
 
+    /**
+     * The car (id and name) a drive is saved under when it ends: the one that was chosen when it began
+     * ([id], [name]), even if another has been chosen since, with its name as it is now. A drive that
+     * began before any car was chosen goes under the one chosen by the end. Nulls when there's none.
+     */
+    fun atEnd(id: String?, name: String?, garage: CarProfiles.Garage): Pair<String?, String?> {
+        val label = if (id == null) garage.current?.car?.label else garage.cars.firstOrNull { it.id == id }?.car?.label ?: name
+        return if (label == null) null to null else (id ?: garage.active) to label
+    }
+
     /** Whether the row of cars is worth showing: the drives cover two cars or more. */
     fun showRow(cars: List<Car>): Boolean = cars.size >= 2
 

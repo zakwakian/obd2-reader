@@ -16,6 +16,7 @@ import com.obdreader.app.MainActivity.Companion.PREF_PERF_HISTORY
 import com.obdreader.app.MainActivity.Companion.PREF_PERF_MODE
 import com.obdreader.app.MainActivity.Companion.SPEED_KEY
 import com.obdreader.app.obd.PerformanceTimer
+import com.obdreader.app.obd.PollPace
 import com.obdreader.app.obd.Units
 import com.obdreader.app.session.ObdSession
 import com.obdreader.app.ui.applyTitleFonts
@@ -103,6 +104,12 @@ internal fun MainActivity.showPerformance() {
     var readyAt = 0L
     var shownDone = false
     fun show(s: PerformanceTimer.State) {
+        // While a run is on, live polling keeps the speed coming without a pause.
+        ObdSession.timedRun = when (s) {
+            PerformanceTimer.State.Ready -> PollPace.TimedRun.READY
+            is PerformanceTimer.State.Running -> PollPace.TimedRun.RUNNING
+            else -> PollPace.TimedRun.OFF
+        }
         when (s) {
             is PerformanceTimer.State.Staging -> { big.text = "—"; status.text = if (ObdSession.state.value.isConnected) s.message else getString(R.string.perf_connect); again.visibility = View.GONE }
             PerformanceTimer.State.Ready -> {
@@ -144,6 +151,7 @@ internal fun MainActivity.showPerformance() {
         launch { ObdSession.samples.collect { if (it.key == SPEED_KEY) show(timer.update(it.timeMs, it.value)) } }
         launch { while (true) { kotlinx.coroutines.delay(100); if (timer.state is PerformanceTimer.State.Ready || timer.state is PerformanceTimer.State.Staging) show(timer.state) } }
     }
+    job.invokeOnCompletion { ObdSession.timedRun = PollPace.TimedRun.OFF }
     sheet.setOnDismissListener { job.cancel() }
     body.applyTitleFonts()
     sheet.setContentView(androidx.core.widget.NestedScrollView(this).apply { addView(body) })

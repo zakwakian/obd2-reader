@@ -15,6 +15,20 @@ object PollPace {
     /** With nobody watching and nothing recording: about five rounds a second. */
     const val UNWATCHED_ROUND_MS = 200L
 
+    /** What a performance timer is doing: nothing, ready for the car to move, or timing a run. */
+    enum class TimedRun { OFF, READY, RUNNING }
+
+    /**
+     * What to ask for in one round while a run is timed on a car that answers one reading at a time:
+     * the speed, plus one other in turn. A full round takes such a car seconds, which would leave a
+     * hole in the run, and this way the other readings still come round. Null when [pids] has no speed.
+     */
+    fun timedRound(pids: List<Pid>, round: Int): List<Pid>? {
+        val speed = pids.firstOrNull { it.number == Pids.SPEED } ?: return null
+        val others = pids.filter { it != speed }
+        return listOf(speed) + listOfNotNull(if (others.isEmpty()) null else others[Math.floorMod(round, others.size)])
+    }
+
     /**
      * The rest after a round that took [roundMs]. [focused]: a tab is showing chosen readings.
      * [watched]: something is on screen (phone, car or floating window). [recording]: a drive is

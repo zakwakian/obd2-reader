@@ -2,6 +2,14 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.38 (24 December 2026)
+- **A full phone no longer closes the app.** If the phone's storage filled up while you were recording a drive, the app could close. Now the recording stops, the drive up to then is kept, and the app tells you the storage is full. Sharing a drive card, car scan, code report or adapter log says so too.
+- **Drives stay with the car you drove.** If you switched to another of your cars while still connected, the drive that had just ended was usually saved under the new one. It's now saved under the car it was driven in, and so is a recording of your car's replies.
+- **Fairer performance timers.** If the car's speed readings pause during a run, the time could be a little out without the app saying so. A run with a pause of more than a second and a half no longer counts, and the app asks you to go again. To keep that rare, it leaves the regular trouble-code check until the run is over, and on older cars it asks for the speed every time instead of every reading.
+- **Custom readings from more modules.** When a custom reading has its own address, the app now also tells the adapter where that module answers from. Without that, modules such as the ABS or climate control could look as if they never answered.
+- **Smoother sharing.** The drive card is now drawn in the background, so the screen doesn't freeze while it's made.
+- **Smaller fixes.** Devices in the Bluetooth list no longer move while it's searching, so you can't tap the wrong one by accident: likely adapters come first, and other devices join below them after a few seconds. Disconnect works straight away while a Wi-Fi adapter is still connecting. The car scan on Fords and some Mazdas no longer mixes with live readings. An update that fails part way no longer leaves its files on the phone. The app copes better if Android won't let it run in the background, and if the phone runs low on memory while Android Auto is open.
+
 ## 2.5.37 (23 December 2026)
 - **Every computer's trouble codes.** On cars from about 2008 on, the engine and gearbox can both answer when the app asks for codes. If one of them had three or more, the app could miss the other's codes, or even show a code neither had sent. It now keeps each computer's answer apart, and if their answers arrive mixed together it asks again in a way that shows who sent each line.
 - **"No trouble codes" only when the car says so.** If the car didn't answer or the adapter reported an error, the app used to say there were no codes. It now tries once more, then tells you it couldn't read them, and keeps any codes from the last read listed below. While you drive, a missed answer no longer clears the codes on screen or marks them as gone in Code history. Older cars that stay silent when they have no codes show No codes reported.

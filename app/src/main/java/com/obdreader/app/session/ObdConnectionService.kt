@@ -41,12 +41,11 @@ class ObdConnectionService : Service() {
         super.onCreate()
         CrashCatcher.install(this)
         createChannel()
-        // Started with startForegroundService, this service must call startForeground: if it stops
-        // without doing so, Android closes the whole app ("did not then call startForeground"). So
-        // when the full type is refused (location needs its permission while the app is on screen),
+        // When the full type is refused (location needs its permission while the app is on screen),
         // it tries again as a plain connected-device service, which needs nothing more.
         if (!goForeground(foregroundType()) && (foregroundType() == plainType() || !goForeground(plainType()))) {
-            // Refused both ways. The connection still works while the app or Android Auto is open.
+            // Refused both ways. The connection still works while the app or Android Auto is open, and
+            // stopping here is safe when it was started the ordinary way (see [start]).
             stopSelf()
             return
         }
@@ -168,9 +167,22 @@ class ObdConnectionService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val ACTION_DISCONNECT = "com.obdreader.app.DISCONNECT"
 
+        /**
+         * Starts the service the ordinary way while Android allows it (the app is open, on the phone or
+         * in the car). startForegroundService is only for when it doesn't: that's a promise to go into
+         * the foreground, and Android closes the whole app if the service then stops without having
+         * been let ("did not then call startForeground").
+         */
         fun start(context: Context) {
+            val intent = Intent(context, ObdConnectionService::class.java)
             try {
-                ContextCompat.startForegroundService(context, Intent(context, ObdConnectionService::class.java))
+                context.startService(intent)
+                return
+            } catch (e: Exception) {
+                // The app is in the background.
+            }
+            try {
+                ContextCompat.startForegroundService(context, intent)
             } catch (e: Exception) {
                 // Android may refuse when the app is in the background (for example started from the car).
                 // The connection still works while the app stays open in Android Auto.

@@ -251,7 +251,8 @@ object ModuleScan {
     /** True for any make's known airbag address (11-bit, or 29-bit written in full or without its "18"). */
     fun isAirbagAddress(header: String): Boolean {
         val h = header.uppercase(Locale.US)
-        return h in AIRBAG_ANY || (h.length == 6 && "18$h" == AIRBAG_29BIT)
+        // A 29-bit address with any priority in front (GM's newer cars use 14), or none.
+        return h in AIRBAG_ANY || (h.length >= 6 && h.takeLast(6).startsWith("DA53"))
     }
 
     /**
@@ -448,6 +449,43 @@ object ModuleScan {
         if (m.is29Bit) listOf("ATCP ${m.request.substring(0, 2)}", "ATSH ${m.request.substring(2)}", "ATCRA ${m.reply}", "ATFCSH ${m.request}", "ATFCSD 300000", "ATFCSM 1")
         else listOf("ATSH ${m.request}", "ATCRA ${m.reply}", "ATFCSH ${m.request}", "ATFCSD 300000", "ATFCSM 1")
     fun pointBack(defaultHeader: String?): List<String> = listOfNotNull("ATFCSM 0", "ATCRA", defaultHeader?.let { "ATSH $it" })
+
+    /** One way of asking a module: the commands that point the adapter at it, and the ones that point it back. */
+    data class Route(val point: List<String>, val back: List<String>)
+
+    /**
+     * The ways to ask the module at [header] (null: the usual request to the engine computer), best
+     * first. On CAN the adapter has to be told which address the answer comes from, or it only
+     * listens for the engine and gearbox computers; that address follows the make ([Family]). The
+     * last way sets only the address to ask, for a module that answers from somewhere else.
+     */
+    fun routesTo(header: String?, make: String?, protocolCode: String?): List<Route> {
+        if (header == null) return listOf(Route(emptyList(), emptyList()))
+        val default = CarCoverage.defaultHeader(protocolCode)
+        val plain = Route(listOf("ATSH $header"), listOfNotNull(default?.let { "ATSH $it" }))
+        val car29 = protocolCode in setOf("7", "9")
+        val car11 = protocolCode in setOf("6", "8")
+        val h = if (header.length == 6 && car29) "18$header" else header
+        return when {
+            h.length == 3 && car11 -> {
+                val ask = h.toInt(16)
+                val offset = if (ask in 0x7E0..0x7E7) 8 else Family.of(make).offset
+                val reply = (ask + offset).takeIf { offset != 0 && it in 0..0x7FF } ?: (ask + 8)
+                if (reply > 0x7FF) listOf(plain) else listOf(Route(pointAt(Module("", h, hex3(reply))), pointBack(default)), plain)
+            }
+            h.length == 8 && (car29 || car11) -> {
+                val switch = if (car29) null else protocolSwitch(protocolCode)
+                // The adapter's usual 29-bit priority goes back before the car's own protocol does.
+                val priority = if (h.startsWith("18")) null else "ATCP 18"
+                val there = Route(
+                    listOfNotNull(switch?.first) + pointAt(Module("", h, EnhancedReadings.replyFor(h))),
+                    pointBack(default) + listOfNotNull(priority, switch?.second),
+                )
+                if (car29) listOf(there, plain) else listOf(there)
+            }
+            else -> listOf(plain)
+        }
+    }
 
     /**
      * When a 29-bit module is asked on a car that talks OBD2 on 11-bit addresses (Honda's do), the

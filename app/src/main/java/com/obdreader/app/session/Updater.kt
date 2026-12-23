@@ -147,8 +147,12 @@ object Updater {
                     }
                 }
             }
-            if (total > 0 && file.length() != total) { file.delete(); throw IOException("The download was incomplete") }
+            if (total > 0 && file.length() != total) throw IOException("The download was incomplete")
             file
+        } catch (e: Exception) {
+            // Part of an update is no use, and it takes up space the phone may have run out of.
+            file.delete()
+            throw e
         } finally { conn.disconnect() }
     }
 
@@ -270,16 +274,34 @@ object Updater {
             setAppPackageName(context.packageName)
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
+        dropUnfinished(installer)
         val id = installer.createSession(params)
-        installer.openSession(id).use { session ->
-            session.openWrite("OBD2Reader.apk", 0, apk.length()).use { out ->
-                apk.inputStream().use { it.copyTo(out) }
-                session.fsync(out)
+        try {
+            installer.openSession(id).use { session ->
+                session.openWrite("OBD2Reader.apk", 0, apk.length()).use { out ->
+                    apk.inputStream().use { it.copyTo(out) }
+                    session.fsync(out)
+                }
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                val pending = PendingIntent.getBroadcast(context, id, Intent(context, UpdateReceiver::class.java), flags)
+                session.commit(pending.intentSender)
             }
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            val pending = PendingIntent.getBroadcast(context, id, Intent(context, UpdateReceiver::class.java), flags)
-            session.commit(pending.intentSender)
+        } catch (e: Exception) {
+            // Android keeps an unfinished install, with its copy of the update, until it's told to drop it.
+            try { installer.abandonSession(id) } catch (ignored: Exception) { }
+            AppPrefs.of(context).edit().remove(UPDATING_TO).apply()
+            throw e
         }
+    }
+
+    /** Drops this app's installs that were never handed over (the app was closed part way). One waiting for an answer is left alone. */
+    private fun dropUnfinished(installer: PackageInstaller) {
+        if (Build.VERSION.SDK_INT < 29) return
+        try {
+            installer.mySessions.filter { !it.isCommitted }.forEach { s ->
+                try { installer.abandonSession(s.sessionId) } catch (ignored: Exception) { }
+            }
+        } catch (ignored: Exception) { }
     }
 }
 

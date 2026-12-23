@@ -211,10 +211,12 @@ internal fun MainActivity.makeOverlay(file: java.io.File, drive: DriveTrack, bac
             dialog.dismiss(); out.delete()
             throw e
         } catch (e: Exception) {
-            dialog.dismiss(); out.delete()
+            dialog.dismiss()
+            val full = storageFull(e) // checked before the unfinished video's space is given back
+            out.delete()
             MaterialAlertDialogBuilder(this@makeOverlay)
                 .setTitle("Couldn't make the video")
-                .setMessage("This phone's video encoder refused the job (${e.message ?: e.javaClass.simpleName}). Try the 720p size.")
+                .setMessage(if (full) getString(R.string.storage_full) else "This phone's video encoder refused the job (${e.message ?: e.javaClass.simpleName}). Try the 720p size.")
                 .setPositiveButton(R.string.done, null)
                 .show()
         } finally {
