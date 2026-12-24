@@ -32,7 +32,7 @@ jobs:
           name: tour-app
           path: OBD2Reader.apk
 
-  # Only the pictures of the Android Auto tiles: the full tour ran on the commit before (run 51590866702).
+  # Only the pictures of the Android Auto tiles: the full tour ran on the commit before (run 51590866702). Drawn again after the light styles' fix.
   tiles:
     needs: app
     runs-on: ubuntu-24.04

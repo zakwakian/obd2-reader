@@ -21,6 +21,7 @@ import com.obdreader.app.ui.RoundelView
 import com.obdreader.app.ui.ShiftLightsView
 import com.obdreader.app.ui.TowerRowView
 import com.obdreader.app.ui.dashLayout
+import com.obdreader.app.ui.themeColor
 import com.obdreader.app.ui.themeInt
 import kotlin.math.roundToInt
 
@@ -117,13 +118,13 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 val v = views.getOrPut(r.key) { CockpitRingView(c) } as CockpitRingView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedMax = speedMax; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm)
-                draw(v, dp(220f))
+                draw(v, dp(220f), ground = true)
             } else draw(tower(c, r), dp(190f))
             DashLayout.CYBERPUNK -> if (isSpeed) {
                 val v = views.getOrPut(r.key) { CyberHudView(c) } as CyberHudView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm); v.push(rpm)
-                draw(v, dp(260f))
+                draw(v, dp(260f), ground = true)
             } else {
                 val v = views.getOrPut(r.key) { CyberChipView(c, "", r.unit, r.decimals, r.min, r.max, r.warnAt) } as CyberChipView
                 v.labelOverride = ""
@@ -159,8 +160,8 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 val v = views.getOrPut(r.key) { com.obdreader.app.ui.HairlineDialView(c) } as com.obdreader.app.ui.HairlineDialView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm)
-                draw(v, dp(220f))
-            } else draw(tower(c, r), dp(190f))
+                draw(v, dp(220f), ground = true)
+            } else draw(tower(c, r), dp(190f), ground = true)
             DashLayout.ATOMIC -> if (isSpeed) {
                 val v = views.getOrPut(r.key) { com.obdreader.app.ui.AtomicDashView(c) } as com.obdreader.app.ui.AtomicDashView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
@@ -209,10 +210,23 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
     var lastPicture: Bitmap? = null
         private set
 
-    private fun draw(v: View, width: Float): CarIcon {
-        measure(v, width)
-        val bmp = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        v.draw(Canvas(bmp))
+    /**
+     * [v] as a picture. [ground]: a piece with nothing drawn behind it. In a light style its dark lettering
+     * would then sit straight on the car's own background, which may be dark in the day too, so it gets the
+     * style's background behind it, with a little space round it.
+     */
+    private fun draw(v: View, width: Float, ground: Boolean = false): CarIcon {
+        val backed = ground && context().themeInt(R.attr.obdIsLight, 0) != 0
+        val pad = if (backed) dp(10f) else 0f
+        measure(v, width - 2 * pad)
+        val bmp = Bitmap.createBitmap((v.width + 2 * pad).toInt().coerceAtLeast(1), (v.height + 2 * pad).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        if (backed) {
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = context().themeColor(R.attr.obdBg) }
+            canvas.drawRoundRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), dp(16f), dp(16f), paint)
+            canvas.translate(pad, pad)
+        }
+        v.draw(canvas)
         lastPicture = bmp
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
     }
