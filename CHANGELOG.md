@@ -3,7 +3,7 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.5.39 (24 December 2026)
-- **A calmer Add a graph list.** While the list was open in Graphs, the app wrote every reading's value again once a second, even if it hadn't changed. That was needless work for the phone, and could get in the way of screen readers such as TalkBack, mostly on older Android versions. Now only the values that change are updated. The readings themselves were always right.
+- **A calmer Add a graph list.** While the list was open in Graphs, the app wrote every reading's value again once a second, even if it hadn't changed. That was needless work for the phone, and could get in the way of screen readers such as TalkBack, mostly on older Android versions. Now only the values that change are updated. This didn't affect the readings themselves.
 
 ## 2.5.38 (24 December 2026)
 - **Full storage no longer closes the app.** If the phone's storage filled up while you were recording a drive, the app could close. Now the recording stops, the drive up to then is kept, and the app tells you the storage is full. Sharing a drive card, car scan, code report or adapter log says so too.
