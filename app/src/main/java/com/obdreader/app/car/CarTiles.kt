@@ -119,7 +119,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedMax = speedMax; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm)
                 draw(v, dp(220f), ground = true)
-            } else draw(tower(c, r), dp(190f))
+            } else draw(tower(c, r), dp(190f), ground = true, space = 0f) // its glass is see-through
             DashLayout.CYBERPUNK -> if (isSpeed) {
                 val v = views.getOrPut(r.key) { CyberHudView(c) } as CyberHudView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
@@ -190,11 +190,17 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
 
     private fun tower(c: Context, r: Reading): TowerRowView {
         val v = views.getOrPut(r.key) {
-            TowerRowView(c, "", r.unit, r.min.toDouble(), r.max.toDouble(), r.warnAt?.toDouble(), r.decimals,
-                com.obdreader.app.ui.Channels.forKey(r.key, c.getColor(android.R.color.white)))
+            TowerRowView(c, "", r.unit, r.min.toDouble(), r.max.toDouble(), r.warnAt?.toDouble(), r.decimals, traceColour(c, r.key))
         } as TowerRowView
         if (r.unsupported) v.setUnsupported() else v.setValue(r.value?.toDouble())
         return v
+    }
+
+    /** The colour of a reading's trace and side bar: dark enough to see on a light style's panels, as on the phone. */
+    private fun traceColour(c: Context, key: String): Int {
+        if (c.themeInt(R.attr.obdIsLight, 0) == 0) return com.obdreader.app.ui.Channels.forKey(key, c.getColor(android.R.color.white))
+        val panels = intArrayOf(c.themeColor(R.attr.obdBg), c.themeColor(R.attr.obdSurface), c.themeColor(R.attr.obdSurfaceHigh))
+        return com.obdreader.app.obd.Contrast.darkenTo(com.obdreader.app.ui.Channels.forKey(key, c.themeColor(R.attr.obdTextPrimary)), panels)
     }
 
     private fun measure(v: View, width: Float) {
@@ -211,13 +217,13 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         private set
 
     /**
-     * [v] as a picture. [ground]: a piece with nothing drawn behind it. In a light style its dark lettering
+     * [v] as a picture. [ground]: a piece with nothing solid drawn behind it. In a light style its dark lettering
      * would then sit straight on the car's own background, which may be dark in the day too, so it gets the
-     * style's background behind it, with a little space round it.
+     * style's background behind it, with a little [space] round it (none for a piece with a panel of its own).
      */
-    private fun draw(v: View, width: Float, ground: Boolean = false): CarIcon {
+    private fun draw(v: View, width: Float, ground: Boolean = false, space: Float = dp(10f)): CarIcon {
         val backed = ground && context().themeInt(R.attr.obdIsLight, 0) != 0
-        val pad = if (backed) dp(10f) else 0f
+        val pad = if (backed) space else 0f
         measure(v, width - 2 * pad)
         val bmp = Bitmap.createBitmap((v.width + 2 * pad).toInt().coerceAtLeast(1), (v.height + 2 * pad).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
