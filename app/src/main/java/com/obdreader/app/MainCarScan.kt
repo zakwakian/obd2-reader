@@ -214,7 +214,7 @@ internal fun MainActivity.batteryLines(scan: ObdSession.Scan): List<Pair<String,
 // ---------- Dashboard readouts ----------
 
 /** A picker line for an unconfirmed maker reading: its name, then Enhanced diagnostics' "unconfirmed" marking smaller and dimmer underneath. */
-private fun MainActivity.unconfirmedLabel(label: String): CharSequence {
+internal fun MainActivity.unconfirmedLabel(label: String): CharSequence {
     val mark = getString(R.string.unconfirmed)
     return android.text.SpannableStringBuilder("$label\n$mark").apply {
         val from = label.length + 1

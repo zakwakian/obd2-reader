@@ -985,6 +985,48 @@ gearbox_unconfirmed() {   # $1 demo car (make,year,model)
   alive || ok=0
   if [ $ok = 1 ]; then log "gearbox temp unconfirmed ($1): marked in Add a graph and the readout picker"; else log "gearbox temp unconfirmed ($1): FAILED"; FAIL=1; fi
 }
+# Gearbox temp and an extra standard reading as Android Auto tiles (2.5.40, issue #87): offered in the
+# picker, kept, and read for the car's screen alone, with neither on the phone's.
+gearbox_car_tile() {   # $1 demo car (make,year,model)  $2 the address and request it must answer at
+  local slug; slug=$(slug_of "$(echo "$1" | cut -d, -f1,3)")
+  local ok=1 got=0 found=0 i
+  app_front; tap_tab Dashboard; sleep 1; disconnect_app; close_trip || true
+  adb shell am force-stop $PKG; sleep 2
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car "$1" > /dev/null 2>&1; sleep 4
+  # Disconnected, so the screen is still and screen dumps work.
+  diag_top; adb logcat -c
+  if tap_scrolled "Android Auto readings" && tap_contains "Tile 4"; then
+    sleep 2
+    for i in $(seq 1 8); do
+      adb shell rm -f /sdcard/ui.xml
+      tap_text "Gearbox temp" > /dev/null && { got=1; break; }
+      [ -s "$OUT/ui.xml" ] || { sleep 2; continue; }
+      [ $i = 1 ] && shot "17i-car-tile-choices-$slug"
+      adb shell input swipe 540 1600 540 1100 300; sleep 1
+    done
+    sleep 1; shot "17j-car-tile-gearbox-$slug"
+    [ $got = 1 ] && tap_text "Save"; sleep 2
+    adb logcat -d -s OBD2Car:I > "$OUT/car-gearbox-$slug.txt" 2>/dev/null
+    grep -q "car readings: 05,SCVT," "$OUT/car-gearbox-$slug.txt" || { ok=0; echo "  (gearbox car tile $1: not chosen)" >> "$OUT/result.txt"; }
+  else ok=0; echo "  (gearbox car tile $1: picker not opened)" >> "$OUT/result.txt"; fi
+  # The phone stays on the Dashboard, which doesn't show it: nothing asks for it until the car's screen does.
+  tap_tab Dashboard; sleep 1; adb logcat -c
+  connect_demo || { ok=0; echo "  (gearbox car tile $1: no Demo car)" >> "$OUT/result.txt"; }
+  sleep 8
+  adb logcat -d -s OBD2Live:I | grep -q "maker reading SCVT" && { ok=0; echo "  (gearbox car tile $1: read with nothing showing it)" >> "$OUT/result.txt"; }
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es car_shows "0D,0C,05,SCVT" > /dev/null 2>&1
+  for i in $(seq 1 15); do
+    adb logcat -d -s OBD2Live:I > "$OUT/live-car-gearbox-$slug.txt" 2>/dev/null
+    grep -q "maker reading SCVT answered at $2" "$OUT/live-car-gearbox-$slug.txt" && { found=1; break; }; sleep 2
+  done
+  [ $found = 1 ] || { ok=0; echo "  (gearbox car tile $1: no answer at $2 logged)" >> "$OUT/result.txt"; }
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es car_shows none > /dev/null 2>&1; sleep 1
+  # The usual four again, as the steps after expect.
+  diag_top
+  tap_scrolled "Android Auto readings" && sleep 1 && tap_text "Reset" && sleep 1
+  alive || ok=0
+  if [ $ok = 1 ]; then log "gearbox temp in Android Auto ($1): chosen, and read for the car's screen"; else log "gearbox temp in Android Auto ($1): FAILED"; FAIL=1; fi
+}
 # Record drive on the Graphs tab in the 2.5.34 styles (George, 2.5.35: it went missing there):
 # connected to the demo car, it must show under Saved drives.
 graph_record_style() {   # $1 style
@@ -1120,6 +1162,7 @@ if adb shell dumpsys package $PKG 2>/dev/null | grep -m1 "pkgFlags=" | grep -q D
   enhanced_unconfirmed "Pit lane"; subaru_cvt_live "Pit lane"; enhanced_unconfirmed "Asphalt"; subaru_cvt_live "Asphalt"
   gearbox_live_make "Jeep,2020,Wrangler" "7E1 2204FE"; gearbox_live_make "Toyota,2020,Camry" "701 221627"
   gearbox_unconfirmed "DS,2020,DS7"
+  gearbox_car_tile "Chevrolet,2019,Malibu" "7E2 221940"
   car_switcher "Pit lane"; drives_by_car "Pit lane"; top_bar_360dp "Race telemetry"; car_switcher "Asphalt" add; drives_by_car "Asphalt"
   graph_record_style "Pit lane"; graph_record_style "Atomic gauges"; graph_record_style "Field unit"; graph_record_style "Field unit Mk II"
   # Asphalt again, as the rest of the tour expects.
@@ -2184,6 +2227,8 @@ if adb shell run-as $PKG ls > /dev/null 2>&1; then
   N=$(ls "$OUT/car" 2>/dev/null | wc -l)
   [ "$N" -ge 10 ] && log "Android Auto tiles: drawn in every style ($N sheets)" || { log "Android Auto tiles: FAILED ($N sheets: $(tail -1 "$OUT/car-tiles.txt" | cut -c1-120))"; FAIL=1; }
   # Android Auto closes the app when a screen's buttons break its rules (issue #84): every state's are tried.
+  CR=$(grep -o "readings: [0-9]* tiles OK" "$OUT/car-tiles.txt" | head -1)
+  [ -n "$CR" ] && log "Android Auto $CR" || { log "Android Auto readings: FAILED ($(grep -o "readings broken.*" "$OUT/car-tiles.txt" | head -1 | cut -c1-120))"; FAIL=1; }
   CB=$(grep -o "buttons: [0-9]* states OK" "$OUT/car-tiles.txt" | head -1)
   [ -n "$CB" ] && log "Android Auto $CB" || { log "Android Auto buttons: FAILED ($(grep -o "buttons broken.*" "$OUT/car-tiles.txt" | head -1 | cut -c1-120))"; FAIL=1; }
 fi

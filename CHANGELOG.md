@@ -2,6 +2,10 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.5.40 (25 December 2026)
+- **Gearbox temp in Android Auto.** The transmission fluid temperature can now be one of the four tiles you choose for the car's screen, on every make that already has it on Graphs and the Dashboard. Pick it under Diagnostics → Android Auto readings. While its tile is on the car's screen it's read every two seconds, whatever the phone is showing.
+- **Every other car reading too.** The Android Auto tiles now offer the same readings from the car as the Dashboard readouts, such as fuel trims, fuel rail pressure, exhaust and catalyst temperatures, torque and the odometer. A reading your car doesn't report says Not supported on its tile. The two g-force readings stay on the phone, as they only work with the phone fixed in a mount.
+
 ## 2.5.38 (24 December 2026)
 - **Full storage no longer closes the app.** If the phone's storage filled up while you were recording a drive, the app could close. Now the recording stops, the drive up to then is kept, and the app tells you the storage is full. Sharing a drive card, car scan, code report or adapter log says so too.
 - **Drives stay with the car you drove.** If you switched to another of your cars while still connected, the drive that had just ended was usually saved under the new one. It's now saved under the car it was driven in, and so is a recording of your car's replies.

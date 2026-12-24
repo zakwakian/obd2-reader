@@ -703,6 +703,7 @@ open class MainActivity : AppCompatActivity() {
         showPage(bottomNav.selectedItemId)
         if (savedInstanceState == null) handleWidgetConnect(intent)
         drawCarTilesIfAsked(intent)
+        carShowsIfAsked(intent)
         if (savedInstanceState == null) showCodesIfAsked(intent)
         if (savedInstanceState == null) showUpdateIfAsked(intent)
         com.obdreader.app.widget.ObdWidget.Feed.start(this)
@@ -835,6 +836,7 @@ open class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         drawCarTilesIfAsked(intent)
+        carShowsIfAsked(intent)
         showCodesIfAsked(intent)
         showUpdateIfAsked(intent)
         handleWidgetConnect(intent)
@@ -944,9 +946,19 @@ open class MainActivity : AppCompatActivity() {
             // The buttons first: drawing every style takes a couple of minutes.
             try { android.util.Log.i("OBD2CarTiles", "buttons: ${com.obdreader.app.car.CarButtons.check(applicationContext)} states OK") }
             catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "buttons broken: ${e.message}", e) }
+            try { android.util.Log.i("OBD2CarTiles", "readings: ${com.obdreader.app.car.DashboardScreen.checkTiles(applicationContext)} tiles OK") }
+            catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "readings broken: ${e.message}", e) }
             val files = try { com.obdreader.app.car.CarTiles.renderSamples(applicationContext) } catch (e: Throwable) { android.util.Log.w("OBD2CarTiles", "failed", e); emptyList() }
             android.util.Log.i("OBD2CarTiles", "drew ${files.size}: ${files.joinToString(" ") { it.name }}")
         }.start()
+    }
+
+    /** Debug builds: the test tour stands in for the car's screen showing the readings in "car_shows" ("SCVT,5C"), or stops ("none"). */
+    internal fun carShowsIfAsked(intent: Intent?) {
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        val keys = intent?.getStringExtra("car_shows") ?: return
+        intent.removeExtra("car_shows")
+        ObdSession.watching("car@test", keys != "none", keys.split(",").toSet())
     }
 
     internal var pipConnected: Boolean? = null

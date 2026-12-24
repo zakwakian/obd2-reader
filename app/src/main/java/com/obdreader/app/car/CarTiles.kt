@@ -264,6 +264,13 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     Reading("11", "%", 0, 0f, 100f, null, 22f, false),
                     Reading("2F", "%", 0, 0f, 100f, null, 64f, false),
                     Reading("VOLT", "V", 1, 11f, 15f, null, 14.1f, false),
+                    // A maker reading, and the widest and longest of the extra ones, as DashboardScreen makes them.
+                    Reading(com.obdreader.app.obd.MakerLive.TRANS_TEMP, "°C", 0, 0f, 140f, null, 82f, false),
+                    Reading("23", "kPa", 0, 0f, 200_000f, null, 145_000f, false),
+                    Reading("A6", "k km", 1, 0f, 500f, null, 184.5f, false),
+                    Reading("A2", "mg/stroke", 1, 0f, 100f, null, 21.4f, false),
+                    Reading("15", "V", 2, 0f, 1f, null, 0.72f, false),
+                    Reading(com.obdreader.app.obd.MakerLive.TRANS_TEMP + "?", "°C", 0, 0f, 140f, null, null, true),
                 )
                 // Push a few seconds of readings so the traces have something to show.
                 var icons = emptyList<CarIcon>()
@@ -274,11 +281,12 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     }
                     Thread.sleep(330)
                 }
-                // One sheet per style, laid out like the car's grid: three across, two down.
+                // One sheet per style, laid out like the car's grid, three across: the first two rows are a screen as it
+                // starts out, the rest are other readings that can be chosen.
                 val bmps = icons.mapNotNull { (it.icon?.let { ic -> drawableBitmap(context, ic) }) }
                 if (bmps.isEmpty()) continue
                 val cell = 420; val gap = 24
-                val sheet = Bitmap.createBitmap(cell * 3 + gap * 4, cell * 2 / 3 * 2 + gap * 3 + 80, Bitmap.Config.ARGB_8888)
+                val sheet = Bitmap.createBitmap(cell * 3 + gap * 4, (cell * 2 / 3 + gap + 40) * ((bmps.size + 2) / 3) + gap, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(sheet)
                 canvas.drawColor(if (night) 0xFF000000.toInt() else 0xFF202124.toInt())
                 bmps.forEachIndexed { i, b ->

@@ -207,11 +207,16 @@ object ObdSession {
      * none, and no drive being recorded, live data eases off ([PollPace]) instead of running flat
      * out for a screen nobody can see.
      */
-    private val viewers: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+    private val viewers = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
-    /** [who] started ([on]) or stopped showing live readings. */
-    fun watching(who: String, on: Boolean) {
-        if (on) viewers.add(who) else viewers.remove(who)
+    /**
+     * [who] started ([on]) or stopped showing live readings. [keys] are the readings on it, when it isn't
+     * one of the phone's tabs (those set [focus]): the Android Auto tiles. Only the ones that aren't read
+     * unless they're on screen make a difference (Gearbox temp and the extra standard readings); the
+     * rest keep their usual turns.
+     */
+    fun watching(who: String, on: Boolean, keys: Set<String> = emptySet()) {
+        if (on) viewers[who] = keys else viewers.remove(who)
     }
 
     /** Whether anything is showing live readings. */
@@ -382,6 +387,8 @@ object ObdSession {
         // Maker readings this car can graph or show in a readout (the transmission temperature, Gearbox temp).
         makerTries = com.obdreader.app.obd.MakerLive.forCar(carMake(appContext), carModel(appContext), carYear(appContext)).associate { (l, tries) -> l.key to tries }
         makerFound.clear(); makerProbes.clear(); makerLastMs.clear()
+        // One this car isn't known to have is never asked for: a tile still set to it says so.
+        val makerMissing = com.obdreader.app.obd.MakerLive.KEYS - makerTries.keys
         customRoutes.clear()
         chargingWatch.reset()
         batteryWatch.reset()
@@ -399,7 +406,7 @@ object ObdSession {
         val extrasMissing = Pids.extra.map { it.hex }.toSet() - extras.map { it.hex }.toSet()
         _state.update { s ->
             s.copy(
-                unsupported = Pids.dashboard.map { it.hex }.filter { it !in covered }.toSet() + boostMissing + extrasMissing,
+                unsupported = Pids.dashboard.map { it.hex }.filter { it !in covered }.toSet() + boostMissing + extrasMissing + makerMissing,
                 supported = supported, relabels = Pids.o2Relabels(supported),
             )
         }
@@ -1066,6 +1073,8 @@ object ObdSession {
             // A tab's chosen readings only matter while it's on screen: in the background every
             // reading takes its usual turn, so the drive's score and alerts still get their readings.
             val focused = if (seen) focus else emptySet()
+            // What the Android Auto tiles show. It's no focus: everything else keeps its pace.
+            val onCar = viewers.values.flatten().toSet()
             val slowTurn = cycle % 5 == 0
             val extraTurn = if (focused.isNotEmpty()) cycle % 10 == 0 else slowTurn
             val turnTaking = if (extras.isEmpty() || !extraTurn) emptyList() else {
@@ -1080,7 +1089,7 @@ object ObdSession {
                     focused.isNotEmpty() -> p.hex in focused || cycle % 10 == 0
                     else -> p.fast || slowTurn
                 }
-            } + extras.filter { it.hex in focused } + turnTaking.filter { it.hex !in focused }
+            } + PollPace.extrasNow(extras, turnTaking, focused, onCar, everyRound = reads.multi || slowTurn)
             var answered = 0
             val now = { SystemClock.elapsedRealtime() }
             val values = mutableMapOf<String, Double?>()
@@ -1095,7 +1104,7 @@ object ObdSession {
             val asked = values.size
             // Maker readings on screen (Gearbox temp), every couple of seconds. They're
             // left out of the ignition-off check, like the extra readings: a car may never answer them.
-            if (timedRound == null && timing != PollPace.TimedRun.RUNNING) values.putAll(readMakerLive(focused))
+            if (timedRound == null && timing != PollPace.TimedRun.RUNNING) values.putAll(readMakerLive(focused + onCar))
             // Stand-in readings take the place of the dashboard reading they stand in for.
             standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
             // A reading the car didn't answer keeps its last value for a couple of tries (one missed
@@ -1186,18 +1195,18 @@ object ObdSession {
     }
 
     /**
-     * The live maker readings in [focused] that are due ([com.obdreader.app.obd.MakerLive.EVERY_MS]),
+     * The live maker readings in [shown] (on the phone's screen or the car's) that are due ([com.obdreader.app.obd.MakerLive.EVERY_MS]),
      * by key: the value, or null when the car didn't answer. Until one of a reading's numbers has
      * answered, each turn tries them all, best known first, and after
      * [com.obdreader.app.obd.MakerLive.PROBES] tries with no answer the reading says N/A for the rest
      * of the connection. Each read points the adapter at the module and back, so nothing else changes.
      */
-    private suspend fun readMakerLive(focused: Set<String>): Map<String, Double?> {
-        if (makerTries.isEmpty() || focused.isEmpty()) return emptyMap()
+    private suspend fun readMakerLive(shown: Set<String>): Map<String, Double?> {
+        if (makerTries.isEmpty() || shown.isEmpty()) return emptyMap()
         val out = mutableMapOf<String, Double?>()
         for ((k, tries) in makerTries) {
             val t = SystemClock.elapsedRealtime()
-            if (k !in focused || k in _state.value.unsupported || t - (makerLastMs[k] ?: 0L) < com.obdreader.app.obd.MakerLive.EVERY_MS) continue
+            if (k !in shown || k in _state.value.unsupported || t - (makerLastMs[k] ?: 0L) < com.obdreader.app.obd.MakerLive.EVERY_MS) continue
             makerLastMs[k] = t
             val found = makerFound[k]
             val answer = readEnhanced(if (found != null) listOf(found) else tries).entries.firstOrNull { it.value != null }

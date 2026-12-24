@@ -30,6 +30,15 @@ object PollPace {
     }
 
     /**
+     * The extra standard readings (each a request the Dashboard doesn't need) to ask for this round:
+     * those in [focused] (the phone's tab) every round, those in [onCar] (the Android Auto tiles) when
+     * [everyRound] (a car that answers several at once; on others only on the slow turns, so the speed
+     * keeps up), and then [turnTaking], the ones whose turn it is.
+     */
+    fun extrasNow(extras: List<Pid>, turnTaking: List<Pid>, focused: Set<String>, onCar: Set<String>, everyRound: Boolean): List<Pid> =
+        (extras.filter { it.hex in focused || (everyRound && it.hex in onCar) } + turnTaking).distinctBy { it.hex }
+
+    /**
      * The rest after a round that took [roundMs]. [focused]: a tab is showing chosen readings.
      * [watched]: something is on screen (phone, car or floating window). [recording]: a drive is
      * being recorded to a file, which wants every reading.

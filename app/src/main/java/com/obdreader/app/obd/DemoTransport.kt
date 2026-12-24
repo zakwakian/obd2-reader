@@ -269,6 +269,8 @@ class DemoTransport(
             // A 2012 on Jeep, Ram, Chrysler or Dodge, and a 2018 on Toyota (the tour's Gearbox temp check on
             // other makes): the transmission fluid warming from 70 to 85 °C, each the way its car gives it.
             h == "7E1" && did == "04FE" -> String.format(Locale.US, "%02X", (70 + min(15.0, seconds() / 20)).toInt() + 40)
+            // The same on a Chevrolet (the tour's Android Auto check, with the car from issue #87).
+            h == "7E2" && did == "1940" -> String.format(Locale.US, "%02X", (70 + min(15.0, seconds() / 20)).toInt() + 40)
             h == "701" && did == "1627" -> two(((70 + min(15.0, seconds() / 20)) + 40).times(256).toInt())
             engine && did == "10AF" -> "82"
             engine && did == "3018" -> "7A"
