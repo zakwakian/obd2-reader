@@ -138,6 +138,12 @@ class DecalView(
         val v = if (unsupported) "N/A" else fmt(shownValue, decimals)
         valuePaint.color = if (hot) danger else text
         val baseline = if (wide) h - dp(20f) else dp(64f)
+        if (!wide) {
+            // A long number (fuel rail pressure, the odometer) shrinks so its unit still fits inside the slanted edge.
+            valuePaint.textSize = dp(32f)
+            val room = width - o * baseline / h - dp(8f) - (x - o * 0.25f) - (if (unsupported) 0f else unitPaint.measureText(unit) + dp(5f))
+            while (valuePaint.measureText(v) > room && valuePaint.textSize > dp(14f)) valuePaint.textSize -= dp(1f)
+        }
         canvas.drawText(v, x - o * 0.25f, baseline, valuePaint)
         if (!unsupported) canvas.drawText(unit, x - o * 0.25f + valuePaint.measureText(v) + dp(5f), baseline, unitPaint)
         if (!wide) {
