@@ -215,7 +215,8 @@ internal fun MainActivity.showAddGraph() {
     val values = mutableListOf<Pair<Channel, TextView>>()
     val ticker = object : Runnable {
         override fun run() {
-            values.forEach { (ch, v) -> v.text = graphValueText(ch) }
+            // Only values that changed, so the sheet stays quiet for screen readers.
+            values.forEach { (ch, v) -> v.setIfChanged(graphValueText(ch)) }
             graphChipGroup.postDelayed(this, 1000)
         }
     }
