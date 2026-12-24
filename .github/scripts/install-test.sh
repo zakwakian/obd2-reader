@@ -196,7 +196,7 @@ app_views() {
 view_center_bottom() {   # $1 view id, $2 scrolling page id
   for k in 1 2 3 4 5; do adb shell input swipe 540 2000 540 500 150; done; sleep 2
   app_views "$OUT/views.txt"
-  local XY
+  local XY WANT=$1
   XY=$(python3 - "$1" "$2" "$OUT/views.txt" <<'PY'
 import re, sys
 want, page, path = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -217,7 +217,14 @@ PY
 )
   set -- $XY
   # Right under the status bar a tap doesn't reach the app: pull the page down a known 600px first.
-  if [ -n "$XY" ] && [ "$2" -lt 300 ]; then drag_down_600; XY="$1 $(( $2 + 600 ))"; fi
+  # A slow phone can move the page by more or less than that, so where a screen dump shows the
+  # button counts (none while the screen keeps animating).
+  if [ -n "$XY" ] && [ "$2" -lt 300 ]; then
+    drag_down_600; XY="$1 $(( $2 + 600 ))"; sleep 1
+    adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    local SEEN; SEEN=$(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o "resource-id=\"$PKG:id/$WANT\"[^>]*bounds=\"[^\"]*\"" | head -1 | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/')
+    set -- $SEEN; [ $# = 4 ] && XY="$(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))"
+  fi
   echo $XY
 }
 
@@ -1250,18 +1257,22 @@ tap_text "Done" > /dev/null || true
 connect_demo
 sleep 8
 # Performance timers: the sheet opens and follows the demo car (staging, ready, timing).
-tap_tab Dashboard > /dev/null; sleep 2; scroll_top
-XY=$(view_center_bottom perfButton pageDashboard); [ -n "$XY" ] && adb shell input tap $XY
-sleep 25
-shot 10-performance
-app_views "$OUT/views-perf.txt"
-# The screen keeps animating, so a UI dump can fail; try a few times.
-for i in 1 2 3 4 5 6; do
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-perf.xml"
-  grep -q "Performance timers" "$OUT/ui-perf.xml" && break; sleep 2
+# On a slow phone the first tap can miss, so it gets a second go.
+for try in 1 2; do
+  tap_tab Dashboard > /dev/null; sleep 2; scroll_top
+  XY=$(view_center_bottom perfButton pageDashboard); [ -n "$XY" ] && adb shell input tap $XY
+  sleep 25
+  shot 10-performance
+  app_views "$OUT/views-perf.txt"
+  # The screen keeps animating, so a UI dump can fail; try a few times.
+  for i in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-perf.xml"
+    grep -q "Performance timers" "$OUT/ui-perf.xml" && break; sleep 2
+  done
+  # Older Android can't dump an animating screen, so also count the app's windows: a sheet adds one.
+  WINS=$(adb shell dumpsys window windows 2>/dev/null | grep -c "Window #.*$PKG")
+  { grep -q "Performance timers" "$OUT/ui-perf.xml" || grep -q "Performance timers" "$OUT/views-perf.txt" || [ "${WINS:-0}" -ge 2 ]; } && break
 done
-# Older Android can't dump an animating screen, so also count the app's windows: a sheet adds one.
-WINS=$(adb shell dumpsys window windows 2>/dev/null | grep -c "Window #.*$PKG")
 if grep -q "Performance timers" "$OUT/ui-perf.xml" || grep -q "Performance timers" "$OUT/views-perf.txt" || [ "${WINS:-0}" -ge 2 ]; then log "performance timers: shown"; else log "performance timers: FAILED (not shown)"; FAIL=1; fi
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # Codes are now also read on their own shortly after connecting, so they may already be listed.
@@ -1515,7 +1526,8 @@ scroll_top; sleep 1
 if [ $DEBUG_BUILD = 1 ]; then
   adb logcat -c
   if open_replies && tap_contains "Demo car (sample recording)" && sleep 2 && tap_text "Replay"; then
-    sleep 10
+    # Connecting can take a slow phone more than 10 seconds.
+    sleep 10; for i in 1 2 3 4 5 6; do [ "$(view_flag demoButton)" = G ] && break; sleep 5; done
     if adb logcat -d -s OBD2Replay:I | grep -q "Replaying a recording" && [ "$(view_flag demoButton)" = G ]; then log "record and replay: sample recording replayed"
     else log "record and replay: FAILED (replay didn't connect)"; FAIL=1; fi
     shot 4f-replaying
