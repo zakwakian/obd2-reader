@@ -1,7 +1,7 @@
 name: Test tour (temporary)
 
 # TEMPORARY, for the 2.5.40 PR: builds this branch and runs the full emulator tour on that build, before
-# the merge. Read-only: it releases nothing and pushes nothing. Remove before merging.
+# the merge (restarted once, for the design review's fixes). Read-only: it releases nothing and pushes nothing. Remove before merging.
 on:
   push:
     branches: [claude/project-thread-3y4rhd]

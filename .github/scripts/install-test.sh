@@ -1005,9 +1005,16 @@ gearbox_car_tile() {   # $1 demo car (make,year,model)  $2 the address and reque
       adb shell input swipe 540 1600 540 1100 300; sleep 1
     done
     sleep 1; shot "17j-car-tile-gearbox-$slug"
-    [ $got = 1 ] && tap_text "Save"; sleep 2
+    # A long name in Tile 5 as well, to see the row under Diagnostics with it.
+    [ $got = 1 ] && tap_contains "Tile 5" && for i in 1 2 3 4 5 6 7 8; do
+      adb shell rm -f /sdcard/ui.xml
+      tap_text "Short-term fuel trim, bank 1" > /dev/null && break
+      [ -s "$OUT/ui.xml" ] || { sleep 2; continue; }
+      adb shell input swipe 540 1600 540 1100 300; sleep 1
+    done
+    sleep 1; tap_text "Save"; sleep 2; shot "17k-car-tile-row-$slug"
     adb logcat -d -s OBD2Car:I > "$OUT/car-gearbox-$slug.txt" 2>/dev/null
-    grep -q "car readings: 05,SCVT," "$OUT/car-gearbox-$slug.txt" || { ok=0; echo "  (gearbox car tile $1: not chosen)" >> "$OUT/result.txt"; }
+    grep -q "car readings: 05,SCVT,06," "$OUT/car-gearbox-$slug.txt" || { ok=0; echo "  (gearbox car tile $1: not chosen)" >> "$OUT/result.txt"; }
   else ok=0; echo "  (gearbox car tile $1: picker not opened)" >> "$OUT/result.txt"; fi
   # The phone stays on the Dashboard, which doesn't show it: nothing asks for it until the car's screen does.
   tap_tab Dashboard; sleep 1; adb logcat -c

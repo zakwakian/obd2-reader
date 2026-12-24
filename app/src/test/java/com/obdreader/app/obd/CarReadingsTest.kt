@@ -61,20 +61,22 @@ class CarReadingsTest {
     @Test fun titlesFitATileAndTellReadingsApart() {
         val titles = CarReadings.ALL.associate { it.key to CarReadings.title(it.key) }
         titles.forEach { (k, t) -> assertTrue("$k: $t", t.isNotBlank() && t.length <= CarReadings.TITLE_MAX) }
-        // Oxygen sensors share a title and say which one they are underneath.
-        val rest = titles.filterKeys { CarReadings.o2Sensor(it, emptyMap()) == null }.values
-        assertEquals(rest.distinct(), rest.toList())
-        val o2 = titles.filterKeys { CarReadings.o2Sensor(it, emptyMap()) != null }
-        assertEquals(24, o2.size)
-        assertEquals(24, o2.map { (k, t) -> t + CarReadings.o2Sensor(k, emptyMap()) }.distinct().size)
+        // Readings there's one of for each bank or sensor share a title, and say which one underneath.
+        assertEquals(titles.size, titles.map { (k, t) -> t + CarReadings.sensor(k, emptyMap()).orEmpty() }.distinct().size)
+        val sensors = titles.keys.filter { CarReadings.sensor(it, emptyMap()) != null }
+        assertEquals(24 + 4 + 4 + 2, sensors.size)
+        val rest = titles.filterKeys { it !in sensors }.values.toList()
+        assertEquals(rest.distinct(), rest)
         assertEquals("Gearbox temp", titles[MakerLive.TRANS_TEMP])
+        assertEquals("Long-term trim" to "Bank 2", titles["09"] to CarReadings.sensor("09", emptyMap()))
+        assertEquals("Catalyst temp" to "Bank 1 sensor 2", titles["3E"] to CarReadings.sensor("3E", emptyMap()))
     }
 
     @Test fun oxygenSensorsAreNamedForTheCar() {
-        assertEquals("Bank 1 sensor 3", CarReadings.o2Sensor("16", emptyMap()))
+        assertEquals("Bank 1 sensor 3", CarReadings.sensor("16", emptyMap()))
         // A car with four banks lists PID 1D and not 13.
-        assertEquals("Bank 2 sensor 1", CarReadings.o2Sensor("16", Pids.o2Relabels(setOf(0x1D))))
-        assertEquals(null, CarReadings.o2Sensor("05", emptyMap()))
-        assertEquals(null, CarReadings.o2Sensor(MakerLive.TRANS_TEMP, emptyMap()))
+        assertEquals("Bank 2 sensor 1", CarReadings.sensor("16", Pids.o2Relabels(setOf(0x1D))))
+        assertEquals(null, CarReadings.sensor("05", emptyMap()))
+        assertEquals(null, CarReadings.sensor(MakerLive.TRANS_TEMP, emptyMap()))
     }
 }

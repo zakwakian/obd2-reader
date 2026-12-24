@@ -138,7 +138,7 @@ internal fun MainActivity.showMarketPicker() {
     }
 }
 internal fun MainActivity.carReadingsLabel(): String =
-    com.obdreader.app.obd.CarReadings.decode(prefs.getString(AppPrefs.CAR_READINGS, null)).joinToString(", ") { com.obdreader.app.obd.CarReadings.label(it) }
+    com.obdreader.app.obd.CarReadings.decode(prefs.getString(AppPrefs.CAR_READINGS, null)).joinToString(" · ") { com.obdreader.app.obd.CarReadings.label(it) }
 /**
  * Diagnostics → Android Auto readings: the four tiles next to speed and engine speed on the
  * car's screen, in order. Picking one that's already shown swaps them.

@@ -182,7 +182,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             val (raw, shown) = shownAll[i]
             val unsupported = t.key in s.unsupported
             val high = raw != null && t.warnAt != null && raw >= t.warnAt
-            val o2 = CarReadings.o2Sensor(t.key, s.relabels)
+            val sensor = CarReadings.sensor(t.key, s.relabels)
             val text = when {
                 i == iRpm && !s.isConnected -> statusLine(s)
                 unsupported -> "Not supported"
@@ -195,8 +195,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 t.key == ObdSession.VOLTAGE_KEY && s.isConnected && s.charging != null -> "${t.unit} · ${s.charging.short} (est.)"
                 // Boost against sea level when the car doesn't give the outside air pressure.
                 t.key == Boost.KEY && s.isConnected && Boost.KEY in s.standIns -> "${t.unit} (est.)"
-                // Which oxygen sensor it is: the title only has room for what's measured.
-                o2 != null -> "$o2 · ${t.unit}"
+                // Which bank or sensor it is: the title only has room for what's measured.
+                sensor != null -> "$sensor · ${t.unit}"
                 else -> t.unit
             }
             var picture: android.graphics.Bitmap? = null
@@ -243,7 +243,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             else -> String.format(Locale.US, "%.${t.decimals}f", raw)
         }
         val note = if (text == "High" || text == "Demo car") " · $text" else ""
-        return "$number ${t.unit}".trim() + note
+        val sensor = CarReadings.sensor(t.key, s.relabels)?.let { " · $it" }.orEmpty()
+        return "$number ${t.unit}".trim() + sensor + note
     }
 
     /** A small icon from the app itself, which takes next to no memory, in the car's own colour. */
