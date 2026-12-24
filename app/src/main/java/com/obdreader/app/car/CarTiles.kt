@@ -95,7 +95,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     val v = views.getOrPut(r.key) { RoundelView(c) } as RoundelView
                     v.max = rpmMax; v.warnAt = redline; v.checkEngine = checkEngine
                     v.setValue(r.value)
-                    draw(v, dp(200f))
+                    draw(v, dp(200f), ground = true)
                 }
                 else -> {
                     val v = views.getOrPut(r.key) {
