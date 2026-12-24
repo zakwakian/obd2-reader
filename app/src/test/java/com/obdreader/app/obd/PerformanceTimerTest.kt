@@ -75,4 +75,45 @@ class PerformanceTimerTest {
         assertEquals(listOf("ZERO_100", "MID_80_120", "QUARTER"), PerformanceTimer.Mode.offered(false).map { it.name })
         assertEquals(listOf("ZERO_60", "MID_50_70", "QUARTER"), PerformanceTimer.Mode.offered(true).map { it.name })
     }
+
+    @Test fun aPauseInTheReadingsDoesNotCount() {
+        // At the start: still until 2.0 s, then nothing until the car is already at 24 km/h.
+        val start = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
+        var t = 0L
+        while (t <= 2000) { start.update(t, 0.0); t += 200 }
+        assertEquals(PerformanceTimer.State.Ready, start.state)
+        start.update(4400, 24.0)
+        assertTrue(start.state is PerformanceTimer.State.Aborted)
+
+        // Part way through.
+        val middle = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
+        t = 0L
+        while (t <= 2000) { middle.update(t, 0.0); t += 200 }
+        middle.update(2200, 2.0); middle.update(2400, 4.0)
+        assertTrue(middle.state is PerformanceTimer.State.Running)
+        middle.update(4800, 120.0)
+        assertTrue(middle.state is PerformanceTimer.State.Aborted)
+
+        // As it passes 80 km/h.
+        val rolling = PerformanceTimer().apply { arm(PerformanceTimer.Mode.MID_80_120) }
+        rolling.update(0, 70.0); rolling.update(200, 72.0)
+        assertEquals(PerformanceTimer.State.Ready, rolling.state)
+        rolling.update(2600, 90.0)
+        assertTrue(rolling.state is PerformanceTimer.State.Aborted)
+    }
+
+    @Test fun readingsThatStopEndTheRun() {
+        val p = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
+        var t = 0L
+        while (t <= 2000) { p.update(t, 0.0); t += 200 }
+        assertEquals(PerformanceTimer.State.Ready, p.check(60_000)) // waiting for the car isn't a run
+        p.update(2200, 2.0)
+        assertTrue(p.check(3700) is PerformanceTimer.State.Running)
+        assertTrue(p.check(4300) is PerformanceTimer.State.Aborted)
+    }
+
+    @Test fun aSlowButSteadyCarStillCounts() {
+        val p = PerformanceTimer().apply { arm(PerformanceTimer.Mode.ZERO_100) }
+        assertTrue(launch(p, accel = 10.0, stepMs = 700, holdMs = 2800) is PerformanceTimer.State.Done)
+    }
 }

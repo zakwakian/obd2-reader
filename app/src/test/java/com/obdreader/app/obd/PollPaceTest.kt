@@ -1,6 +1,7 @@
 package com.obdreader.app.obd
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PollPaceTest {
@@ -34,5 +35,15 @@ class PollPaceTest {
 
     @Test fun aClockGoingBackwardsIsTreatedAsAnInstantRound() {
         assertEquals(PollPace.UNWATCHED_ROUND_MS, PollPace.restMs(focused = false, watched = false, recording = false, roundMs = -5))
+    }
+
+    @Test fun aTimedRunAsksTheSpeedEveryRound() {
+        val all = Pids.dashboard
+        val rounds = (0 until all.size - 1).map { PollPace.timedRound(all, it)!! }
+        assertTrue(rounds.all { it.size == 2 && it[0].number == Pids.SPEED && it[1].number != Pids.SPEED })
+        // Every other reading still gets its turn.
+        assertEquals(all.map { it.hex }.toSet(), rounds.flatten().map { it.hex }.toSet())
+        assertEquals(null, PollPace.timedRound(all.filter { it.number != Pids.SPEED }, 0))
+        assertEquals(1, PollPace.timedRound(all.filter { it.number == Pids.SPEED }, 3)!!.size)
     }
 }

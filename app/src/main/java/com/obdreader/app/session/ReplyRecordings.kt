@@ -29,9 +29,9 @@ object ReplyRecordings {
 
     /**
      * Writes what [recorder] collected to a new file. The VIN is hidden unless Hide VIN is set to
-     * show it in full. Returns null when there was nothing to save.
+     * show it in full. [car] and [vins] are the recorded car's. Returns null when there was nothing to save.
      */
-    fun save(context: Context, recorder: ReplyRecorder, carVin: String?): File? {
+    fun save(context: Context, recorder: ReplyRecorder, car: String?, vins: List<String>): File? {
         val exchanges = recorder.snapshot()
         if (exchanges.isEmpty()) return null
         val prefs = AppPrefs.of(context)
@@ -39,14 +39,15 @@ object ReplyRecordings {
         val recording = ReplyRecording.Recording(
             app = appVersion(context),
             made = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(now),
-            car = AppPrefs.savedCar(prefs)?.label,
+            car = car,
             exchanges = exchanges,
         )
         val showVin = AppPrefs.vinPrivacy(prefs) == VinPrivacy.Mode.FULL
-        val text = ReplyRecording.encode(recording, showVin, Exports.knownVins(context, carVin))
+        val text = ReplyRecording.encode(recording, showVin, vins)
         val name = "recording-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(now) + ".txt"
         val file = File(folder(context), name)
-        file.writeText(text)
+        // Nothing half-written is kept when the phone's storage is full.
+        try { file.writeText(text) } catch (e: java.io.IOException) { file.delete(); throw e }
         saved(context).drop(KEEP).forEach { it.delete() }
         return file
     }
@@ -78,7 +79,7 @@ object ReplyRecordings {
         // The app picks the name, never the file's own, so nothing outside its folder is touched.
         val name = "recording-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + "-opened.txt"
         val file = File(folder(context), name)
-        file.writeBytes(bytes)
+        try { file.writeBytes(bytes) } catch (e: java.io.IOException) { file.delete(); throw e }
         saved(context).drop(KEEP).forEach { it.delete() }
         return file to recording
     }

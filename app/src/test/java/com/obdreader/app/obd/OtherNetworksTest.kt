@@ -2,6 +2,7 @@ package com.obdreader.app.obd
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,5 +127,70 @@ class OtherNetworksTest {
         assertTrue("7B0" in ModuleScan.sweepsFor("Toyota", false).single().requests)
         assertTrue("713" in ModuleScan.sweepsFor("Audi", false).single().requests)
         assertTrue("18DA28F1" in ModuleScan.sweepsFor("Honda", false).first { it.is29Bit }.requests)
+    }
+
+    // ---------- Custom readings: reaching the module and hearing its answer ----------
+
+    private fun listensTo(header: String, make: String?, protocol: String) =
+        ModuleScan.routesTo(header, make, protocol).first().point.firstOrNull { it.startsWith("ATCRA") }
+
+    @Test fun customReadingsListenToTheModuleAsked() {
+        assertEquals("ATCRA 7B8", listensTo("7B0", "Toyota", "6"))
+        assertEquals("ATCRA 760", listensTo("740", "Nissan", "6"))
+        assertEquals("ATCRA 77D", listensTo("713", "Volkswagen", "6"))
+        assertEquals("ATCRA 641", listensTo("241", "Holden", "6"))
+        assertEquals("ATCRA 4C7", listensTo("747", "Jeep", "6"))
+        // The engine and gearbox computers answer 8 higher on every make.
+        for (make in listOf("Holden", "Jeep", "Nissan", "Honda", null)) assertEquals("ATCRA 7E9", listensTo("7E1", make, "8"))
+        assertEquals("ATCRA 18DAF128", listensTo("18DA28F1", "Honda", "7"))
+        assertEquals("ATCRA 18DAF110", listensTo("DA10F1", "Honda", "7"))
+    }
+
+    @Test fun customReadingsPutTheAdapterBack() {
+        for (p in listOf("6", "8", "7", "9")) for (h in listOf("7B0", "18DA28F1", "14DA18F1", "DA10F1")) for (r in ModuleScan.routesTo(h, "Toyota", p)) {
+            assertEquals("$h on $p", "ATSH ${CarCoverage.defaultHeader(p)}", r.back.last { it.startsWith("ATSH") })
+            if (r.point.any { it.startsWith("ATCRA") }) assertTrue("ATCRA" in r.back)
+            if (r.point.any { it.startsWith("ATSP") }) assertTrue(r.back.last().startsWith("ATSP$p"))
+            if (r.point.any { it == "ATCP 14" }) assertTrue("ATCP 18" in r.back)
+            assertTrue((r.point + r.back).all { ReadOnlyGuard.isAllowed(it) })
+        }
+    }
+
+    @Test fun olderCarsAndNoAddressAreAskedAsBefore() {
+        assertEquals(listOf(ModuleScan.Route(emptyList(), emptyList())), ModuleScan.routesTo(null, "Ford", "6"))
+        assertEquals(listOf(ModuleScan.Route(listOf("ATSH C410F1"), listOf("ATSH 616AF1"))), ModuleScan.routesTo("C410F1", "Ford", "1"))
+        // The old way is still tried last on CAN, for a module that answers from an unexpected address.
+        assertEquals(ModuleScan.Route(listOf("ATSH 7B0"), listOf("ATSH 7DF")), ModuleScan.routesTo("7B0", "Toyota", "6").last())
+    }
+
+    @Test fun airbagsAreRefusedWithAnyPriority() {
+        for (h in listOf("18DA53F1", "14DA53F1", "DA53F1", "18DA53F9", "737", "7D2")) assertTrue(h, ModuleScan.isAirbagAddress(h))
+        for (h in listOf("18DA10F1", "7E0", "DA10F1")) assertFalse(h, ModuleScan.isAirbagAddress(h))
+    }
+
+    @Test fun airbagsAreRefusedHoweverTheAddressIsWritten() {
+        // On 11-bit CAN the adapter keeps only the last 11 bits: all of these are Ford's 737.
+        for (h in listOf("F37", "000737", "00F737", "FFFF37", "ffff37")) assertTrue(h, ModuleScan.isAirbagAddress(h))
+        // The restraints range on older cars, first and last.
+        for (h in listOf("6C58F1", "C458F1", "C45FF1", "8158F1")) assertTrue(h, ModuleScan.isAirbagAddress(h))
+        for (h in listOf("C457F1", "C460F1", "6C10F1", "C433F1", "18DA58F1", "DA58F1")) assertFalse(h, ModuleScan.isAirbagAddress(h))
+        for (h in listOf("F37", "000737", "FFFF37", "6C58F1", "C458F1", "DA53F1")) assertNull(h, CustomReading.validate("x", "221E1C", h, "A", ""))
+        assertNull(CustomReading.validate("x", "221E1C", "F10", "A", "")) // no such address
+    }
+
+    @Test fun noRouteLeadsToAnAirbag() {
+        val every = listOf("737", "F37", "000737", "00F737", "FFFF37", "7D2", "18DA53F1", "14DA53F1", "DA53F1", "6C58F1", "C45FF1")
+        for (p in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9")) for (h in every) assertEquals("$h on $p", emptyList<ModuleScan.Route>(), ModuleScan.routesTo(h, "Ford", p))
+        // Fine on newer cars, but on older ones the adapter would read 58 as the module.
+        for (h in listOf("DA58F1", "18DA58F1")) {
+            for (p in listOf("1", "2", "3", "4", "5")) assertEquals("$h on $p", emptyList<ModuleScan.Route>(), ModuleScan.routesTo(h, "Ford", p))
+            for (p in listOf("7", "9")) assertTrue("$h on $p", ModuleScan.routesTo(h, "Ford", p).isNotEmpty())
+        }
+    }
+
+    @Test fun anUnknownProtocolIsLeftAlone() {
+        // Nothing to put back afterwards, so live readings would keep asking that module.
+        for (p in listOf(null, "A", "B")) assertEquals(emptyList<ModuleScan.Route>(), ModuleScan.routesTo("7B0", "Toyota", p))
+        assertEquals(1, ModuleScan.routesTo(null, "Toyota", null).size)
     }
 }

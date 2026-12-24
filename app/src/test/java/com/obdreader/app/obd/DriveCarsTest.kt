@@ -88,4 +88,20 @@ class DriveCarsTest {
         assertEquals("2018 Subaru Forester", DriveCars.forSummary(trips[5], single, "2018 Subaru Forester"))
         assertEquals("2018 Subaru Forester", DriveCars.forCard(trips[5], single, "2018 Subaru Forester"))
     }
+
+    @Test fun aDriveStaysWithTheCarItBeganIn() {
+        fun car(id: String, make: String, model: String) = CarProfiles.Profile(id, values = mapOf("car_make" to make, "car_year" to 2010, "car_model" to model))
+        val mazda = car("a", "Mazda", "3"); val subaru = car("b", "Subaru", "Forester")
+        val began = mazda.car!!.label
+        // Switched to the Subaru before the drive was saved.
+        assertEquals("a" to began, DriveCars.atEnd("a", began, CarProfiles.Garage(listOf(mazda, subaru), "b")))
+        // The car's details were corrected during the drive.
+        val fixed = car("a", "Mazda", "6")
+        assertEquals("a" to fixed.car!!.label, DriveCars.atEnd("a", began, CarProfiles.Garage(listOf(fixed), "a")))
+        // Removed meanwhile: the drive keeps its name.
+        assertEquals("a" to began, DriveCars.atEnd("a", began, CarProfiles.Garage(listOf(subaru), "b")))
+        // No car chosen when it began.
+        assertEquals("b" to subaru.car!!.label, DriveCars.atEnd(null, null, CarProfiles.Garage(listOf(subaru), "b")))
+        assertEquals(null to null, DriveCars.atEnd(null, null, CarProfiles.Garage(emptyList(), null)))
+    }
 }

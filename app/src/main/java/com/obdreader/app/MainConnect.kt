@@ -217,14 +217,15 @@ internal fun MainActivity.connectWifi() {
     }
 }
 /**
- * Lists paired adapters straight away, then adds nearby ones as they're found: Bluetooth LE
+ * Lists paired adapters straight away, then adds nearby ones as they're found (and everything else
+ * a few seconds later, see [com.obdreader.app.obd.AdapterList]): Bluetooth LE
  * adapters (the "iPhone-compatible" kind) from an LE scan, and unpaired Bluetooth Classic
  * adapters from a normal search. Tapping one connects the right way for its kind, pairing a
  * Classic adapter first if it needs it. People only ever see names.
  */
 @SuppressLint("MissingPermission")
 internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
-    val found = mutableListOf<Found>()
+    val list = com.obdreader.app.obd.AdapterList<Found> { looksLikeObd(it) }
     val labels = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf())
     var searching = true
 
@@ -232,28 +233,21 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
         val seen = mutableListOf<String>()
         labels.setNotifyOnChange(false)
         labels.clear()
-        found.forEach { labels.add(uniqueLabel(it.name, seen)) }
+        list.entries.forEach { labels.add(uniqueLabel(it.name, seen)) }
         labels.notifyDataSetChanged()
     }
-    fun add(device: BluetoothDevice, rawName: String?, ble: Boolean, paired: Boolean) {
-        val name = rawName?.trim()?.takeIf { it.isNotEmpty() } ?: return // nameless devices are never adapters
-        val existing = found.firstOrNull { it.device.address == device.address }
-        if (existing != null) return
-        val item = Found(device, name, ble, paired)
-        // Likely adapters first, then paired devices, then everything else in the order found.
-        val index = when {
-            looksLikeObd(name) -> found.indexOfFirst { !looksLikeObd(it.name) }.let { if (it < 0) found.size else it }
-            paired -> found.indexOfFirst { !looksLikeObd(it.name) && !it.paired }.let { if (it < 0) found.size else it }
-            else -> found.size
-        }
-        found.add(index, item)
-        relabel()
+    fun entry(device: BluetoothDevice, rawName: String?, ble: Boolean): com.obdreader.app.obd.AdapterList.Entry<Found>? {
+        val name = rawName?.trim()?.takeIf { it.isNotEmpty() } ?: return null // nameless devices are never adapters
+        return com.obdreader.app.obd.AdapterList.Entry(device.address, name, Found(device, name, ble))
+    }
+    // Nothing on the list moves once it's there, so a tap can't land on another device.
+    fun add(device: BluetoothDevice, rawName: String?, ble: Boolean) {
+        if (entry(device, rawName, ble)?.let { list.found(it) } == true) relabel()
     }
 
     // Paired devices: an LE-only device talks over LE, everything else over Classic.
-    adapter.bondedDevices.orEmpty().forEach { d ->
-        add(d, safeName(d), ble = d.type == BluetoothDevice.DEVICE_TYPE_LE, paired = true)
-    }
+    list.addPaired(adapter.bondedDevices.orEmpty().mapNotNull { d -> entry(d, safeName(d), ble = d.type == BluetoothDevice.DEVICE_TYPE_LE) })
+    relabel()
 
     // Nearby Bluetooth LE adapters.
     val scanner = adapter.bluetoothLeScanner
@@ -261,7 +255,7 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val d = result.device
             val name = result.scanRecord?.deviceName ?: safeName(d)
-            runOnUiThread { add(d, name, ble = true, paired = false) }
+            runOnUiThread { add(d, name, ble = true) }
         }
     }
     // Nearby unpaired Bluetooth Classic adapters.
@@ -275,7 +269,7 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
             } ?: return
             if (d.type == BluetoothDevice.DEVICE_TYPE_LE) return // the LE scan covers these
             val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: safeName(d)
-            add(d, name, ble = false, paired = d.bondState == BluetoothDevice.BOND_BONDED)
+            add(d, name, ble = false)
         }
     }
 
@@ -291,7 +285,7 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
         .setTitle(getString(R.string.searching_adapters))
         .setAdapter(labels) { _, which ->
             stopSearching()
-            connectFound(adapter, found[which])
+            connectFound(adapter, list.entries[which].item)
         }
         .setNegativeButton("Cancel", null)
         .setOnDismissListener { stopSearching() }
@@ -303,14 +297,18 @@ internal fun MainActivity.showBluetoothPicker(adapter: BluetoothAdapter) {
         scanner?.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), leCallback)
     } catch (e: SecurityException) {
         stopSearching()
-        if (found.isEmpty()) { dialog.dismiss(); toast("Bluetooth permission was refused"); return }
+        if (list.showRest()) relabel() // no search to wait for
+        if (list.entries.isEmpty()) { dialog.dismiss(); toast("Bluetooth permission was refused"); return }
     }
 
     lifecycleScope.launch {
-        delay(BLE_SCAN_MS)
+        // Likely adapters get a few seconds' start, then every other device nearby joins below them.
+        delay(com.obdreader.app.obd.AdapterList.HOLD_MS)
+        if (list.showRest() && dialog.isShowing) relabel()
+        delay(BLE_SCAN_MS - com.obdreader.app.obd.AdapterList.HOLD_MS)
         stopSearching()
         if (dialog.isShowing) {
-            dialog.setTitle(if (found.isEmpty()) getString(R.string.no_adapters_found) else getString(R.string.choose_adapter))
+            dialog.setTitle(if (list.entries.isEmpty()) getString(R.string.no_adapters_found) else getString(R.string.choose_adapter))
         }
     }
 }

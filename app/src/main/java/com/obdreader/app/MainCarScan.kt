@@ -143,8 +143,10 @@ internal fun MainActivity.showScan(scan: ObdSession.Scan) {
                     scan.enhanced.forEach { (e, d) -> appendLine("  ${e.request} ${e.name} [${e.header ?: "default"}]: ${d ?: "no answer"}") }
                 }
             }
-            val f = Exports.exportFile(this@showScan, "OBD2Reader_car_scan.txt").apply { writeText(text) }
-            Exports.share(this@showScan, f, "text/plain", "OBD2 Reader car scan")
+            lifecycleScope.launch {
+                makeFile { Exports.exportFile(this@showScan, "OBD2Reader_car_scan.txt").also { Exports.write(it, text) } }
+                    ?.let { Exports.share(this@showScan, it, "text/plain", "OBD2 Reader car scan") }
+            }
         }
     }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18f).toInt() })
     body.applyTitleFonts()

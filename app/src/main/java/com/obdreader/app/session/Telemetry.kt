@@ -11,14 +11,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.io.BufferedWriter
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -86,72 +88,132 @@ object LogRecorder {
     fun saved(context: Context): List<File> =
         folder(context).listFiles { f -> f.extension == "csv" }?.sortedByDescending { it.lastModified() }.orEmpty()
 
+    /** Why a recording stopped by itself: [full] when the phone's storage ran out, [saved] when the drive so far was kept. */
+    class Problem(val full: Boolean, val saved: Boolean)
+
+    private val _problem = MutableStateFlow<Problem?>(null)
+    /** Kept until the app's screen has shown it ([problemShown]), as the phone may be in a pocket when it happens. */
+    val problem: StateFlow<Problem?> = _problem.asStateFlow()
+    fun problemShown(p: Problem) { if (_problem.value === p) _problem.value = null }
+
+    /** Debug builds only (set by the test tour): saving fails after a few seconds, as on a full phone. */
+    @Volatile var pretendFull = false
+
+    /** The newest recording. One that's still finishing when the next begins must not touch the next one's file, route or state. */
+    private var newest: Recording? = null
+
     /** Starts recording; [withLocation] also saves the route (Latitude, Longitude) in this drive's file only. */
+    @Synchronized
     fun start(context: Context, withLocation: Boolean = false) {
         if (job?.isActive == true) return
+        val app = context.applicationContext
         val located = withLocation && LocationFeed.start(context)
         // The background service needs to say it uses location while this drive records the route.
         if (located) ObdConnectionService.start(context)
-        // Seconds in the name, so two drives recorded in the same minute don't overwrite each other.
-        val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
-        val file = File(folder(context), "OBD2Reader_$stamp.csv")
+        // Seconds in the name, so two drives recorded in the same minute don't overwrite each other;
+        // stopped and started within one second, the second one takes the next.
         val started = System.currentTimeMillis()
-        _active.value = Recording(file, started, 0, located)
-        val latest = mutableMapOf<String, Double>()
-        var fresh = false
+        val names = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US)
+        val file = generateSequence(started) { it + 1000 }.map { File(folder(context), "OBD2Reader_${names.format(Date(it))}.csv") }
+            .first { it != newest?.file && !it.exists() }
+        val recording = Recording(file, started, 0, located)
+        newest = recording
+        _problem.value = null
+        _active.value = recording
+        job = CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { record(app, recording) }
+            // However it ends, even stopped before it had begun.
+            .also { j -> j.invokeOnCompletion { ended(app, recording) } }
+    }
 
-        job = CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            val out: BufferedWriter = file.bufferedWriter()
-            val recording = coroutineContext[Job]
-            try {
-                out.write("Time,Seconds," + columns.joinToString(",") { csv(it.second) } + (if (located) ",Latitude,Longitude,Location accuracy (m)" else ""))
-                out.newLine()
-                val listener = launch {
-                    ObdSession.samples.collect { s -> synchronized(latest) { latest[s.key] = s.value; fresh = true } }
-                }
-                val stop = launch {
-                    // Stop when the user disconnects; carry on through automatic reconnects.
-                    ObdSession.state.collect { s ->
-                        if (s.phase == ObdSession.Phase.IDLE || s.phase == ObdSession.Phase.ERROR) recording?.cancel()
-                    }
-                }
-                val clock = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
-                var rows = 0
-                while (isActive) {
-                    delay(ROW_MS)
-                    val row = synchronized(latest) {
-                        if (!fresh) null else { fresh = false; columns.map { latest[it.first] } }
-                    } ?: continue
-                    val now = System.currentTimeMillis()
-                    out.write(clock.format(Date(now)) + "," + String.format(Locale.US, "%.1f", (now - started) / 1000.0) + "," +
-                        row.joinToString(",") { v -> v?.let { String.format(Locale.US, "%.2f", it) } ?: "" })
-                    if (located) {
-                        // Blank when there's no recent fix, never an old position.
-                        val fix = LocationFeed.current()
-                        out.write(if (fix == null) ",,," else String.format(Locale.US, ",%.6f,%.6f,%s", fix.latitude, fix.longitude, fix.accuracyM?.let { String.format(Locale.US, "%.0f", it) } ?: ""))
-                    }
-                    out.newLine()
-                    rows++
-                    if (rows % 25 == 0) out.flush()
-                    _active.value = Recording(file, started, rows, located)
-                }
-                listener.cancel(); stop.cancel()
-            } finally {
-                out.flush()
-                out.close()
-                // Nothing was recorded (never connected): don't leave an empty file behind.
-                if ((_active.value?.rows ?: 0) == 0) file.delete()
-                if (located) LocationFeed.stop()
-                // The service was only kept for the route: let it go if the car is disconnected too.
-                if (located && !ObdSession.isActive) ObdConnectionService.stop(context)
-                _active.value = null
-            }
+    private suspend fun record(context: Context, r: Recording) {
+        val header = "Time,Seconds," + columns.joinToString(",") { csv(it.second) } + (if (r.withLocation) ",Latitude,Longitude,Location accuracy (m)" else "")
+        val out = try {
+            com.obdreader.app.obd.DriveFile(r.file, header) { f -> if (pretendFull) FullDisk(f) else java.io.FileOutputStream(f) }
+        } catch (e: IOException) {
+            failed(context, r, e, saved = false)
+            return
+        }
+        try {
+            saveRows(r, out)
+        } catch (e: IOException) {
+            // The reason is in out.error; what was saved up to here is kept.
+        } finally {
+            val kept = out.close()
+            // Nothing was recorded (never connected): don't leave an empty file behind.
+            if (!kept) r.file.delete()
+            out.error?.let { failed(context, r, it, kept) }
         }
     }
 
+    /** Writes a row every [ROW_MS] with something new in it, until stopped or the phone can't save any more. */
+    private suspend fun saveRows(r: Recording, out: com.obdreader.app.obd.DriveFile): Unit = coroutineScope {
+        val latest = mutableMapOf<String, Double>()
+        var fresh = false
+        val listener = launch {
+            ObdSession.samples.collect { s -> synchronized(latest) { latest[s.key] = s.value; fresh = true } }
+        }
+        val whole = this
+        launch {
+            // Stop when the user disconnects; carry on through automatic reconnects.
+            ObdSession.state.first { it.phase == ObdSession.Phase.IDLE || it.phase == ObdSession.Phase.ERROR }
+            whole.cancel()
+        }
+        val clock = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
+        var rows = 0
+        while (listener.isActive) {
+            delay(ROW_MS)
+            val row = synchronized(latest) {
+                if (!fresh) null else { fresh = false; columns.map { latest[it.first] } }
+            } ?: continue
+            val now = System.currentTimeMillis()
+            var line = clock.format(Date(now)) + "," + String.format(Locale.US, "%.1f", (now - r.startedMs) / 1000.0) + "," +
+                row.joinToString(",") { v -> v?.let { String.format(Locale.US, "%.2f", it) } ?: "" }
+            if (r.withLocation) {
+                // Blank when there's no recent fix, never an old position.
+                val fix = LocationFeed.current()
+                line += if (fix == null) ",,," else String.format(Locale.US, ",%.6f,%.6f,%s", fix.latitude, fix.longitude, fix.accuracyM?.let { String.format(Locale.US, "%.0f", it) } ?: "")
+            }
+            out.row(line)
+            show(r, ++rows)
+        }
+    }
+
+    @Synchronized
+    private fun show(r: Recording, rows: Int) {
+        if (newest?.file == r.file) _active.value = r.copy(rows = rows)
+    }
+
+    private fun failed(context: Context, r: Recording, e: IOException, saved: Boolean) {
+        android.util.Log.w("OBD2Record", "couldn't save ${r.file.name} (kept: $saved): ${e.message}")
+        _problem.value = Problem(com.obdreader.app.obd.StorageFull.isFull(e, context.filesDir.usableSpace), saved)
+    }
+
+    @Synchronized
+    private fun ended(context: Context, r: Recording) {
+        val current = newest?.file == r.file
+        // A newer recording may already be using the phone's location.
+        if (r.withLocation && (current || newest?.withLocation != true)) {
+            LocationFeed.stop()
+            // The service was only kept for the route: let it go if the car is disconnected too.
+            if (!ObdSession.isActive) ObdConnectionService.stop(context)
+        }
+        if (current) _active.value = null
+    }
+
+    @Synchronized
     fun stop() {
         job?.cancel()
         job = null
+    }
+
+    /** A file on a phone that fills up after a few seconds of driving (for the test tour). */
+    private class FullDisk(f: File) : java.io.FilterOutputStream(java.io.FileOutputStream(f)) {
+        private var left = 6_000
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            out.write(b, off, minOf(len, left))
+            left -= len
+            if (left < 0) { left = 0; throw IOException("write failed: ENOSPC (No space left on device)") }
+        }
     }
 
     private fun csv(s: String) = if (s.contains(',') || s.contains('"')) "\"" + s.replace("\"", "\"\"") + "\"" else s
@@ -190,7 +252,7 @@ object Exports {
             put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/OBD2 Reader")
         }
         val resolver = context.contentResolver
-        val uri = resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return
+        val uri = newEntry(context, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return
         try {
             resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
         } catch (e: Exception) {
@@ -210,13 +272,22 @@ object Exports {
             put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/OBD2 Reader")
         }
         val resolver = context.contentResolver
-        val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+        val uri = newEntry(context, android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
         return try {
             resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null
         } catch (e: Exception) {
             resolver.delete(uri, null, null); false
         }
     }
+
+    /** Writes [text] to [file], or leaves no file at all when the phone couldn't save it (its storage is full, say). */
+    fun write(file: File, text: String) {
+        try { file.writeText(text) } catch (e: IOException) { file.delete(); throw e }
+    }
+
+    /** A new entry in the phone's shared Pictures or Downloads, or null when Android refused (its storage is full, say). */
+    private fun newEntry(context: Context, collection: android.net.Uri, values: android.content.ContentValues): android.net.Uri? =
+        try { context.contentResolver.insert(collection, values) } catch (e: Exception) { null }
 
     fun exportFile(context: Context, name: String): File =
         File(File(context.cacheDir, "exports").apply { mkdirs() }, name)
@@ -296,7 +367,7 @@ object Exports {
             appendLine()
             appendLine("Explanations are general guidance for generic OBD2 codes. Confirm with a mechanic before replacing parts.")
         }
-        return exportFile(context, "OBD2Reader_codes_${SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())}.txt").apply { writeText(text) }
+        return exportFile(context, "OBD2Reader_codes_${SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())}.txt").also { write(it, text) }
     }
 
     /** The report's permanent codes, when the car reports them. */
@@ -326,7 +397,7 @@ object Exports {
             appendLine()
             lines.forEach { appendLine(it) }
         }
-        return exportFile(context, "OBD2Reader_adapter_log.txt").apply { writeText(text) }
+        return exportFile(context, "OBD2Reader_adapter_log.txt").also { write(it, text) }
     }
 }
 
@@ -349,6 +420,8 @@ object DriveScorer {
     val lastTrip: StateFlow<com.obdreader.app.obd.TripSummary?> = _lastTrip.asStateFlow()
     private var tripStart = 0L
     private var tripEnded = false
+    private var tripCarId: String? = null
+    private var tripCar: String? = null
     /** When the ignition went off during this drive with the adapter still connected, while it's off. */
     private var offSince: Long? = null
     private var appContext: Context? = null
@@ -357,6 +430,10 @@ object DriveScorer {
         score.reset(); latest.clear(); _topSpeed.value = null; publish(force = true)
         PhoneMotion.newDrive()
         tripStart = System.currentTimeMillis(); tripEnded = false; offSince = null
+        // The car this drive is in: switching cars disconnects, and the drive ends a moment after the switch.
+        val prefs = appContext?.let { AppPrefs.of(it) }
+        tripCar = prefs?.let { AppPrefs.savedCar(it)?.label }
+        tripCarId = if (prefs != null && tripCar != null) CarGarage.load(prefs).active else null
     }
 
     /**
@@ -368,10 +445,9 @@ object DriveScorer {
         if (tripEnded) return
         tripEnded = true
         val all = com.obdreader.app.obd.DrivingScore.Style.values().associateWith { score.result(it) }
-        // The car it was driven in (switching cars needs the app disconnected, so it's the same car all drive).
+        // The car it was driven in, even if another has been chosen since.
         val prefs = appContext?.let { AppPrefs.of(it) }
-        val car = prefs?.let { AppPrefs.savedCar(it)?.label }
-        val carId = if (prefs != null && car != null) CarGarage.load(prefs).active else null
+        val (carId, car) = prefs?.let { com.obdreader.app.obd.DriveCars.atEnd(tripCarId, tripCar, CarGarage.load(it)) } ?: (null to null)
         val trip = com.obdreader.app.obd.TripSummary.from(all.values.first(), all, tripStart, maxOf(endedAt, tripStart), PhoneMotion.drive(), carId, car)
         if (!trip.isDrive) return
         prefs?.let { p ->
