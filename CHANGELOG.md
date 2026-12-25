@@ -3,7 +3,7 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.5.41 (26 December 2026)
-- **Up-to-date building blocks.** The app is now built with the current versions of its programming language (Kotlin 2.5.0), its background-task library and its build tools. No features or screens change.
+- **Up-to-date building blocks.** The app is now built with newer versions of its programming language (Kotlin), one of its libraries and its build tools. No features or screens change.
 
 ## 2.5.40 (25 December 2026)
 - **Gearbox temp in Android Auto.** The transmission fluid temperature can now be one of the four tiles you choose for the car's screen, on every make that already has it on Graphs and the Dashboard. Pick it under Diagnostics → Android Auto readings. While its tile is on the car's screen it's read every two seconds, whatever the phone is showing.
