@@ -21,6 +21,7 @@ import com.obdreader.app.ui.RoundelView
 import com.obdreader.app.ui.ShiftLightsView
 import com.obdreader.app.ui.TowerRowView
 import com.obdreader.app.ui.dashLayout
+import com.obdreader.app.ui.themeColor
 import com.obdreader.app.ui.themeInt
 import kotlin.math.roundToInt
 
@@ -94,7 +95,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     val v = views.getOrPut(r.key) { RoundelView(c) } as RoundelView
                     v.max = rpmMax; v.warnAt = redline; v.checkEngine = checkEngine
                     v.setValue(r.value)
-                    draw(v, dp(200f))
+                    draw(v, dp(200f), ground = true)
                 }
                 else -> {
                     val v = views.getOrPut(r.key) {
@@ -117,13 +118,13 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 val v = views.getOrPut(r.key) { CockpitRingView(c) } as CockpitRingView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedMax = speedMax; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm)
-                draw(v, dp(220f))
-            } else draw(tower(c, r), dp(190f))
+                draw(v, dp(220f), ground = true)
+            } else draw(tower(c, r), dp(190f), ground = true, space = 0f) // its glass is see-through
             DashLayout.CYBERPUNK -> if (isSpeed) {
                 val v = views.getOrPut(r.key) { CyberHudView(c) } as CyberHudView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm); v.push(rpm)
-                draw(v, dp(260f))
+                draw(v, dp(260f), ground = true)
             } else {
                 val v = views.getOrPut(r.key) { CyberChipView(c, "", r.unit, r.decimals, r.min, r.max, r.warnAt) } as CyberChipView
                 v.labelOverride = ""
@@ -159,8 +160,8 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 val v = views.getOrPut(r.key) { com.obdreader.app.ui.HairlineDialView(c) } as com.obdreader.app.ui.HairlineDialView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
                 v.set(speed, rpm)
-                draw(v, dp(220f))
-            } else draw(tower(c, r), dp(190f))
+                draw(v, dp(220f), ground = true)
+            } else draw(tower(c, r), dp(190f), ground = true)
             DashLayout.ATOMIC -> if (isSpeed) {
                 val v = views.getOrPut(r.key) { com.obdreader.app.ui.AtomicDashView(c) } as com.obdreader.app.ui.AtomicDashView
                 v.rpmMax = rpmMax; v.warnAt = redline; v.speedUnit = speedUnit; v.top = top
@@ -189,11 +190,17 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
 
     private fun tower(c: Context, r: Reading): TowerRowView {
         val v = views.getOrPut(r.key) {
-            TowerRowView(c, "", r.unit, r.min.toDouble(), r.max.toDouble(), r.warnAt?.toDouble(), r.decimals,
-                com.obdreader.app.ui.Channels.forKey(r.key, c.getColor(android.R.color.white)))
+            TowerRowView(c, "", r.unit, r.min.toDouble(), r.max.toDouble(), r.warnAt?.toDouble(), r.decimals, traceColour(c, r.key))
         } as TowerRowView
         if (r.unsupported) v.setUnsupported() else v.setValue(r.value?.toDouble())
         return v
+    }
+
+    /** The colour of a reading's trace and side bar: dark enough to see on a light style's panels, as on the phone. */
+    private fun traceColour(c: Context, key: String): Int {
+        if (c.themeInt(R.attr.obdIsLight, 0) == 0) return com.obdreader.app.ui.Channels.forKey(key, c.getColor(android.R.color.white))
+        val panels = intArrayOf(c.themeColor(R.attr.obdBg), c.themeColor(R.attr.obdSurface), c.themeColor(R.attr.obdSurfaceHigh))
+        return com.obdreader.app.obd.Contrast.darkenTo(com.obdreader.app.ui.Channels.forKey(key, c.themeColor(R.attr.obdTextPrimary)), panels)
     }
 
     private fun measure(v: View, width: Float) {
@@ -209,10 +216,23 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
     var lastPicture: Bitmap? = null
         private set
 
-    private fun draw(v: View, width: Float): CarIcon {
-        measure(v, width)
-        val bmp = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        v.draw(Canvas(bmp))
+    /**
+     * [v] as a picture. [ground]: a piece with nothing solid drawn behind it. In a light style its dark lettering
+     * would then sit straight on the car's own background, which may be dark in the day too, so it gets the
+     * style's background behind it, with a little [space] round it (none for a piece with a panel of its own).
+     */
+    private fun draw(v: View, width: Float, ground: Boolean = false, space: Float = dp(10f)): CarIcon {
+        val backed = ground && context().themeInt(R.attr.obdIsLight, 0) != 0
+        val pad = if (backed) space else 0f
+        measure(v, width - 2 * pad)
+        val bmp = Bitmap.createBitmap((v.width + 2 * pad).toInt().coerceAtLeast(1), (v.height + 2 * pad).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        if (backed) {
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = context().themeColor(R.attr.obdBg) }
+            canvas.drawRoundRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), dp(16f), dp(16f), paint)
+            canvas.translate(pad, pad)
+        }
+        v.draw(canvas)
         lastPicture = bmp
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
     }
@@ -264,6 +284,13 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     Reading("11", "%", 0, 0f, 100f, null, 22f, false),
                     Reading("2F", "%", 0, 0f, 100f, null, 64f, false),
                     Reading("VOLT", "V", 1, 11f, 15f, null, 14.1f, false),
+                    // A maker reading, and the widest and longest of the extra ones, as DashboardScreen makes them.
+                    Reading(com.obdreader.app.obd.MakerLive.TRANS_TEMP, "°C", 0, 0f, 140f, null, 82f, false),
+                    Reading("23", "kPa", 0, 0f, 200_000f, null, 145_000f, false),
+                    Reading("A6", "k km", 1, 0f, 500f, null, 184.5f, false),
+                    Reading("A2", "mg/stroke", 1, 0f, 100f, null, 21.4f, false),
+                    Reading("15", "V", 2, 0f, 1f, null, 0.72f, false),
+                    Reading(com.obdreader.app.obd.MakerLive.TRANS_TEMP + "?", "°C", 0, 0f, 140f, null, null, true),
                 )
                 // Push a few seconds of readings so the traces have something to show.
                 var icons = emptyList<CarIcon>()
@@ -274,11 +301,12 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                     }
                     Thread.sleep(330)
                 }
-                // One sheet per style, laid out like the car's grid: three across, two down.
+                // One sheet per style, laid out like the car's grid, three across: the first two rows are a screen as it
+                // starts out, the rest are other readings that can be chosen.
                 val bmps = icons.mapNotNull { (it.icon?.let { ic -> drawableBitmap(context, ic) }) }
                 if (bmps.isEmpty()) continue
                 val cell = 420; val gap = 24
-                val sheet = Bitmap.createBitmap(cell * 3 + gap * 4, cell * 2 / 3 * 2 + gap * 3 + 80, Bitmap.Config.ARGB_8888)
+                val sheet = Bitmap.createBitmap(cell * 3 + gap * 4, (cell * 2 / 3 + gap + 40) * ((bmps.size + 2) / 3) + gap, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(sheet)
                 canvas.drawColor(if (night) 0xFF000000.toInt() else 0xFF202124.toInt())
                 bmps.forEachIndexed { i, b ->

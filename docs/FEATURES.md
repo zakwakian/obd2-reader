@@ -77,7 +77,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **Your order:** drag graphs into the order you like.
 - **More readings:** fuel trims, oxygen sensors, fuel and rail pressure, EGR, catalyst and exhaust temperatures, fuel rate, ethanol, torque, pedal and throttle positions, gear ratio, odometer, AdBlue dosing and more, whichever your car reports.
 - **Readings that explain themselves:** fuel trims and oxygen sensors say in plain words what they tell you.
-- **Gearbox temp:** the transmission fluid temperature as a graph or a Dashboard readout, on Ford, Lincoln, Mazda, Toyota, Lexus, Subaru, Holden, Chevrolet, GMC, Cadillac, Buick, Nissan, Infiniti, Hyundai, Kia, Genesis, Honda, Acura, Jeep, Ram, Chrysler, Dodge, Alfa Romeo Giulia, Maserati Ghibli, Mercedes-Benz, Peugeot and the 2022 and later Mitsubishi Outlander, and (unconfirmed) Citroën, DS, newer Opel and Vauxhall and the Range Rover, where the car reports it.
+- **Gearbox temp:** the transmission fluid temperature as a graph, a Dashboard readout or an Android Auto tile, on Ford, Lincoln, Mazda, Toyota, Lexus, Subaru, Holden, Chevrolet, GMC, Cadillac, Buick, Nissan, Infiniti, Hyundai, Kia, Genesis, Honda, Acura, Jeep, Ram, Chrysler, Dodge, Alfa Romeo Giulia, Maserati Ghibli, Mercedes-Benz, Peugeot and the 2022 and later Mitsubishi Outlander, and (unconfirmed) Citroën, DS, newer Opel and Vauxhall and the Range Rover, where the car reports it.
 - **Record drive from Graphs:** start or stop a recording while watching the graphs.
 
 ## Driving score and trips
@@ -149,7 +149,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 
 ## Android Auto, widget and picture-in-picture
 
-- **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style, with the four readings you choose. Follows the car's day and night. Android Auto only lists apps installed from Google Play, and OBD2 Reader isn't on Google Play, so for now it doesn't appear there ([why](../README.md#android-auto)).
+- **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style, with the four readings you choose: any reading from the car that a Dashboard readout can show, Gearbox temp included. Follows the car's day and night. Android Auto only lists apps installed from Google Play, and OBD2 Reader isn't on Google Play, so for now it doesn't appear there ([why](../README.md#android-auto)).
 - **Home-screen widget:** live readings while connected; the last drive, battery reading and code check when not. Seven sizes, your choice of up to three readings, a Connect button, and it lights up near your redline or top speed.
 - **Picture-in-picture (optional):** your readings in a small floating window over other apps.
 

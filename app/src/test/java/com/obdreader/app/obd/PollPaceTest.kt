@@ -46,4 +46,24 @@ class PollPaceTest {
         assertEquals(null, PollPace.timedRound(all.filter { it.number != Pids.SPEED }, 0))
         assertEquals(1, PollPace.timedRound(all.filter { it.number == Pids.SPEED }, 3)!!.size)
     }
+
+    private fun pids(vararg hex: String) = hex.map { Pids.byHex(it)!! }
+    private val extras = pids("06", "07", "42", "5E")
+
+    @Test fun extraReadingsOnTheCarsScreenAreReadWithoutBeingAFocus() {
+        assertEquals(listOf("07"), PollPace.extrasNow(extras, emptyList(), emptySet(), setOf("0D", "0C", "07", "SCVT"), everyRound = true).map { it.hex })
+        // A car that answers one at a time gets them on the slow turns only.
+        assertTrue(PollPace.extrasNow(extras, emptyList(), emptySet(), setOf("07"), everyRound = false).isEmpty())
+    }
+
+    @Test fun extraReadingsOnThePhoneAreReadEveryRound() {
+        assertEquals(listOf("42"), PollPace.extrasNow(extras, emptyList(), setOf("42", "0C"), emptySet(), everyRound = false).map { it.hex })
+    }
+
+    @Test fun anExtraReadingIsNeverAskedTwiceInARound() {
+        val got = PollPace.extrasNow(extras, pids("06", "07"), setOf("06"), setOf("06", "07"), everyRound = true).map { it.hex }
+        assertEquals(listOf("06", "07"), got)
+        // Those taking turns still get theirs with nothing showing them.
+        assertEquals(listOf("5E"), PollPace.extrasNow(extras, pids("5E"), emptySet(), emptySet(), everyRound = true).map { it.hex })
+    }
 }

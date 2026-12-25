@@ -224,7 +224,8 @@ class RallyBlockView(
         number.textSize = dp(if (style == Style.CELL) 22f else 46f)
         val room = w - 2 * pad - (if (unsupported) 0f else unitPaint.measureText(unit) + dp(4f))
         while (number.measureText(t) > room && number.textSize > dp(14f)) number.textSize -= dp(1f)
-        val baseline = if (style == Style.CELL) h - dp(12f) else pad + dp(10f) + dp(12f) + number.textSize * 0.8f
+        // A long number that had to shrink stays on the same line as its neighbours.
+        val baseline = if (style == Style.CELL) h - dp(12f) else pad + dp(10f) + dp(12f) + dp(46f) * 0.8f
         canvas.drawText(t, pad, baseline, number)
         unitPaint.color = textColour
         if (!unsupported) canvas.drawText(unit, pad + number.measureText(t) + dp(4f), baseline, unitPaint)

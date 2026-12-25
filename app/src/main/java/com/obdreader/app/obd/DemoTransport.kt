@@ -42,10 +42,16 @@ object DemoTestHooks {
 class DemoTransport(
     /** The VIN the demo car reports: made from the user's chosen car, so the demo matches it. */
     private val vin: String = "1FAHP3F27CL123456",
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : ObdTransport {
     override val name = "Demo vehicle"
 
-    private val start = System.currentTimeMillis()
+    /**
+     * When the demo car's ignition went on: the first time it's asked for a live reading. Counting from
+     * the connection instead, a slow phone could still be connecting while the engine started, and the
+     * battery check then had nothing to measure.
+     */
+    @Volatile private var start: Long? = null
     @Volatile private var open = false
 
     override fun open() {
@@ -119,7 +125,7 @@ class DemoTransport(
         return "$body\r\r"
     }
 
-    private fun seconds() = (System.currentTimeMillis() - start) / 1000.0
+    private fun seconds() = start?.let { (clock() - it) / 1000.0 } ?: 0.0
 
     /**
      * The demo car starts like a real one: ignition on with the engine off for a few seconds
@@ -135,6 +141,8 @@ class DemoTransport(
     }
 
     private fun pid(number: Int): String? {
+        // Which readings it has (00, 20, 40 and so on) is asked while connecting, so that doesn't count.
+        if (start == null && number % 0x20 != 0) start = clock()
         val ph = phase()
         // Engine off or cranking: every reading still answers (as a real car's does), at rest.
         if (ph < 2) return when (number) {
@@ -269,6 +277,8 @@ class DemoTransport(
             // A 2012 on Jeep, Ram, Chrysler or Dodge, and a 2018 on Toyota (the tour's Gearbox temp check on
             // other makes): the transmission fluid warming from 70 to 85 °C, each the way its car gives it.
             h == "7E1" && did == "04FE" -> String.format(Locale.US, "%02X", (70 + min(15.0, seconds() / 20)).toInt() + 40)
+            // The same on a Chevrolet (the tour's Android Auto check, with the car from issue #87).
+            h == "7E2" && did == "1940" -> String.format(Locale.US, "%02X", (70 + min(15.0, seconds() / 20)).toInt() + 40)
             h == "701" && did == "1627" -> two(((70 + min(15.0, seconds() / 20)) + 40).times(256).toInt())
             engine && did == "10AF" -> "82"
             engine && did == "3018" -> "7A"

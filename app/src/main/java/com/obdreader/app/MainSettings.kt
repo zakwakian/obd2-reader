@@ -138,17 +138,22 @@ internal fun MainActivity.showMarketPicker() {
     }
 }
 internal fun MainActivity.carReadingsLabel(): String =
-    com.obdreader.app.obd.CarReadings.decode(prefs.getString(AppPrefs.CAR_READINGS, null)).joinToString(", ") { com.obdreader.app.obd.CarReadings.label(it) }
+    com.obdreader.app.obd.CarReadings.decode(prefs.getString(AppPrefs.CAR_READINGS, null)).joinToString(" · ") { com.obdreader.app.obd.CarReadings.label(it) }
 /**
  * Diagnostics → Android Auto readings: the four tiles next to speed and engine speed on the
  * car's screen, in order. Picking one that's already shown swaps them.
  */
 internal fun MainActivity.showCarReadings(chosen: MutableList<String>) {
-    val all = com.obdreader.app.obd.CarReadings.CHOICES
     placesSheet(
         getString(R.string.car_readings), "Speed and engine speed always come first. Choose the four tiles after them.",
         (1..com.obdreader.app.obd.CarReadings.COUNT).map { "Tile ${it + 2}" }, chosen,
-        { all.map { it.key to it.label } }, { com.obdreader.app.obd.CarReadings.label(it) },
+        {
+            // Gearbox temp only for the makes it's read on, as in the Dashboard's readouts.
+            val unconfirmed = makerUnconfirmed
+            com.obdreader.app.obd.CarReadings.choices(makerLive.map { it.key }.toSet())
+                .map { it.key to if (it.key in unconfirmed) unconfirmedLabel(it.label) else it.label }
+        },
+        { com.obdreader.app.obd.CarReadings.label(it) },
         save = { keys ->
             prefs.edit().putString(AppPrefs.CAR_READINGS, com.obdreader.app.obd.CarReadings.encode(keys)).apply()
             android.util.Log.i("OBD2Car", "car readings: " + keys.joinToString(","))
