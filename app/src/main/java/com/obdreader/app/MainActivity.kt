@@ -114,6 +114,10 @@ open class MainActivity : AppCompatActivity() {
     internal lateinit var statusDetail: TextView
     internal lateinit var connectBtn: SkewButton
     internal lateinit var demoBtn: SkewButton
+    /** Opens the Dashboard full screen: beside Disconnect upright, in the title row sideways. */
+    internal lateinit var fullButton: SkewButton
+    /** The full screen dashboard while it's open (MainFullScreen.kt). */
+    internal var full: FullScreen? = null
     internal lateinit var readDtcBtn: SkewButton
     internal lateinit var vinBtn: MaterialButton
     internal lateinit var towerList: LinearLayout
@@ -459,6 +463,7 @@ open class MainActivity : AppCompatActivity() {
         pageGraphs = findViewById(R.id.pageGraphs)
         connectBtn = findViewById(R.id.connectButton)
         demoBtn = findViewById(R.id.demoButton)
+        fullButton = findViewById(R.id.fullButton)
         readDtcBtn = findViewById(R.id.readDtcButton)
         vinBtn = findViewById(R.id.vinButton)
         towerList = findViewById(R.id.gaugeGrid)
@@ -615,6 +620,7 @@ open class MainActivity : AppCompatActivity() {
             background = panelBackground()
             setOnClickListener { showSlotPicker(slots.toMutableList()) }
         }
+        setupFullScreen()
         setupGroups()
         startSteps.mark("sections")
         setupGraphs()
@@ -701,6 +707,8 @@ open class MainActivity : AppCompatActivity() {
         super.onPostCreate(savedInstanceState)
         // The bottom bar restores its selected tab by itself after the screen is recreated; show its page.
         showPage(bottomNav.selectedItemId)
+        // Drawn again (a day or night style) while full screen: it carries on full screen.
+        if (savedInstanceState?.getBoolean(STATE_FULL) == true) openFullScreen(again = true)
         if (savedInstanceState == null) handleWidgetConnect(intent)
         drawCarTilesIfAsked(intent)
         carShowsIfAsked(intent)
@@ -982,12 +990,13 @@ open class MainActivity : AppCompatActivity() {
             currentSheet?.dismiss()
             val v = pipView ?: buildPipView().also { pipView = it; root.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
             main.visibility = View.INVISIBLE
+            fullInPictureInPicture(true)
             v.visibility = View.VISIBLE
             drawPip()
         } else {
             pipLeftAt = System.currentTimeMillis()
             pipView?.visibility = View.GONE
-            main.visibility = View.VISIBLE
+            if (full == null) main.visibility = View.VISIBLE else fullInPictureInPicture(false)
         }
         updateCompassFeed()
     }
@@ -1070,9 +1079,10 @@ open class MainActivity : AppCompatActivity() {
             lastPhase = s.phase
         }
 
+        renderFull(s)
         // Live readings only redraw the Dashboard while it's on screen. Updating it behind another
         // tab relaid out the whole screen 20 times a second for nothing; it catches up on return.
-        if (s.readings !== lastReadings && pageDashboard.visibility == View.VISIBLE) {
+        if (s.readings !== lastReadings && pageDashboard.visibility == View.VISIBLE && full == null) {
             for ((key, value) in s.readings) {
                 if (lastReadings.containsKey(key) && lastReadings[key] == value) continue
                 when (key) {
@@ -1210,7 +1220,7 @@ open class MainActivity : AppCompatActivity() {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 swipeDownX = ev.rawX; swipeDownY = ev.rawY; swipeDownTime = ev.eventTime
-                swipeTracking = ::bottomNav.isInitialized; swiping = false
+                swipeTracking = ::bottomNav.isInitialized && full == null; swiping = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> { swipeTracking = false; swiping = false }
             MotionEvent.ACTION_MOVE -> if (swipeTracking && !swiping) {
@@ -1342,11 +1352,14 @@ open class MainActivity : AppCompatActivity() {
         demoBtn.isEnabled = !active
         // While connected (or connecting), Demo car is hidden and Disconnect takes the whole row.
         demoBtn.visibility = if (active) View.GONE else View.VISIBLE
+        showFullButton()
         readDtcBtn.isEnabled = connected
         vinBtn.isEnabled = connected
     }
 
     internal fun showPage(itemId: Int) {
+        // Another tab was asked for from outside (a new-code notification): it shows on the normal screen.
+        if (itemId != R.id.nav_dashboard) closeFullScreen()
         pageDashboard.visibility = if (itemId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         pageGraphs.visibility = if (itemId == R.id.nav_graphs) View.VISIBLE else View.GONE
         pageDiagnostics.visibility = if (itemId == R.id.nav_diagnostics) View.VISIBLE else View.GONE
@@ -1406,7 +1419,14 @@ open class MainActivity : AppCompatActivity() {
 
     internal fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_FULL, full != null)
+    }
+
     companion object {
+        /** Whether the full screen dashboard was open, for a screen that's drawn again. */
+        private const val STATE_FULL = "full_screen"
         /** The EV battery's charge while its sheet is open, kept across reopening (a gap of 10 minutes starts it again). */
         internal val evLog = EvBattery.ChargeLog()
         /** Recordings bigger than this (several hours of driving) are left out of the same-route comparison. */

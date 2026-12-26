@@ -49,6 +49,9 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **G-force:** with the phone in a mount, forward and sideways g from the phone's motion sensor. It learns how the phone sits from one gentle pull-away.
 - **Clock:** on the Dashboard, following your phone's 12 or 24-hour setting.
 - **Landscape:** every style has a sideways layout.
+- **Full screen:** the Full screen button turns the dash sideways and fills the screen with it, in your style, with the phone's own bars hidden. A thin row along the top has the clock, the compass (which can be hidden) and your trouble code count. Tap for the controls; swipe back to close.
+- **Five full screen layouts:** Dial in the middle (6 readings), Wall of readings (8), One big speed (5), Round gauges (4) and Twin dials (4). Choose one under **Diagnostics → Display and readings → Full screen layout**, with a moving preview in your style.
+- **Your own full screen readings:** tap **Choose readings**, then any reading, to swap it for another. Each layout keeps its own set, and so does each of your cars.
 - **Screen stays on:** the phone doesn't lock while the app is open.
 - **Swipe between tabs:** swipe sideways to move between Dashboard, Graphs and Diagnostics.
 

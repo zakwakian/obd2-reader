@@ -31,7 +31,7 @@ internal fun MainActivity.setupCompass() {
     }
     lifecycleScope.launch {
         repeatOnLifecycle(Lifecycle.State.STARTED) {
-            HeadingFeed.reading.collect { strip.set(it) }
+            HeadingFeed.reading.collect { strip.set(it); full?.view?.dash?.setHeading(it) }
         }
     }
 }
@@ -49,11 +49,11 @@ internal fun MainActivity.setCompassStrip(on: Boolean) {
 }
 
 /**
- * The heading runs only while it can be seen: this screen started, the strip on, the Dashboard
+ * The heading runs only while it can be seen: this screen started, the strip (or the full screen dashboard's compass) on, the Dashboard
  * showing, and not shrunk to the floating window. [onScreen] is false from onStop.
  */
 internal fun MainActivity.updateCompassFeed(onScreen: Boolean = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-    val want = onScreen && AppPrefs.compassStrip(prefs) &&
+    val want = onScreen && (if (full != null) fullCompass() else AppPrefs.compassStrip(prefs)) &&
         pageDashboard.visibility == View.VISIBLE && !isInPictureInPictureMode
     HeadingFeed.want(this, compassOwner, want)
 }

@@ -71,6 +71,12 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val tagBack = if (rally) stripe2 else surfaceHigh
     private val tagInk = if (rally) readableOn(stripe2) else muted
     private val notch = Path()
+
+    /** On a Field unit's own glass (the full screen dashboard): no panel, and its letters in the screen's ink. */
+    var bare = false
+        set(v) { field = v; marker.color = if (v) screenInk else ring; invalidate() }
+    private val screenInk by lazy { context.themeColor(R.attr.obdScreenInk) }
+    private val screenDim by lazy { context.themeColor(R.attr.obdScreenDim) }
     private val box = RectF()
 
     private var target: Double? = null
@@ -133,7 +139,7 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
         val w = width.toFloat(); val h = dp(HEIGHT_DP)
         canvas.save()
         canvas.translate(0f, (height - h) / 2f)
-        drawPanel(canvas, w, h)
+        if (!bare) drawPanel(canvas, w, h)
         val dim = if (t == null) 0.4f else 1f
         val perDeg = w / SPAN
         val cx = w / 2f
@@ -152,17 +158,17 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
             val d = Math.floorMod(deg, 360)
             when {
                 d % 90 == 0 -> {
-                    cardinal.color = ColorUtils.setAlphaComponent(if (d == 0) ring else fg, (255 * a).roundToInt())
+                    cardinal.color = ColorUtils.setAlphaComponent(if (bare) screenInk else if (d == 0) ring else fg, (255 * a).roundToInt())
                     canvas.drawText(Heading.point(d.toDouble()), x, textMid, cardinal)
                 }
                 d % 45 == 0 -> {
-                    inter.color = ColorUtils.setAlphaComponent(muted, (255 * a).roundToInt())
+                    inter.color = ColorUtils.setAlphaComponent(if (bare) screenDim else muted, (255 * a).roundToInt())
                     canvas.drawText(Heading.point(d.toDouble()), x, interMid, inter)
                 }
                 else -> {
                     val major = d % 15 == 0
                     val len = dp(if (major) 7f else 4f)
-                    tick.color = ColorUtils.setAlphaComponent(muted, (255 * a * if (major) 0.8f else 0.55f).roundToInt())
+                    tick.color = ColorUtils.setAlphaComponent(if (bare) screenDim else muted, (255 * a * if (major) 0.8f else 0.55f).roundToInt())
                     canvas.drawRect(x - tickW / 2, h - inset() - len, x + tickW / 2, h - inset(), tick)
                 }
             }

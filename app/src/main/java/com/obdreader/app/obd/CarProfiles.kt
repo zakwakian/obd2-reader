@@ -6,7 +6,7 @@ import java.util.Base64
  * Your cars: each car the user adds keeps its own settings, so someone with several cars can swap
  * between them from the home screen. What a car keeps: the car itself (make, year, model, engine),
  * where it was sold new, the protocol setting, a typed-in VIN, the adapter used with it, and its
- * dashboard tiles, graphs, custom readings and Android Auto readings ([KEYS]). Units, styles,
+ * dashboard tiles, full screen readings, graphs, custom readings and Android Auto readings ([KEYS]). Units, styles,
  * alerts and the histories (codes, drives, battery) stay the same for every car; code history is
  * already kept per car by its name.
  *
@@ -38,7 +38,7 @@ object CarProfiles {
         "last_type", "last_address", "last_name", "wifi_host", "wifi_port",
         // Its tiles, graphs and readings.
         "dash_slots", "graph_channels", "custom_readings", "car_readings",
-    )
+    ) + FullDash.READING_PREFS // and each full screen layout's readings
 
     private val ID = Regex("[a-z0-9]{1,40}")
 

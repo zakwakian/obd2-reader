@@ -451,7 +451,7 @@ internal fun MainActivity.updateFocus() {
         // so the dials update as often as the graphs do.
         // An extra reading picked for a readout joins them, since it isn't otherwise read every turn.
         // So does a maker reading (Gearbox temp), which is only read while it's on screen.
-        pageDashboard.visibility == View.VISIBLE -> DASHBOARD_FOCUS + slots.filter { k -> Pids.extra.any { it.hex == k } || k in com.obdreader.app.obd.MakerLive.KEYS }
+        pageDashboard.visibility == View.VISIBLE -> DASHBOARD_FOCUS + (full?.keys ?: slots).filter { k -> Pids.extra.any { it.hex == k } || k in com.obdreader.app.obd.MakerLive.KEYS }
         else -> emptySet()
     }
 }

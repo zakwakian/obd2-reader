@@ -2,6 +2,13 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.6 (27 December 2026)
+- **The Dashboard, full screen.** Tap Full screen, beside Disconnect or at the top when the phone is sideways, and the dash in your style fills the whole screen, with up to eight more readings around it. Connect and Disconnect stay on the normal Dashboard. Tap the screen for its controls, and swipe back to close it.
+- **Five layouts, for every style.** Dial in the middle, Wall of readings, One big speed, Round gauges and Twin dials. Choose one under Diagnostics → Display and readings → Full screen layout, where a moving preview shows it in your style before you open it.
+- **Your choice of readings.** Tap the full screen dash, then Choose readings, then any reading to change it. Each layout keeps its own readings, apart from the ones on the normal Dashboard, and each of your cars has its own set. Backups include them.
+- **Compass, clock and warnings.** A thin row along the top shows the time, the way you're heading (you can hide it) and any trouble codes. If the connection drops, the dash fades and says it's reconnecting.
+- **Behind the scenes.** Built with the newest version of its build tool (Gradle).
+
 ## 2.5.41 (26 December 2026)
 - **Up-to-date building blocks.** The app is now built with newer versions of its programming language (Kotlin), one of its libraries and its build tools. No features or screens change.
 

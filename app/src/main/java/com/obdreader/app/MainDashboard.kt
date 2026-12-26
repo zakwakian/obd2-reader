@@ -306,6 +306,12 @@ private fun MainActivity.buildField() {
         wasteSlots[r.key] = screen.addSlot(r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat())
     }
 }
+/** A reading's last minute in even steps, as the traces draw it, from the readings kept outside the screen. */
+internal fun tracePoints(key: String): List<Double?> {
+    val ser = LiveHistory.series(key)
+    val (times, values) = synchronized(LiveHistory) { ser.times.toList() to ser.values.toList() }
+    return com.obdreader.app.obd.TraceSeed.steps(times, values, android.os.SystemClock.elapsedRealtime(), TowerRowView.TRACE_STEP_MS, TowerRowView.HISTORY)
+}
 /**
  * Fills the Dashboard's traces (Race telemetry's trace, the Cyberpunk bars and each reading's little
  * trace) from the last minute of readings kept outside the screen. Before, they lived only in the
@@ -313,12 +319,7 @@ private fun MainActivity.buildField() {
  */
 internal fun MainActivity.seedDashTraces() {
     if (!ObdSession.state.value.isConnected) return
-    val now = android.os.SystemClock.elapsedRealtime()
-    fun points(key: String): List<Double?> {
-        val ser = LiveHistory.series(key)
-        val (times, values) = synchronized(LiveHistory) { ser.times.toList() to ser.values.toList() }
-        return com.obdreader.app.obd.TraceSeed.steps(times, values, now, TowerRowView.TRACE_STEP_MS, TowerRowView.HISTORY)
-    }
+    fun points(key: String) = tracePoints(key)
     val rpm = points(RPM_KEY).map { it?.toFloat() }
     val speed = points(SPEED_KEY).map { v -> Units.value(SPEED_KEY, v)?.toFloat() }
     trace?.seed(rpm, speed, points(THROTTLE_KEY).map { it?.toFloat() })

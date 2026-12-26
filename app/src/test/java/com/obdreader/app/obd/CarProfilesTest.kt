@@ -62,7 +62,8 @@ class CarProfilesTest {
 
         // The car sheet and Connect fill in the new car.
         all = all + mapOf("car_make" to "Toyota", "car_year" to 2015, "car_model" to "Hilux",
-            "last_type" to "wifi", "wifi_host" to "192.168.0.10", "wifi_port" to 35000, "dash_slots" to "boost,speed")
+            "last_type" to "wifi", "wifi_host" to "192.168.0.10", "wifi_port" to 35000, "dash_slots" to "boost,speed",
+            "full_wall" to "05,0C", "full_layout" to "wall")
         val two = CarProfiles.load(all, random)
         assertEquals(2, two.cars.size)
         assertEquals("192.168.0.10", two.current?.adapter)
@@ -78,6 +79,9 @@ class CarProfilesTest {
         val toyota = CarProfiles.load(all, random).cars.first { it.id != mazdaId }
         assertEquals("boost,speed", toyota.values["dash_slots"])
         assertEquals(35000, toyota.values["wifi_port"])
+        assertEquals("each car has its own full screen readings", "05,0C", toyota.values["full_wall"])
+        assertNull(all["full_wall"])
+        assertEquals("the full screen layout is one choice for every car", "wall", all["full_layout"])
     }
 
     @Test fun unfinishedAddDropsOffOnceAnotherCarIsChosen() {
