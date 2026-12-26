@@ -345,6 +345,99 @@ wait_wide() {
 }
 # ", after N s" when the checks since the last call had to wait, then starts counting again.
 waited() { local t; t=$(cat "$OUT/.waited" 2>/dev/null || echo 0); rm -f "$OUT/.waited"; [ "$t" -gt 0 ] && printf ', after %s s' "$t"; return 0; }
+# ---------- The full screen dashboard (2.6) ----------
+# It animates, so it can't be read with a screen dump: its views are found by id in the view list,
+# and what it did by the app's own log lines (tag OBD2Full).
+full_log() {   # waits up to $2 s (default 15) for a full screen log line matching $1 since the log was last cleared
+  local t=0
+  while :; do
+    adb logcat -d -s OBD2Full:I 2>/dev/null > "$OUT/full.txt"
+    grep -q "$1" "$OUT/full.txt" && return 0
+    [ $t -ge "${2:-15}" ] && return 1
+    sleep 1; t=$((t + 1))
+  done
+}
+full_open() {   # taps Full screen on the Dashboard
+  local XY; adb logcat -c; XY=$(view_center fullButton); [ -n "$XY" ] || return 1
+  adb shell input tap $XY; full_log "open:"
+}
+# Back until it's closed: once from the dashboard, more if a list or choosing was open.
+full_close() { for i in 1 2 3; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
+# Taps one of its controls. They show for four seconds after a tap, less than a slow phone takes to
+# list its views, so their place is read first (kept while they're hidden) and they're shown again.
+full_control() {
+  local XY MID i
+  MID=$(view_center fullView); [ -n "$MID" ] || return 1
+  set -- "$1" $MID; MID="$2 $(( $3 * 7 / 10 ))"
+  for i in 1 2 3; do
+    XY=$(view_center "$1"); set -- "$1" $XY
+    [ "${2:-0}" -gt 0 ] && [ "${3:-0}" -gt 100 ] && break
+    adb shell input tap $MID; XY=
+  done
+  [ -n "$XY" ] || return 1
+  sleep 6; adb shell input tap $MID; sleep 1; adb shell input tap $XY; sleep 2
+}
+full_result() {   # $1 what was checked, $2 0 when it worked
+  if [ "$2" = 0 ] && alive; then log "full screen, $1: OK"; else log "full screen, $1: FAILED"; FAIL=1; shot "2x-full-failed-$(echo "$1" | tr -c 'a-z\n' '-')"; fi
+}
+# With the demo car running and the phone upright on the Dashboard: opens full screen from beside
+# Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
+full_tour() {
+  local OK XY
+  full_open; full_result "opens upright, from beside Disconnect" $?
+  sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
+  XY=$(view_center fullView); set -- $XY
+  [ "${1:-0}" -gt "${2:-0}" ]; full_result "turns sideways" $?
+  # The controls, then the compass hidden and shown again.
+  adb shell input tap ${1:-800} $(( ${2:-500} * 7 / 10 )); sleep 1; shot 2e-full-controls
+  full_control fullCompass; sleep 1; shot 2e2-full-compass-hidden; full_control fullCompass
+  # Choose readings: the first one, changed to whatever the middle of the list offers, then Reset.
+  full_control fullChoose; shot 2f-full-choosing
+  XY=$(view_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
+  XY=$(view_center fullList); [ -n "$XY" ] && adb shell input tap $XY; full_log "readings:"; OK=$?
+  sleep 2; shot 2f3-full-reading-changed; full_result "a reading changed" $OK
+  XY=$(view_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
+  XY=$(view_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2
+  # A new text size draws the screen again: it stays full screen. Seen at the largest size in ordinary settings.
+  adb logcat -c; adb shell settings put system font_scale 1.3; full_log "open:" 25; full_result "still open when the screen is drawn again" $?
+  sleep 3; shot 2g-full-large-text
+  adb logcat -c; adb shell settings put system font_scale 1.0; full_log "open:" 25; sleep 3
+  # Out of the app and back.
+  adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 4; shot 2g2-full-after-home
+  [ -n "$(view_center fullView)" ]; full_result "still open after going Home" $?
+  adb logcat -c; full_control fullExit; full_log "closed"; full_result "Exit full screen" $?
+  sleep 3; shot 2h-full-closed
+  W=$(wait_wide connectButton 200 20); [ "${W:-0}" -ge 200 ]; full_result "back on the Dashboard, upright$(waited)" $?
+  # Leaves nothing open for the steps after this one.
+  [ -z "$(view_center fullView)" ] || full_close
+}
+# Display and readings -> Full screen layout: each of the five chosen, seen in the preview, then full screen.
+full_layouts() {
+  local L ID NAME SAID OK
+  diag_top
+  for L in "wall:Wall of readings:Dial on the left, 8 readings" "speed:One big speed:Rev bar on top, 5 readings below" \
+           "round:Round gauges:Dial in the middle, 4 small gauges" "twin:Twin dials:Speed and revs, 4 readings between" \
+           "dial:Dial in the middle:6 readings, three each side"; do
+    ID=${L%%:*}; SAID=${L##*:}; NAME=${L#*:}; NAME=${NAME%:*}; OK=1
+    [ "$ID" = wall ] || { tap_tab Diagnostics; sleep 2; }
+    if tap_scrolled "Full screen layout"; then
+      sleep 3; [ "$ID" = wall ] && shot 11e-full-layouts
+      adb logcat -c
+      for i in 1 2 3 4; do { tap_exact "$NAME. $SAID" || tap_exact "$NAME"; } > /dev/null && break; adb shell input swipe 540 1700 540 1100 300; sleep 1; done
+      # The dial is the last one tried, so it's a change every time.
+      full_log "layout: $ID"; OK=$?
+      sleep 1; shot "11e-full-layout-$ID-chosen"
+      for i in 1 2 3 4; do tap_text "Open full screen" > /dev/null && break; adb shell input swipe 540 1700 540 1000 300; sleep 1; done
+      full_log "open: $ID" || OK=1
+      sleep 6; shot "11f-full-$ID"
+      full_close || OK=1
+    fi
+    full_result "layout $NAME" $OK
+    # A sheet left open would be in the way of the next one.
+    [ $OK = 0 ] || { adb shell input keyevent KEYCODE_BACK; sleep 2; app_front; }
+  done
+  tap_tab Dashboard; sleep 2; scroll_top
+}
 FAIL=0
 # First launch asks for the car before anything else.
 SEEN=0
@@ -430,17 +523,18 @@ shot 2-demo-dashboard
 # Disconnect grows to the full row as the demo car connects: on a slow phone, measure again if it's mid-change.
 W=$(view_width connectButton); for i in 1 2 3; do [ "${W:-0}" -ge 200 ] && break; sleep 3; W=$(view_width connectButton); done
 [ "${W:-0}" -ge 200 ] && log "button 'Disconnect': visible (${W}px)" || { log "button 'Disconnect': FAILED (${W:-0}px wide)"; FAIL=1; }
-# While connected, Demo car is hidden and Disconnect spans the row (most of the screen's width).
+# While connected, Demo car is hidden, and Disconnect and Full screen (2.6) share the row (together
+# most of the screen's width, and each wide enough to tap).
 # Android 10 sometimes can't list the app's views for several seconds after connecting ('?', 0px),
 # so read both again, up to 30 s, until the view list answers and shows the connected layout.
 SW=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f1)
 for i in 1 2 3 4 5 6 7 8 9 10; do
   DV=$(view_flag demoButton)
-  if [ "$DV" != "?" ]; then W2=$(view_width connectButton); [ "${W2:-0}" -gt 0 ] && W=$W2; fi
-  [ "$DV" = "G" ] && [ "${W:-0}" -ge $(( ${SW:-1080} * 80 / 100 )) ] && break
+  if [ "$DV" != "?" ]; then W2=$(view_width connectButton); [ "${W2:-0}" -gt 0 ] && W=$W2; WF=$(view_width fullButton); fi
+  [ "$DV" = "G" ] && [ "${WF:-0}" -ge 200 ] && [ $(( ${W:-0} + ${WF:-0} )) -ge $(( ${SW:-1080} * 80 / 100 )) ] && break
   sleep 3
 done
-if [ "$DV" = "G" ] && [ "${W:-0}" -ge $(( ${SW:-1080} * 80 / 100 )) ]; then log "connected: Demo car hidden, Disconnect full width (${W}px of ${SW}px)"; else log "connected: FAILED (Demo car '${DV:-?}', Disconnect ${W:-0}px of ${SW}px)"; FAIL=1; fi
+if [ "$DV" = "G" ] && [ "${W:-0}" -ge 200 ] && [ "${WF:-0}" -ge 200 ] && [ $(( W + WF )) -ge $(( ${SW:-1080} * 80 / 100 )) ]; then log "connected: Demo car hidden, Disconnect and Full screen share the row (${W}px and ${WF}px of ${SW}px)"; else log "connected: FAILED (Demo car '${DV:-?}', Disconnect ${W:-0}px, Full screen ${WF:-0}px of ${SW}px)"; FAIL=1; fi
 # Turn the phone sideways: the Dashboard switches to two columns, then back to portrait.
 adb shell settings put system accelerometer_rotation 0
 # A slow phone (Android 10's emulator) can still be laying the screen out several seconds after
@@ -455,6 +549,7 @@ sleep 3
 W=$(wait_wide connectButton 200 20)
 shot 2c-portrait-again
 alive && [ "${W:-0}" -ge 200 ] && log "back to portrait: OK$(waited)" || { log "back to portrait: FAILED (Disconnect ${W:-0}px after 20 s)"; FAIL=1; }
+full_tour
 # Picture-in-picture: going Home while connected floats the readings in a small window, still connected; opening the app again restores it.
 # It's off until switched on: first, going Home leaves no floating window.
 adb logcat -c; adb shell input keyevent KEYCODE_HOME; sleep 4
@@ -765,6 +860,9 @@ PY
   fi
   adb shell settings put system user_rotation 1; sleep 5
   shot "6-$SLUG-landscape"
+  # 2.6: the same style full screen, from the button in the title row.
+  if full_open; then sleep 6; shot "6f-$SLUG-full"; full_close || { log "style $STYLE: FAILED (full screen didn't close)"; FAIL=1; }
+  else log "style $STYLE: FAILED (full screen didn't open)"; FAIL=1; fi
   alive && log "style $STYLE: upright and sideways OK" || { log "style $STYLE: FAILED (app stopped)"; FAIL=1; }
   adb shell settings put system user_rotation 0; sleep 4
   # Digital cockpit: after Disconnect, Connect must be drawn at full brightness again (it once
@@ -2137,6 +2235,8 @@ if tap_scrolled "Dashboard readouts" && tap_contains "Readout 2" && { sleep 1; s
 else
   log "dashboard readouts: FAILED (couldn't change)"; FAIL=1
 fi
+# Display and readings: the five full screen layouts, chosen with the preview.
+full_layouts
 # Units: miles and Fahrenheit, then the Dashboard shows mph.
 # Diagnostics keeps its scroll position, so start from the top and scroll down to the row.
 diag_top

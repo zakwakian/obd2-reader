@@ -82,6 +82,7 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     private var clearRight = 0
 
     init {
+        id = R.id.fullView
         isClickable = true; isFocusable = true
         contentDescription = context.getString(R.string.full_spoken)
         setOnClickListener { if (!editing) showControls(!controlsShown) }
@@ -145,9 +146,9 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
             b.setOnClickListener { tap() }
             addView(b, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, px(48f)).apply { if (childCount > 0) marginStart = px(10f) })
         }
-        button(SkewButton(context), R.string.full_exit, R.drawable.ic_fullscreen_exit, true) { onExit() }
-        button(SkewButton(context), R.string.full_choose, R.drawable.ic_tune, false) { edit(true) }
-        button(compassButton, R.string.full_compass_hide, R.drawable.ic_compass, false) { onCompass(); showControls(true) }
+        button(SkewButton(context).apply { id = R.id.fullExit }, R.string.full_exit, R.drawable.ic_fullscreen_exit, true) { onExit() }
+        button(SkewButton(context).apply { id = R.id.fullChoose }, R.string.full_choose, R.drawable.ic_tune, false) { edit(true) }
+        button(compassButton.apply { id = R.id.fullCompass }, R.string.full_compass_hide, R.drawable.ic_compass, false) { onCompass(); showControls(true) }
     }
 
     /** On a narrow window the three buttons share the width, with their words on two lines. */
@@ -234,7 +235,8 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
         addView(TextView(context).apply {
             setText(R.string.full_edit); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); setTextColor(bg); typeface = context.uiTypeface(500)
         }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        fun button(words: Int, ink: Int, fill: Int?, tap: () -> Unit) = addView(FrameLayout(context).apply {
+        fun button(name: Int, words: Int, ink: Int, fill: Int?, tap: () -> Unit) = addView(FrameLayout(context).apply {
+            id = name
             // 48dp to touch, 40dp to look at.
             isClickable = true; isFocusable = true; contentDescription = context.getString(words)
             minimumHeight = px(48f); minimumWidth = px(48f)
@@ -247,8 +249,8 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
             accessibilityDelegate = asButton
             setOnClickListener { tap() }
         }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        button(R.string.reset, bg, null) { onReset() }
-        button(R.string.done, fg, bg) { edit(false) }
+        button(R.id.fullReset, R.string.reset, bg, null) { onReset() }
+        button(R.id.fullDone, R.string.done, fg, bg) { edit(false) }
     }
 
     private val asButton = object : AccessibilityDelegate() {
@@ -272,6 +274,7 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     private fun buildList() {
         shade.setOnClickListener { closeList() }
         shade.contentDescription = context.getString(R.string.full_close_list)
+        list.id = R.id.fullList
         list.orientation = LinearLayout.VERTICAL
         list.setBackgroundColor(high); list.isClickable = true; list.elevation = dp(12f)
         listTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f); listTitle.typeface = context.titleTypeface(); listTitle.setTextColor(fg)

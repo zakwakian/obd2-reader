@@ -30,7 +30,7 @@ class FullDashLayout(
 ) : ViewGroup(context) {
 
     private val skin = FullSkin(context)
-    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i) }
+    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i).apply { id = R.id.fullTile } }
     /** The readings shown, in their places. */
     val keys: List<String> = readings.map { it.key }
 
