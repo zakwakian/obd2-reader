@@ -100,7 +100,7 @@ private fun MainActivity.wantIconOnly(): Boolean {
     return strip.width + fullButton.width - fullButton.wordsWidth() < dp(STRIP_ROOM)
 }
 /** The compass strip's least width beside the button with its words, in dp. */
-private const val STRIP_ROOM = 280f
+private const val STRIP_ROOM = 250f
 
 private fun MainActivity.showFullLayoutSetting() {
     findViewById<TextView>(R.id.fullLayoutSetting).text = fullLayout().title
