@@ -756,7 +756,7 @@ for STYLE in "Endurance" "Kerb" "Pit lane" "Drift" "Apex" "British racing" "Race
   list_pick "$STYLE" && LAST_SET="$STYLE" || { log "style $STYLE: FAILED (not picked from the Style list)"; FAIL=1; }
   sleep 4
   connect_demo || { log "style $STYLE: FAILED (no Demo car)"; FAIL=1; continue; }
-  adb shell input swipe 540 900 540 1700 300   # back to the top
+  scroll_top; adb shell input swipe 540 900 540 1700 300   # back to the top: scrolled, the sideways taps below would miss
   sleep 8
   shot "5-$SLUG"
   # 2.5.33: the compass strip under the title (the demo car drives a made-up winding road). Only a
