@@ -11,6 +11,9 @@ adb wait-for-device
 # Emulators often show "Pixel Launcher isn't responding" just after booting. Hide system error
 # dialogs (app crashes are still caught from the log) and give the launcher time to settle.
 adb shell settings put global hide_error_dialogs 1
+# Android itself covers the first app that hides the phone's bars with "Viewing full screen, Got it",
+# once per phone, and takes every tap and Back until it's answered. Say it has been.
+adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 20
 adb shell input keyevent KEYCODE_HOME
 adb shell settings put global window_animation_scale 0
@@ -341,7 +344,7 @@ demo_on() {
   F=$(view_flag demoButton)
   for k in 1 2 3; do
     grep -q 'app:id/fullView' "$OUT/views.txt" || break
-    log "  (full screen was open while connecting the demo car: closing it)"
+    log "full screen: FAILED (open while connecting the demo car)"; FAIL=1   # closed, so the rest can still be checked
     adb shell input keyevent KEYCODE_BACK; sleep 4; F=$(view_flag demoButton)
   done
   [ "$F" = G ]
@@ -424,9 +427,6 @@ full_result() {   # $1 what was checked, $2 0 when it worked
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
 full_tour() {
   local OK XY
-  # Android itself covers the first app that hides the phone's bars with "Viewing full screen, Got it",
-  # once per phone, and takes every tap until it's answered. Say it has been.
-  adb shell settings put secure immersive_mode_confirmations confirmed
   full_open; full_result "opens upright, from beside Disconnect" $?
   sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
   XY=$(full_center fullView); set -- $XY
