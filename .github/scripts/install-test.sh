@@ -549,7 +549,6 @@ sleep 3
 W=$(wait_wide connectButton 200 20)
 shot 2c-portrait-again
 alive && [ "${W:-0}" -ge 200 ] && log "back to portrait: OK$(waited)" || { log "back to portrait: FAILED (Disconnect ${W:-0}px after 20 s)"; FAIL=1; }
-full_tour
 # Picture-in-picture: going Home while connected floats the readings in a small window, still connected; opening the app again restores it.
 # It's off until switched on: first, going Home leaves no floating window.
 adb logcat -c; adb shell input keyevent KEYCODE_HOME; sleep 4
@@ -689,6 +688,7 @@ close_trip() {
   for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 900 300; sleep 1; tap_text "Done" > /dev/null && return 0; done
   return 1
 }
+full_tour
 # Each style with its own layout, upright and sideways, with the demo car running. The second
 # pass is a small phone with large text (360 dp wide, text at 115%), where crowding shows up.
 # Debug builds hold the demo car at 188 km/h here, so every style is seen with a three-digit speed
