@@ -100,7 +100,7 @@ private fun MainActivity.fullReading(key: String): FullReading {
     val r = readout(key)
     // Engine speed goes by the chosen car's redline, like the dials.
     if (key == RPM_KEY) return FullReading(key, r.label, r.unit, r.decimals, 0f, rpmMax, redline)
-    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat())
+    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat(), FullDash.shortName(key, r.label))
 }
 
 private fun MainActivity.fullDash(kind: FullDash.Layout, keys: List<String>): FullDashLayout =
@@ -279,7 +279,8 @@ private fun MainActivity.fillFull(dash: FullDashLayout, s: ObdSession.State, bef
         dash.setLabel(key, when (key) {
             VOLTAGE_KEY -> s.charging?.let { ChargingStatus.label(it, roomy = false) }
             in GForce.KEYS -> if (PhoneMotion.status.value == PhoneMotion.Status.LEARNING) readout(key).label + " · " + getString(R.string.g_learning).lowercase(Locale.getDefault()) else null
-            else -> s.standIns[key]
+            // A car whose oxygen sensors are laid out in four banks has other names for them.
+            else -> s.standIns[key] ?: s.relabels[key]?.let { FullDash.shortName(key, it) }
         })
     }
     dash.setMotion(when (PhoneMotion.status.value) {

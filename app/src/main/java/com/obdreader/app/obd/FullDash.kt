@@ -65,6 +65,20 @@ object FullDash {
         return list.mapIndexed { i, k -> if (i == slot) key else if (i == from) list[slot] else k }
     }
 
+    /** The longest name a tile has room for. */
+    private const val NAME_MAX = 18
+    private val BANK = Regex("bank (\\d)(?: sensor (\\d))?")
+
+    /**
+     * A reading's name as the tiles write it: [label] where it fits, else Android Auto's shorter one
+     * with which bank and sensor it is ("Catalyst temp B1S2"), so two of them can't be mixed up.
+     */
+    fun shortName(key: String, label: String): String {
+        if (label.length <= NAME_MAX) return label
+        val at = BANK.find(label)?.let { m -> " B" + m.groupValues[1] + m.groupValues[2].let { if (it.isEmpty()) "" else "S$it" } }.orEmpty()
+        return (if (CarReadings.label(key) == key) label else CarReadings.title(key)) + at
+    }
+
     /**
      * A moving example for the preview when no car is connected: how far along its scale the
      * reading [key] is (0 to 1) after [t] seconds of a made-up drive. Speed's scale is 0 to 200 km/h.

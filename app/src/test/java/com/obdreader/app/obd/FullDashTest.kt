@@ -48,6 +48,18 @@ class FullDashTest {
         assertEquals(list, FullDash.pick(list, 9, "0D"))
     }
 
+    @Test fun longNamesAreShortenedButNeverMixedUp() {
+        fun short(key: String) = FullDash.shortName(key, Pids.byHex(key)!!.label)
+        assertEquals("Battery", FullDash.shortName("VOLT", "Battery"))
+        assertEquals("Catalyst temp B1S2", short("3E"))
+        assertEquals("Short-term trim B2", short("08"))
+        assertEquals("Fuel rail (abs.)", short("59"))
+        assertEquals("O2 voltage B4S1", FullDash.shortName("1A", "O2 sensor, bank 4 sensor 1 voltage"))
+        val all = (Pids.dashboard + Pids.extraNumbers).map { it.hex to short(it.hex) }
+        all.forEach { (k, s) -> assertTrue("$k: $s", s.length in 2..21) }
+        assertEquals("no two alike", all.size, all.map { it.second }.toSet().size)
+    }
+
     @Test fun thePreviewsDriveStaysOnEveryScale() {
         val keys = Pids.dashboard.map { it.hex } + "VOLT" + Boost.KEY + Pids.extraNumbers.map { it.hex }
         for (i in 0..600) for (k in keys) {

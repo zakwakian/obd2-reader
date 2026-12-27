@@ -19,6 +19,8 @@ import kotlin.math.roundToInt
 /** A reading as the full screen dashboard shows it, already in the units chosen (see MainActivity's Readout). */
 data class FullReading(
     val key: String, val label: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warn: Float?,
+    /** The name as drawn, shorter than [label] where that's too long for a tile. */
+    val short: String = label,
 ) {
     fun text(v: Float): String = String.format(Locale.US, "%.${decimals}f", v)
         .let { if (it.startsWith("-") && it.none { c -> c in '1'..'9' }) it.drop(1) else it } // no "-0"
@@ -164,7 +166,7 @@ internal class FullTile(
     }
 
     private fun name(override: Boolean = true): String =
-        ((if (override) labelOverride else null) ?: reading.label).let { if (skin.caps) it.uppercase(Locale.getDefault()) else it }
+        ((if (override) labelOverride else null) ?: reading.short).let { if (skin.caps) it.uppercase(Locale.getDefault()) else it }
 
     /** Where the name goes: the room across it in a tile of [w] by [h]. */
     private fun nameRoom(w: Float, h: Float): Float = when {
@@ -190,8 +192,10 @@ internal class FullTile(
     /** The name at [nameSize], or a little smaller or shortened when an unusually long one takes its place. */
     private fun drawName(canvas: Canvas, x: Float, y: Float, room: Float, colour: Int, align: Paint.Align = Paint.Align.LEFT) {
         val s = name()
-        val size = maxOf(MIN_NAME - 0.5f, skin.fitSize(s, nameSize, skin.names, room, spacing))
-        skin.text(canvas, skin.fitted(s, size, skin.names, spacing, room), x, y, size, colour, skin.names, align, spacing)
+        // The spacing between its letters goes before any of the letters do.
+        val space = if (skin.width(s, MIN_NAME - 0.5f, skin.names, spacing) > room) 0f else spacing
+        val size = maxOf(MIN_NAME - 0.5f, skin.fitSize(s, nameSize, skin.names, room, space))
+        skin.text(canvas, skin.fitted(s, size, skin.names, space, room), x, y, size, colour, skin.names, align, space)
     }
 
     // ---------- Drawing ----------
@@ -210,7 +214,7 @@ internal class FullTile(
             roundGauge -> {
                 val size = minOf(w, h)
                 skin.gauge(canvas, FullSkin.Gauge(
-                    label = labelOverride ?: reading.label, unit = reading.unit, frac = f,
+                    label = labelOverride ?: reading.short, unit = reading.unit, frac = f,
                     warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) },
                     text = v?.let { reading.text(it) }, hot = hot, none = unsupported,
                     channel = Channels.forKey(reading.key, skin.s1), cells = reading.cells, decimals = reading.decimals,
