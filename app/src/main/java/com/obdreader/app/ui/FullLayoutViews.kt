@@ -57,6 +57,9 @@ internal class FullPreviewView(context: Context, private val maxHeight: Int) : V
             }
         }
 
+    /** Nor is it told each time a number in it changes. */
+    override fun notifySubtreeAccessibilityStateChanged(child: View, source: View, changeType: Int) = Unit
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val room = MeasureSpec.getSize(widthMeasureSpec)
         val w = minOf(room, (maxHeight * PHONE_W / PHONE_H).roundToInt())

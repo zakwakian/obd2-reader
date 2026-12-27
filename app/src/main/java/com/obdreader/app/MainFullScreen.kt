@@ -291,12 +291,14 @@ private fun MainActivity.fillFull(dash: FullDashLayout, s: ObdSession.State, bef
         // The car doesn't offer it, or has stopped answering it: N/A, never an old number.
         val none = on && value == null && (has || key in s.unsupported)
         if (none) dash.setUnsupported(key) else dash.setReading(key, shownValue(key, value))
+        // "Charging" alone where there's no room for "Battery · charging", like the Dashboard's small tiles.
+        val tight = if (key == VOLTAGE_KEY) s.charging?.short?.replaceFirstChar { it.uppercase() } else null
         dash.setLabel(key, when (key) {
             VOLTAGE_KEY -> s.charging?.let { ChargingStatus.label(it, roomy = false) }
             in GForce.KEYS -> if (PhoneMotion.status.value == PhoneMotion.Status.LEARNING) readout(key).label + " · " + getString(R.string.g_learning).lowercase(Locale.getDefault()) else null
             // A car whose oxygen sensors are laid out in four banks has other names for them.
             else -> s.standIns[key] ?: s.relabels[key]?.let { FullDash.shortName(key, it) }
-        })
+        }, tight)
     }
     dash.setMotion(when (PhoneMotion.status.value) {
         PhoneMotion.Status.OFF -> GMeterView.Mode.OFF

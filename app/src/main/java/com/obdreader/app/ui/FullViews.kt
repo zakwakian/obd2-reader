@@ -99,6 +99,10 @@ internal class FullTile(
     var nameSize = 12f
         set(v) { if (field != v) { field = v; invalidate() } }
 
+    /** What to write instead of [labelOverride] where that doesn't fit. */
+    var labelTight: String? = null
+        set(v) { if (field != v) { field = v; invalidate() } }
+
     /** Shown instead of the usual name: a stand-in reading, or the battery's charging status. */
     var labelOverride: String? = null
         set(v) { if (field != v) { field = v; tell(); invalidate() } }
@@ -166,7 +170,9 @@ internal class FullTile(
     }
 
     private fun name(override: Boolean = true): String =
-        ((if (override) labelOverride else null) ?: reading.short).let { if (skin.caps) it.uppercase(Locale.getDefault()) else it }
+        cased((if (override) labelOverride else null) ?: reading.short)
+
+    private fun cased(s: String) = if (skin.caps) s.uppercase(Locale.getDefault()) else s
 
     /** Where the name goes: the room across it in a tile of [w] by [h]. */
     private fun nameRoom(w: Float, h: Float): Float = when {
@@ -191,7 +197,7 @@ internal class FullTile(
 
     /** The name at [nameSize], or a little smaller or shortened when an unusually long one takes its place. */
     private fun drawName(canvas: Canvas, x: Float, y: Float, room: Float, colour: Int, align: Paint.Align = Paint.Align.LEFT) {
-        val s = name()
+        val s = name().let { long -> labelTight?.takeIf { skin.width(long, MIN_NAME - 0.5f, skin.names) > room }?.let { cased(it) } ?: long }
         // The spacing between its letters goes before any of the letters do.
         val space = if (skin.width(s, MIN_NAME - 0.5f, skin.names, spacing) > room) 0f else spacing
         val size = maxOf(MIN_NAME - 0.5f, skin.fitSize(s, nameSize, skin.names, room, space))
@@ -214,7 +220,7 @@ internal class FullTile(
             roundGauge -> {
                 val size = minOf(w, h)
                 skin.gauge(canvas, FullSkin.Gauge(
-                    label = labelOverride ?: reading.short, unit = reading.unit, frac = f,
+                    label = labelOverride ?: reading.short, tight = labelTight, unit = reading.unit, frac = f,
                     warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) },
                     text = v?.let { reading.text(it) }, hot = hot, none = unsupported,
                     channel = Channels.forKey(reading.key, skin.s1), cells = reading.cells, decimals = reading.decimals,

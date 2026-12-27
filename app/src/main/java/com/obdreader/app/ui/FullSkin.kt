@@ -141,7 +141,11 @@ internal class FullSkin(private val context: Context) {
     /** [size], or smaller so that [s] fits [room]. */
     fun fitSize(s: String, size: Float, face: Typeface, room: Float, spacing: Float = 0f): Float {
         val w = width(s, size, face, spacing)
-        return if (w <= room || w <= 0f) size else size * (room / w).coerceAtLeast(0.2f)
+        if (w <= room || w <= 0f) return size
+        // Letters don't shrink quite evenly, so check: a hair too wide would cut the last ones off.
+        var fit = size * (room / w).coerceAtLeast(0.2f)
+        repeat(6) { if (width(s, fit, face, spacing) > room) fit *= 0.99f }
+        return fit
     }
 
     /** Text with a soft light round it, on the glowing styles. */
@@ -234,6 +238,8 @@ internal class FullSkin(private val context: Context) {
         val steps: Int = 32,
         /** The room for the name and the smallest it may be, in the gauge's own 200 by 200 units. */
         val nameRoom: Float = 196f, val nameLeast: Float = 11f,
+        /** What to write where [label] doesn't fit. */
+        val tight: String? = null,
     )
 
     /** Draws [g] in the square of [size] whose top left corner is ([x], [y]). */
@@ -491,7 +497,8 @@ internal class FullSkin(private val context: Context) {
 
     /** A small gauge's name under it: without the spacing, then smaller, then shortened to fit, but never too small to read. */
     private fun name(canvas: Canvas, g: Gauge, y: Float, size: Float, colour: Int, face: Typeface, spacing: Float) {
-        val s = if (caps) g.label.uppercase(Locale.getDefault()) else g.label
+        fun cased(t: String) = if (caps) t.uppercase(Locale.getDefault()) else t
+        val s = cased(g.label).let { long -> g.tight?.takeIf { width(long, g.nameLeast, face) > g.nameRoom }?.let { cased(it) } ?: long }
         val space = if (width(s, g.nameLeast, face, spacing) > g.nameRoom) 0f else spacing
         val fit = maxOf(g.nameLeast, fitSize(s, size, face, g.nameRoom, space))
         text(canvas, fitted(s, fit, face, space, g.nameRoom), 100f, y, fit, colour, face, Paint.Align.CENTER, space)

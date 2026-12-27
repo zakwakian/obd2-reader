@@ -394,10 +394,11 @@ full_tour() {
   # The controls, then the compass hidden and shown again.
   adb shell input tap ${1:-800} $(( ${2:-500} * 7 / 10 )); sleep 1; shot 2e-full-controls
   full_control fullCompass; sleep 1; shot 2e2-full-compass-hidden; full_control fullCompass
-  # Choose readings: the first one, changed to whatever the middle of the list offers, then Reset.
+  # Choose readings: the first one, changed to one a little below the middle of the list (the list opens
+  # with the reading it has now about there), then Reset.
   full_control fullChoose; shot 2f-full-choosing
   XY=$(view_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
-  XY=$(view_center fullList); [ -n "$XY" ] && adb shell input tap $XY; full_log "readings:"; OK=$?
+  XY=$(view_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 270 )); full_log "readings:"; OK=$?
   sleep 2; shot 2f3-full-reading-changed; full_result "a reading changed" $OK
   XY=$(view_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
   XY=$(view_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2

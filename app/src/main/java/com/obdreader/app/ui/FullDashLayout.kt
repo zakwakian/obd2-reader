@@ -160,7 +160,8 @@ class FullDashLayout(
 
     fun setReading(key: String, value: Double?) = tiles.forEach { if (it.reading.key == key) it.setValue(value) }
     fun setUnsupported(key: String) = tiles.forEach { if (it.reading.key == key) it.setUnsupported() }
-    fun setLabel(key: String, label: String?) = tiles.forEach { if (it.reading.key == key) it.labelOverride = label }
+    /** Another name for a reading for now, and a shorter one for tiles it doesn't fit. */
+    fun setLabel(key: String, label: String?, tight: String? = null) = tiles.forEach { if (it.reading.key == key) { it.labelTight = tight; it.labelOverride = label } }
     fun setHeading(reading: HeadingTracker.Reading) = compass.set(reading)
 
     /** Race telemetry's 30-second trace and the Cyberpunk display's bars take the latest readings. */
