@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [29]
-        arm: [small, full, natural, natural2]
+        arm: [full, natural]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -59,6 +59,7 @@ jobs:
           a = rest.index("# 2.5.30: Record drive on the Graphs tab too"); v = rest.index("# Car scan: lists what the car reports"); m = rest.index("# Module information: the demo's ABS")
           probe = '''
           probe() { shot "2z-$1"; log "  probe $1: $(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus) demo=$(view_flag demoButton) full=[$(view_center fullView)] $(adb logcat -d -s OBD2Full:I | tail -3 | tr '\\n' '|')"
+            log "  raw: $(grep -E 'demoButton|fullView|fullButton' "$OUT/views.txt" | tr -s ' ' | tr '\\n' '|')"
             local T=$(date +%s); adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | head -2; log "  dump took $(( $(date +%s) - T )) s: $(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="[^"]\\+"' | head -12 | tr '\\n' ' ')"; }
           '''
           scan = rest[v:m].replace('case "$SCAN" in shown)', 'probe after-scan\ncase "$SCAN" in shown)')

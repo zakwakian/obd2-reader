@@ -334,11 +334,13 @@ connect_demo() {
   return 1
 }
 # Whether the demo car is connected. If it connected just before the second tap, that tap opened full
-# screen, which covers the tabs: it's closed again, or every later step would miss.
+# screen, which covers the tabs: it's closed again first, or every later step would miss.
 demo_on() {
-  [ "$(view_flag demoButton)" = G ] || return 1
-  if grep -q 'app:id/fullView' "$OUT/views.txt"; then log "  (full screen was open after connecting: closed it)"; full_close; fi
-  return 0
+  local F; F=$(view_flag demoButton)
+  if grep -q 'app:id/fullView' "$OUT/views.txt"; then
+    log "  (full screen was open after connecting: closed it)"; full_close; F=$(view_flag demoButton)
+  fi
+  [ "$F" = G ]
 }
 # Measures a view's width until it's at least $2 px or $3 seconds have passed; prints the last
 # width. It runs in $( ), so the longest wait is kept in a file for waited, and slow-but-passing
