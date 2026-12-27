@@ -41,26 +41,37 @@ jobs:
       fail-fast: false
       matrix:
         api: [29]
+        arm: [full, natural, natural2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tour-app
-      - name: Keep only the small phone's styles
+      - name: Keep only the steps around the car scan
         run: |
-          python3 - <<'PY'
+          cat > /tmp/mkdiag.py <<'MK'
+          import re, sys
           s = open('.github/scripts/install-test.sh').read()
-          end = 'adb shell wm density reset; adb shell settings put system font_scale 1.0; sleep 3\n'
-          s = s[:s.index(end)] + end
-          assert s.count('for PASS in normal small; do') == 1 and s.count('\nfull_tour\n') == 1
-          s = s.replace('for PASS in normal small; do', 'for PASS in small; do').replace('\nfull_tour\n', '\n').replace('\nfull_layouts\n', '\n')
-          open('quick.sh', 'w').write(s + """
-          adb logcat -d > "$OUT/logcat.txt"
-          if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
-          exit $FAIL
-          """.replace('\n          ', '\n'))
-          PY
-          bash -n quick.sh
+          arm = sys.argv[1]
+          head = s[:s.index('\nfull_tour\n') + 1]
+          rest = s[s.index('\nfull_tour\n') + len('\nfull_tour\n'):]
+          funcs = re.findall(r'^[a-z_]+\(\) \{.*?^\}$', rest, re.S | re.M) + re.findall(r'^[a-z_]+\(\) \{[^\n]*\}$', rest, re.M)
+          a = rest.index("# 2.5.30: Record drive on the Graphs tab too"); v = rest.index("# Car scan: lists what the car reports"); m = rest.index("# Module information: the demo's ABS")
+          probe = '''
+          probe() { shot "2z-$1"; log "  probe $1: $(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus) demo=$(view_flag demoButton) full=[$(view_center fullView)] $(adb logcat -d -s OBD2Full:I | tail -3 | tr '\\n' '|')"
+            local T=$(date +%s); adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | head -2; log "  dump took $(( $(date +%s) - T )) s: $(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="[^"]\\+"' | head -12 | tr '\\n' ' ')"; }
+          '''
+          scan = rest[v:m].replace('case "$SCAN" in shown)', 'probe after-scan\ncase "$SCAN" in shown)')
+          if arm == 'full':
+              mid = 'disconnect_app; close_trip || true; connect_demo; full_open; sleep 8; probe full-open\n'
+          else:
+              mid = 'tap_tab Graphs; sleep 3\n' + rest[a:v] + 'probe after-video\n'
+          open('diag.sh', 'w').write(head + '\n'.join(funcs) + probe + 'connect_demo; sleep 5; diag_top\n' + mid + scan + '''
+          adb logcat -d > "$OUT/logcat.txt"; grep -E "ANR in|FATAL EXCEPTION" "$OUT/logcat.txt" | head; log "end"
+          exit 0
+          ''')
+          MK
+          python3 /tmp/mkdiag.py ${{ matrix.arm }}; bash -n diag.sh; mv diag.sh quick.sh
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -80,7 +91,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: quick-api-${{ matrix.api }}
+          name: quick-api-${{ matrix.api }}-${{ matrix.arm }}
           path: reports/
       # The new screens' pictures, small, in this log: it can be read where the artifact can't.
       - name: Pictures of the new screens
@@ -92,7 +103,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2|5-|6-|6f|11[ef]', n): continue
+              if not re.match(r'2z|8-|12|13', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1200, 1200)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY
