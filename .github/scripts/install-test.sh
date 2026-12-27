@@ -314,6 +314,10 @@ connect_demo() {
   for i in 1 2 3; do
     app_front
     [ "$(view_flag demoButton)" = G ] && return 0
+    # A slow phone can still be connecting after the first tap. Full screen (2.6) then takes Demo car's place,
+    # so tap again only if Demo car is still there a little later, and never from an old screen dump.
+    [ $i = 1 ] || { sleep 4; [ "$(view_flag demoButton)" = V ] || continue; }
+    adb shell rm -f /sdcard/ui.xml
     tap_text "Done" > /dev/null 2>&1 || tap_text "Cancel" > /dev/null 2>&1
     # Disconnected, the screen is still, so look for the button by its text (scrolling down a little
     # if it's below the screen, as on a small phone); its position in the view tree is the fallback.
@@ -357,17 +361,40 @@ full_log() {   # waits up to $2 s (default 15) for a full screen log line matchi
     sleep 1; t=$((t + 1))
   done
 }
-full_open() {   # taps Full screen on the Dashboard
-  local XY; adb logcat -c; XY=$(view_center fullButton); [ -n "$XY" ] || return 1
-  adb shell input tap $XY; full_log "open:"
+# Where the app's window starts on the screen, "x y". Sideways, Android keeps it clear of the camera,
+# so it starts a little in from the left; places in the view list count from the window, taps from the screen.
+window_at() {
+  { adb shell dumpsys window windows; adb shell dumpsys input; } > "$OUT/windows.txt" 2>/dev/null
+  python3 - "$PKG" "$OUT/windows.txt" <<'PY'
+import re, sys
+pkg = re.escape(sys.argv[1]); text = open(sys.argv[2], encoding='utf-8', errors='ignore').read()
+# One window's part of either list: up to the next window.
+for part in re.split(r'\n(?=\s*(?:Window #\d+|\d+: name=))', text):
+    if not re.match(r'\s*(?:Window #\d+ Window\{[^}]*|\d+: name=[^,]*)' + pkg + r'/\S*Activity', part): continue
+    m = re.search(r'(?:\bframe|\bmFrame)=\[(-?\d+),(-?\d+)\]', part) or re.search(r'\bparent=\[(-?\d+),(-?\d+)\]', part)
+    if m: print(m.group(1), m.group(2)); sys.exit(0)
+print('0 0')
+PY
 }
+full_open() {   # taps Full screen on the Dashboard; again if a busy, slow phone missed the first tap
+  local XY AT i
+  for i in 1 2; do
+    adb logcat -c; XY=$(full_center fullButton); [ -n "$XY" ] || { log "  (Full screen button not found)"; return 1; }
+    AT=$(window_at); set -- $XY $AT
+    adb shell input tap $(( $1 + ${3:-0} )) $(( $2 + ${4:-0} )); full_log "open:" && return 0
+    log "  (tapped Full screen at $XY, window at $AT: nothing opened)"
+  done
+  return 1
+}
+# view_center, tried for longer: listing the views of a moving screen can fail on a slow phone.
+full_center() { local XY i; for i in 1 2 3; do XY=$(view_center "$1"); [ -n "$XY" ] && break; sleep 3; done; echo "$XY"; }
 # Back until it's closed: once from the dashboard, more if a list or choosing was open.
 full_close() { for i in 1 2 3; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
 # Taps one of its controls. They show for four seconds after a tap, less than a slow phone takes to
 # list its views, so their place is read first (kept while they're hidden) and they're shown again.
 full_control() {
   local XY MID i
-  MID=$(view_center fullView); [ -n "$MID" ] || return 1
+  MID=$(full_center fullView); [ -n "$MID" ] || return 1
   set -- "$1" $MID; MID="$2 $(( $3 * 7 / 10 ))"
   for i in 1 2 3; do
     XY=$(view_center "$1"); set -- "$1" $XY
@@ -389,7 +416,7 @@ full_tour() {
   adb shell settings put secure immersive_mode_confirmations confirmed
   full_open; full_result "opens upright, from beside Disconnect" $?
   sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
-  XY=$(view_center fullView); set -- $XY
+  XY=$(full_center fullView); set -- $XY
   [ "${1:-0}" -gt "${2:-0}" ]; full_result "turns sideways" $?
   # The controls, then the compass hidden and shown again.
   adb shell input tap ${1:-800} $(( ${2:-500} * 7 / 10 )); sleep 1; shot 2e-full-controls
@@ -397,18 +424,18 @@ full_tour() {
   # Choose readings: the first one, changed to one a little below the middle of the list (the list opens
   # with the reading it has now about there), then Reset.
   full_control fullChoose; shot 2f-full-choosing
-  XY=$(view_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
-  XY=$(view_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 270 )); full_log "readings:"; OK=$?
+  XY=$(full_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
+  XY=$(full_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 270 )); full_log "readings:"; OK=$?
   sleep 2; shot 2f3-full-reading-changed; full_result "a reading changed" $OK
-  XY=$(view_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
-  XY=$(view_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2
+  XY=$(full_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
+  XY=$(full_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2
   # A new text size draws the screen again: it stays full screen. Seen at the largest size in ordinary settings.
   adb logcat -c; adb shell settings put system font_scale 1.3; full_log "open:" 25; full_result "still open when the screen is drawn again" $?
   sleep 3; shot 2g-full-large-text
   adb logcat -c; adb shell settings put system font_scale 1.0; full_log "open:" 25; sleep 3
   # Out of the app and back.
   adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 4; shot 2g2-full-after-home
-  [ -n "$(view_center fullView)" ]; full_result "still open after going Home" $?
+  [ -n "$(full_center fullView)" ]; full_result "still open after going Home" $?
   adb logcat -c; full_control fullExit; full_log "closed"; full_result "Exit full screen" $?
   sleep 3; shot 2h-full-closed
   W=$(wait_wide connectButton 200 20); [ "${W:-0}" -ge 200 ]; full_result "back on the Dashboard, upright$(waited)" $?

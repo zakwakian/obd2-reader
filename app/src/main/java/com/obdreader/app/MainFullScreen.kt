@@ -67,7 +67,8 @@ internal fun MainActivity.setupFullScreen() {
         text = getString(R.string.full_screen); icon = R.drawable.ic_fullscreen
         kind = SkewButton.Kind.OUTLINE; accentEdge = true
         setTextSizeSp(15f)
-        setOnClickListener { openFullScreen() }
+        // It takes Demo car's place the moment that's tapped: the second tap of a double tap isn't meant for it.
+        setOnClickListener { if (android.os.SystemClock.elapsedRealtime() - fullShownAt >= SECOND_TAP_MS) openFullScreen() }
     }
     // The room changes with the way the phone is held, the clock and the text size.
     findViewById<View>(R.id.topBar).addOnLayoutChangeListener { row, _, _, _, _, _, _, _, _ -> if (fullButton.iconOnly != wantIconOnly()) row.post { fitFullButton() } }
@@ -83,8 +84,11 @@ internal fun MainActivity.showFullButton() {
     val phase = ObdSession.state.value.phase
     val active = phase != ObdSession.Phase.IDLE && phase != ObdSession.Phase.ERROR
     val want = if (landscape || active) View.VISIBLE else View.GONE
-    if (fullButton.visibility != want) fullButton.visibility = want
+    if (fullButton.visibility == want) return
+    if (want == View.VISIBLE) fullShownAt = android.os.SystemClock.elapsedRealtime()
+    fullButton.visibility = want
 }
+private const val SECOND_TAP_MS = 600L
 
 /** Sideways on a smaller phone the button is only its picture, so the compass beside it keeps room to be read. */
 internal fun MainActivity.fitFullButton() { fullButton.iconOnly = wantIconOnly() }
@@ -185,6 +189,8 @@ internal fun MainActivity.openFullScreen(again: Boolean = false) {
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
     }
     open.hideBarsNow = { if (full === open && !isInPictureInPictureMode) hideBars() }
+    // Android 10 can bring the phone's bars back when the screen is drawn again; they go as soon as it's in front.
+    view.onFront = { open.hideBarsNow() }
     ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
         val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
         view.setClear(cutout.left, cutout.right)

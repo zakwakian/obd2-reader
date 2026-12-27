@@ -100,6 +100,13 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
 
     override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
+    /** The screen is in front again: after another window, or newly drawn. */
+    var onFront: () -> Unit = {}
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) onFront()
+    }
+
     private fun wire(d: FullDashLayout) {
         d.onPick = { slot -> onPick(slot) }
         d.editing = editing

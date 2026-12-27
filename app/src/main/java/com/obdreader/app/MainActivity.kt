@@ -120,6 +120,8 @@ open class MainActivity : AppCompatActivity() {
     internal var full: FullScreen? = null
     /** Full screen was open when the screen was drawn again as the floating window: it opens after that. */
     internal var fullAfterFloating = false
+    /** When the Full screen button last appeared. */
+    internal var fullShownAt = 0L
     internal lateinit var readDtcBtn: SkewButton
     internal lateinit var vinBtn: MaterialButton
     internal lateinit var towerList: LinearLayout
