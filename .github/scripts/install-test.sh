@@ -384,6 +384,9 @@ full_result() {   # $1 what was checked, $2 0 when it worked
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
 full_tour() {
   local OK XY
+  # Android itself covers the first app that hides the phone's bars with "Viewing full screen, Got it",
+  # once per phone, and takes every tap until it's answered. Say it has been.
+  adb shell settings put secure immersive_mode_confirmations confirmed
   full_open; full_result "opens upright, from beside Disconnect" $?
   sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
   XY=$(view_center fullView); set -- $XY
