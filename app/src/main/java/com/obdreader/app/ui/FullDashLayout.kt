@@ -59,7 +59,7 @@ class FullDashLayout(
     /** Pixels to one drawing unit: a dp on a phone, more on a tablet's bigger screen. */
     private var u = resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val lampIcon by lazy { context.getDrawable(R.drawable.ic_lamp_engine)!!.mutate().apply { setTint(PILL_INK) } }
+    private val lampIcon by lazy { context.getDrawable(R.drawable.ic_lamp_engine)!!.mutate().apply { setTint(pillInk) } }
 
     /** Kept clear at each side, in pixels: a camera cutout. */
     var clearLeft = 0
@@ -83,7 +83,7 @@ class FullDashLayout(
 
     /** The car's check-engine light: the livery dial's own tag. */
     var checkEngine = false
-        set(v) { field = v; roundel?.checkEngine = v }
+        set(v) { if (field != v) { field = v; roundel?.checkEngine = v; requestLayout(); invalidate() } }
 
     /** The connection was lost: everything but the top row fades back. */
     var faded = false
@@ -353,8 +353,10 @@ class FullDashLayout(
 
     private val clockFace get() = if (skin.atomic || skin.fieldUnit) skin.numbers else context.titleTypeface()
     private val clockSize get() = if (skin.atomic || skin.fieldUnit) 17f else if (skin.layout == DashLayout.LIVERY || skin.layout == DashLayout.RALLY) 14f else 15f
-    /** The livery dial wears its own Check engine tag, so there the pill is only for the layouts without that dial. */
-    private fun showPill() = codes != null && roundel == null
+    /** The livery dial wears its own Check engine tag, so beside that dial the pill is only for codes without the light. */
+    private fun showPill() = codes != null && (roundel == null || !checkEngine)
+    private val pillFill = context.themeColor(R.attr.obdWarn)
+    private val pillInk = listOf(PILL_INK, PILL_LIGHT).maxByOrNull { androidx.core.graphics.ColorUtils.calculateContrast(it, pillFill) }!!
 
     override fun onDraw(canvas: Canvas) {
         val w = width / u; val h = height / u
@@ -371,10 +373,10 @@ class FullDashLayout(
         if (clock.isNotEmpty()) skin.text(canvas, clock, content.left, base, clockSize, ink, clockFace)
         val label = codes
         if (label != null && showPill()) {
-            fill.color = context.themeColor(R.attr.obdWarn); canvas.drawRoundRect(pill, 11f, 11f, fill)
+            fill.color = pillFill; canvas.drawRoundRect(pill, 11f, 11f, fill)
             val x = pill.left + 7f
             lampIcon.setBounds(x.roundToInt(), (pill.top + 2f).roundToInt(), (x + 18f).roundToInt(), (pill.top + 20f).roundToInt()); lampIcon.draw(canvas)
-            skin.text(canvas, label, x + 21f, pill.centerY() + 4.3f, 12f, PILL_INK, skin.ui600)
+            skin.text(canvas, label, x + 21f, pill.centerY() + 4.3f, 12f, pillInk, skin.ui600)
         }
         canvas.restore()
     }
@@ -439,5 +441,6 @@ class FullDashLayout(
         const val CASE_SIDE = 36f
         const val CASE_EDGE = 11f
         val PILL_INK = 0xFF1A1100.toInt()
+        val PILL_LIGHT = 0xFFFFF6E0.toInt()
     }
 }

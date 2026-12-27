@@ -118,6 +118,8 @@ open class MainActivity : AppCompatActivity() {
     internal lateinit var fullButton: SkewButton
     /** The full screen dashboard while it's open (MainFullScreen.kt). */
     internal var full: FullScreen? = null
+    /** Full screen was open when the screen was drawn again as the floating window: it opens after that. */
+    internal var fullAfterFloating = false
     internal lateinit var readDtcBtn: SkewButton
     internal lateinit var vinBtn: MaterialButton
     internal lateinit var towerList: LinearLayout
@@ -996,7 +998,8 @@ open class MainActivity : AppCompatActivity() {
         } else {
             pipLeftAt = System.currentTimeMillis()
             pipView?.visibility = View.GONE
-            if (full == null) main.visibility = View.VISIBLE else fullInPictureInPicture(false)
+            if (full == null) main.visibility = View.VISIBLE
+            fullInPictureInPicture(false)
         }
         updateCompassFeed()
     }
@@ -1421,7 +1424,7 @@ open class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(STATE_FULL, full != null)
+        outState.putBoolean(STATE_FULL, full != null || fullAfterFloating)
     }
 
     companion object {

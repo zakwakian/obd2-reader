@@ -14,7 +14,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.obdreader.app.MainActivity.Companion.RPM_KEY
 import com.obdreader.app.MainActivity.Companion.SPEED_KEY
 import com.obdreader.app.MainActivity.Companion.THROTTLE_KEY
@@ -121,7 +123,13 @@ internal fun MainActivity.fullCompass(): Boolean = prefs.getBoolean(FullDash.PRE
 
 /** Opens the dashboard full screen, sideways. [again]: the screen was only drawn again (a day or night style), so no hint. */
 internal fun MainActivity.openFullScreen(again: Boolean = false) {
-    if (full != null || isInPictureInPictureMode) return
+    if (full != null) return
+    if (isInPictureInPictureMode) {
+        // Drawn again while it's the floating window: full screen comes back with the app.
+        fullAfterFloating = true
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        return
+    }
     if (bottomNav.selectedItemId != R.id.nav_dashboard) bottomNav.selectedItemId = R.id.nav_dashboard
     val kind = fullLayout()
     val keys = fullKeys(kind)
@@ -179,10 +187,12 @@ internal fun MainActivity.openFullScreen(again: Boolean = false) {
     if (!again) view.showHint()
     // The clock, and the list of readings while it's open.
     lifecycleScope.launch {
-        while (isActive && full === open) {
-            view.dash.clock = clockNow()
-            if (view.openSlot != null) view.updateList { fullValue(it) }
-            delay(1_000)
+        repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (isActive && full === open) {
+                view.dash.clock = clockNow()
+                if (view.openSlot != null) view.updateList { fullValue(it) }
+                delay(1_000)
+            }
         }
     }
     android.util.Log.i("OBD2Full", "open: ${kind.id} ${keys.joinToString(",")}")
@@ -218,6 +228,7 @@ private fun MainActivity.hideBars() = WindowInsetsControllerCompat(window, windo
 
 /** The floating window shows its own readings: the full screen dashboard waits behind it. */
 internal fun MainActivity.fullInPictureInPicture(on: Boolean) {
+    if (!on && fullAfterFloating) { fullAfterFloating = false; openFullScreen(again = true); return }
     val open = full ?: return
     open.view.visibility = if (on) View.INVISIBLE else View.VISIBLE
     if (!on) open.hideBarsNow()

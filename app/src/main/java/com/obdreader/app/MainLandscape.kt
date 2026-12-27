@@ -63,7 +63,7 @@ internal fun MainActivity.applyOrientation() {
             marginStart = dp(12f).toInt(); marginEnd = dp(12f).toInt()
         })
         // Full screen goes at the end of the title row, so it takes no height either.
-        move(fullButton, topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40f).toInt()).apply { marginStart = dp(8f).toInt() })
+        move(fullButton, topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44f).toInt()).apply { marginStart = dp(8f).toInt() })
         val row = row()
         val left = column().apply { gravity = android.view.Gravity.CENTER_HORIZONTAL }
         val right = column()

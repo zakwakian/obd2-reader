@@ -130,8 +130,13 @@ internal class FullSkin(private val context: Context) {
 
     fun width(s: String, size: Float, face: Typeface, spacing: Float = 0f): Float = ready(size, 0, face, Paint.Align.LEFT, spacing).measureText(s)
 
-    /** [s] shortened with "…" to fit [room]. */
-    fun fitted(s: String, size: Float, face: Typeface, spacing: Float, room: Float): String = fitText(ready(size, 0, face, Paint.Align.LEFT, spacing), s, room)
+    /** [s] shortened with "…" to fit [room]. Which bank and sensor it is ("B1S2") always stays, so two readings can't look the same. */
+    fun fitted(s: String, size: Float, face: Typeface, spacing: Float, room: Float): String {
+        val p = ready(size, 0, face, Paint.Align.LEFT, spacing)
+        val end = BANK_END.find(s)?.value ?: return fitText(p, s, room)
+        if (p.measureText(s) <= room) return s
+        return fitText(p, s.dropLast(end.length), room - p.measureText(end)) + end
+    }
 
     /** [size], or smaller so that [s] fits [room]. */
     fun fitSize(s: String, size: Float, face: Typeface, room: Float, spacing: Float = 0f): Float {
@@ -225,6 +230,10 @@ internal class FullSkin(private val context: Context) {
         val cells: Int = 3, val decimals: Int = 0,
         /** No reading from this car: "N/A", and no needle. */
         val none: Boolean = false,
+        /** How many fine steps a big dial's scale has, so its marks meet its numbers. */
+        val steps: Int = 32,
+        /** The room for the name and the smallest it may be, in the gauge's own 200 by 200 units. */
+        val nameRoom: Float = 196f, val nameLeast: Float = 11f,
     )
 
     /** Draws [g] in the square of [size] whose top left corner is ([x], [y]). */
@@ -259,15 +268,16 @@ internal class FullSkin(private val context: Context) {
         fun ticks(r0: Float, r1: Float, n: Int, colour: Int, w: Float) {
             for (i in 0..n) ray(canvas, c, c, r0, r1, at(i / n.toFloat()), if (i / n.toFloat() >= fw) red else colour, w, Paint.Cap.BUTT)
         }
-        fun marks(r: Float, size: Float, colour: Int) = g.marks.forEach { (p, s) ->
-            text(canvas, s, polX(c, r, at(p)), polY(c, r, at(p)) + size * 0.36f, size, if (p >= fw) redText else colour, ui500, Paint.Align.CENTER)
+        fun marks(r: Float, size: Float, colour: Int, past: Int = redText) = g.marks.forEach { (p, s) ->
+            text(canvas, s, polX(c, r, at(p)), polY(c, r, at(p)) + size * 0.36f, size, if (p >= fw) past else colour, ui500, Paint.Align.CENTER)
         }
-        fun label(y: Float, size: Float, colour: Int, room: Float = 128f) {
-            val s = if (caps) g.label.uppercase(Locale.getDefault()) else g.label
-            val face = if (caps) ui600 else ui500
-            val spacing = if (caps) 0.08f else 0f
-            val fit = maxOf(size * 0.72f, fitSize(s, size, face, room, spacing))
-            text(canvas, fitted(s, fit, face, spacing, room), c, y, fit, colour, face, Paint.Align.CENTER, spacing)
+        /** A big dial's long marks, one at each of its numbers. */
+        fun numbered(r0: Float, r1: Float, colour: Int, w: Float) = g.marks.forEach { (p, _) -> ray(canvas, c, c, r0, r1, at(p), if (p >= fw) red else colour, w, Paint.Cap.BUTT) }
+        fun label(y: Float, size: Float, colour: Int) {
+            if (big) {
+                val s = if (caps) g.label.uppercase(Locale.getDefault()) else g.label
+                text(canvas, s, c, y, size, colour, if (caps) ui600 else ui500, Paint.Align.CENTER, if (caps) 0.08f else 0f)
+            } else name(canvas, g, y, size, colour, if (caps) ui600 else ui500, if (caps) 0.08f else 0f)
         }
         fun unit(y: Float, colour: Int = muted, size: Float = if (big) 13f else 15f) { if (!g.none) text(canvas, g.unit, c, y, size, colour, ui500, Paint.Align.CENTER) }
         val s = if (g.none) "N/A" else g.text ?: "—"
@@ -287,16 +297,20 @@ internal class FullSkin(private val context: Context) {
                 } else {
                     fill.shader = null; fill.color = bg; canvas.drawCircle(c, c, 98f, fill)
                     segments(90f, 13f, 14, 0.004f) { _, r -> if (r || g.hot) red else ring }
-                    digits(112f, base * 0.92f); unit(134f); label(184f, 17f, muted)
+                    digits(112f, base * 0.92f); unit(134f)
+                    // A name wider than the disc stands clear of the stripes too.
+                    val nw = width(g.label, maxOf(17f, g.nameLeast), ui500).coerceAtMost(g.nameRoom)
+                    fill.shader = null; fill.color = bg; if (nw > 90f) canvas.drawRoundRect(c - nw / 2f - 6f, 171f, c + nw / 2f + 6f, 196f, 6f, 6f, fill)
+                    label(189f, 17f, muted)
                 }
             }
             DashLayout.TELEMETRY -> {
                 band(86f, 0f, 1f, track, 14f)
                 if (fw < 1f) band(97f, fw, 1f, red, 3f)
-                band(86f, 0f, f, if (g.hot) red else g.channel, 14f)
-                ticks(79f, 93f, if (big) 8 else 4, bg, 2f)
+                band(86f, 0f, f, if (g.hot) red else onPanel(g.channel), 14f)
+                if (big) numbered(79f, 93f, bg, 2f) else ticks(79f, 93f, 4, bg, 2f)
                 if (big) marks(66f, 11f, muted)
-                digits(if (big) 116f else 114f, base * 1.22f); unit(136f); label(182f, if (big) 14f else 17f, muted)
+                digits(if (big) 116f else 114f, base * 1.22f); unit(136f); label(if (big) 182f else 189f, if (big) 14f else 17f, muted)
             }
             DashLayout.COCKPIT -> {
                 val w = if (big) 8f else 10f
@@ -313,16 +327,16 @@ internal class FullSkin(private val context: Context) {
                     band(84f, 0f, f, col, w, Paint.Cap.ROUND, shade)
                 }
                 if (big) marks(68f, 11f, muted)
-                digits(if (big) 114f else 112f, base); unit(if (big) 134f else 135f); label(if (big) 178f else 182f, if (big) 14f else 17f, if (big) fg else muted)
+                digits(if (big) 114f else 112f, base); unit(if (big) 134f else 135f); label(if (big) 178f else 189f, if (big) 14f else 17f, if (big) fg else muted)
             }
             DashLayout.CYBERPUNK -> {
                 for ((a, b) in CYBER_FRAME) band(97f, a, b, ColorUtils.setAlphaComponent(s2, 140), 1.2f)
-                segments(86f, if (big) 14f else 13f, if (big) 32 else 24, 0.006f) { t, r -> if (r || g.hot) red else ColorUtils.blendARGB(s2, s1, t) }
+                segments(86f, if (big) 14f else 13f, if (big) g.steps else 24, 0.006f) { t, r -> if (r || g.hot) red else ColorUtils.blendARGB(s2, s1, t) }
                 if (big) marks(68f, 10f, muted)
-                digits(112f, base * 0.84f); unit(133f, s2); label(184f, if (big) 13f else 14.5f, s1)
+                digits(112f, base * 0.84f); unit(133f, s2); label(if (big) 184f else 189f, if (big) 13f else 14.5f, s1)
             }
             DashLayout.RETRO -> {
-                val n = if (big) 32 else 24
+                val n = if (big) g.steps else 24
                 val w = if (big) 8.5f else 10f
                 for (i in 0 until n) {
                     val t = (i + 0.5f) / n
@@ -341,7 +355,7 @@ internal class FullSkin(private val context: Context) {
                     val size = (if (big) (if (cells > 3) 32f else 46f) else if (cells > 3) 32f else 38f) * 0.8f
                     lcdNumber(canvas, raw, cells, g.decimals, c, 113f, fitSize(lcdGhost(cells, g.decimals), size, lcd, 112f), if (g.hot) red else if (g.rev) s2 else s1)
                 }
-                unit(135f); label(184f, if (big) 12f else 14f, muted)
+                unit(135f); label(if (big) 184f else 189f, if (big) 12f else 14f, muted)
             }
             DashLayout.RALLY -> {
                 // The rev counter's black board, with its orange corners on the big dials.
@@ -362,16 +376,16 @@ internal class FullSkin(private val context: Context) {
                 band(83f, 0f, 1f, ColorUtils.blendARGB(roundel, paper, 0.14f), 15f)
                 if (fw < 1f) band(83f, fw, 1f, ColorUtils.blendARGB(roundel, red, 0.4f), 15f)
                 band(83f, 0f, f, if (g.hot) ON_BOARD_RED else s1, 15f)
-                if (big) marks(66f, 10.5f, quiet)
+                if (big) marks(66f, 10.5f, quiet, ON_BOARD_RED)
                 digits(113f, base * (if (big && len == 3) 0.7f else 0.84f), paper, ON_BOARD_RED)
-                unit(134f, quiet); label(182f, if (big) 13f else 14f, paper)
+                unit(134f, quiet); label(if (big) 182f else 186f, if (big) 13f else 14f, paper)
             }
             else -> { // Hairline
-                ticks(88f, 95f, if (big) 32 else 20, muted, 0.9f)
-                ticks(83f, 95f, if (big) 8 else 5, fg, 1.7f)
+                ticks(88f, 95f, if (big) g.steps else 20, muted, 0.9f)
+                if (big) numbered(83f, 95f, fg, 1.7f) else ticks(83f, 95f, 5, fg, 1.7f)
                 if (big) marks(72f, 11f, muted)
                 if (!g.none && g.text != null) ray(canvas, c, c, if (big) 72f else 74f, 98f, at(f), if (g.hot) red else s1, 3f)
-                digits(if (big) 114f else 112f, base * 1.08f); unit(136f); label(182f, if (big) 14f else 17f, muted)
+                digits(if (big) 114f else 112f, base * 1.08f); unit(136f); label(if (big) 182f else 189f, if (big) 14f else 17f, muted)
             }
         }
     }
@@ -472,15 +486,25 @@ internal class FullSkin(private val context: Context) {
         }
         fill.color = faceInk; canvas.drawCircle(cx, cy, 8f, fill)
         fill.color = face; canvas.drawCircle(cx, cy, 3f, fill)
-        name(canvas, g.label, cx, 194f, 15.5f, muted, round, 0.08f)
+        name(canvas, g, 194f, 15.5f, muted, round, 0.08f)
     }
 
-    /** A gauge's name in capitals, smaller or shortened to fit across it. */
-    private fun name(canvas: Canvas, s: String, x: Float, y: Float, size: Float, colour: Int, face: Typeface, spacing: Float, room: Float = 196f) {
-        val t = s.uppercase(Locale.getDefault())
-        val fit = maxOf(size * 0.75f, fitSize(t, size, face, room, spacing))
-        text(canvas, fitted(t, fit, face, spacing, room), x, y, fit, colour, face, Paint.Align.CENTER, spacing)
+    /** A small gauge's name under it: without the spacing, then smaller, then shortened to fit, but never too small to read. */
+    private fun name(canvas: Canvas, g: Gauge, y: Float, size: Float, colour: Int, face: Typeface, spacing: Float) {
+        val s = if (caps) g.label.uppercase(Locale.getDefault()) else g.label
+        val space = if (width(s, g.nameLeast, face, spacing) > g.nameRoom) 0f else spacing
+        val fit = maxOf(g.nameLeast, fitSize(s, size, face, g.nameRoom, space))
+        text(canvas, fitted(s, fit, face, space, g.nameRoom), 100f, y, fit, colour, face, Paint.Align.CENTER, space)
     }
+
+    /**
+     * One of Race telemetry's bright channel colours, darkened on the light look until it shows on the
+     * page and its panels, as on the normal Dashboard (MainActivity.onPanels).
+     */
+    fun onPanel(colour: Int): Int = if (!light) colour else onPanels.getOrPut(colour) {
+        com.obdreader.app.obd.Contrast.darkenTo(colour, intArrayOf(context.themeColor(R.attr.obdBg), panel, context.themeColor(R.attr.obdSurfaceHigh)))
+    }
+    private val onPanels = mutableMapOf<Int, Int>()
 
     /**
      * A cream panel meter's face in the given box: the scale, its ends ([ends]) and the needle at
@@ -566,7 +590,7 @@ internal class FullSkin(private val context: Context) {
             glowText(canvas, s, 100f, 107f, fitSize(s, if (s.length > 4) 42f else 50f, mono, 124f), c, mono, Paint.Align.CENTER)
             // On the amber screen red alone is close to the normal ink, so a hot reading says so too.
             if (!g.none) text(canvas, if (g.hot) "${g.unit} HIGH" else g.unit, 100f, 131f, 18f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
-            name(canvas, g.label, 100f, 188f, 18f, ink, mono, 0.04f)
+            name(canvas, g, 188f, 18f, ink, mono, 0.04f)
         }
     }
 
@@ -623,7 +647,7 @@ internal class FullSkin(private val context: Context) {
             needleDial(canvas, 100f, 92f, 88f, f, 20, 5, null, 0f, null, fw, true, g.hot)
             glowText(canvas, s, 100f, 146f, fitSize(s, if (s.length > 4) 38f else 42f, mono, 120f), c, mono, Paint.Align.CENTER)
             if (!g.none) text(canvas, g.unit, 100f, 165f, 17f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
-            name(canvas, g.label, 100f, 190f, 18f, ink, mono, 0.04f)
+            name(canvas, g, 190f, 18f, ink, mono, 0.04f)
         }
     }
 
@@ -644,8 +668,9 @@ internal class FullSkin(private val context: Context) {
             innerRing(canvas, 100f, 100f, 73f)
             text(canvas, u, 100f, 60f, 12f, dim, mono, Paint.Align.CENTER, 0.18f)
             glowText(canvas, speedText, 100f, 122f, 70f, ink, mono, Paint.Align.CENTER)
-            glowText(canvas, rpmText, 114f, 144f, 15f, c, mono, Paint.Align.RIGHT)
-            text(canvas, "RPM", 118f, 144f, 12f, dim, mono)
+            val rpmW = width(rpmText, 15f, mono); val x0 = 100f - (rpmW + 4f + width("RPM", 12f, mono)) / 2f
+            glowText(canvas, rpmText, x0, 144f, 15f, c, mono, Paint.Align.LEFT)
+            text(canvas, "RPM", x0 + rpmW + 4f, 144f, 12f, dim, mono)
             text(canvas, "0", 50f, 166f, 12f, dim, mono, Paint.Align.CENTER)
             text(canvas, (rpmMax / 1000f).roundToInt().toString(), 150f, 166f, 12f, dim, mono, Paint.Align.CENTER)
             top?.let {
@@ -831,6 +856,8 @@ internal class FullSkin(private val context: Context) {
         private val GLASS_EDGE = 0xFF57594A.toInt()
         private val LAMP_AMBER = 0xFFFFB000.toInt()
         /** Red on Rally stage's black board, day and night. */
+        /** Which bank and sensor, at the end of a short name. */
+        private val BANK_END = Regex(" B\\d(S\\d)?$")
         private val ON_BOARD_RED = 0xFFFF5A4D.toInt()
         private val COCKPIT_GLOW = listOf(10f to 26, 5f to 46)
         private val CYBER_FRAME = listOf(0.02f to 0.18f, 0.32f to 0.68f, 0.82f to 0.98f)

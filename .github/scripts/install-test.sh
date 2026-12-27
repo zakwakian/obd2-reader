@@ -419,15 +419,14 @@ full_layouts() {
   local L ID NAME SAID OK
   diag_top
   for L in "wall:Wall of readings:Dial on the left, 8 readings" "speed:One big speed:Rev bar on top, 5 readings below" \
-           "round:Round gauges:Dial in the middle, 4 small gauges" "twin:Twin dials:Speed and revs, 4 readings between" \
-           "dial:Dial in the middle:6 readings, three each side"; do
+           "round:Round gauges:Dial in the middle, 4 small gauges" "dial:Dial in the middle:6 readings, three each side" \
+           "twin:Twin dials:Speed and revs, 4 readings between"; do
     ID=${L%%:*}; SAID=${L##*:}; NAME=${L#*:}; NAME=${NAME%:*}; OK=1
     [ "$ID" = wall ] || { tap_tab Diagnostics; sleep 2; }
     if tap_scrolled "Full screen layout"; then
       sleep 3; [ "$ID" = wall ] && shot 11e-full-layouts
       adb logcat -c
       for i in 1 2 3 4; do { tap_exact "$NAME. $SAID" || tap_exact "$NAME"; } > /dev/null && break; adb shell input swipe 540 1700 540 1100 300; sleep 1; done
-      # The dial is the last one tried, so it's a change every time.
       full_log "layout: $ID"; OK=$?
       sleep 1; shot "11e-full-layout-$ID-chosen"
       for i in 1 2 3 4; do tap_text "Open full screen" > /dev/null && break; adb shell input swipe 540 1700 540 1000 300; sleep 1; done
@@ -692,6 +691,9 @@ close_trip() {
   return 1
 }
 full_tour
+# The five layouts, chosen with the preview. Twin dials is last, so the styles below are seen full
+# screen with it: every style draws those two dials itself.
+full_layouts
 # Each style with its own layout, upright and sideways, with the demo car running. The second
 # pass is a small phone with large text (360 dp wide, text at 115%), where crowding shows up.
 # Debug builds hold the demo car at 188 km/h here, so every style is seen with a three-digit speed
@@ -2238,8 +2240,6 @@ if tap_scrolled "Dashboard readouts" && tap_contains "Readout 2" && { sleep 1; s
 else
   log "dashboard readouts: FAILED (couldn't change)"; FAIL=1
 fi
-# Display and readings: the five full screen layouts, chosen with the preview.
-full_layouts
 # Units: miles and Fahrenheit, then the Dashboard shows mph.
 # Diagnostics keeps its scroll position, so start from the top and scroll down to the row.
 diag_top

@@ -218,6 +218,8 @@ internal class FullTile(
                     warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) },
                     text = v?.let { reading.text(it) }, hot = hot, none = unsupported,
                     channel = Channels.forKey(reading.key, skin.s1), cells = reading.cells, decimals = reading.decimals,
+                    // The whole width of its place, less a little on Rally stage's board.
+                    nameRoom = (if (skin.layout == DashLayout.RALLY) size - 14f else w - 4f) * 200f / size, nameLeast = MIN_NAME * 200f / size,
                 ), (w - size) / 2f, (h - size) / 2f, size)
             }
             skin.atomic -> meterTile(canvas, w, h, v, f, hot)
@@ -258,7 +260,7 @@ internal class FullTile(
             }
             DashLayout.TELEMETRY -> {
                 box(skin.panel, 2f); edge(skin.outline, 2f, 1f)
-                fill.color = if (hot) skin.red else Channels.forKey(reading.key, skin.s1); canvas.drawRect(0f, 0f, 4f, h, fill)
+                fill.color = if (hot) skin.red else skin.onPanel(Channels.forKey(reading.key, skin.s1)); canvas.drawRect(0f, 0f, 4f, h, fill)
             }
             DashLayout.COCKPIT -> { box(skin.panel, 16f); edge(skin.outline, 16f, 1f) }
             DashLayout.CYBERPUNK -> {
@@ -550,7 +552,7 @@ internal class FullSpeedRow(context: Context, skin: FullSkin, scale: FullScale) 
 
 /** One of Twin dials' two big dials: the speed, or the engine speed ([rev]). */
 internal class FullDial(context: Context, skin: FullSkin, scale: FullScale, private val rev: Boolean) : FullMainPart(context, skin, scale) {
-    private val top = if (rev) scale.rpmMax / 1000f else if (skin.atomic || skin.fieldUnit) (if (scale.mph) 160f else 240f) else if (scale.mph) 140f else 220f
+    private val top = if (rev) scale.rpmMax / 1000f else if (scale.mph) 160f else 240f
     private val marks = if (rev) (0..top.toInt() step (if (top > 10f) 2 else 1)).map { it / top to it.toString() }
         else (0..top.toInt() step 40).map { it / top to it.toString() }
 
@@ -563,7 +565,9 @@ internal class FullDial(context: Context, skin: FullSkin, scale: FullScale, priv
             label = if (rev) "Engine speed" else "Speed", unit = if (rev) "rpm" else scale.speedUnit,
             frac = ((v ?: 0f) / top).coerceIn(0f, 1f), warn = if (rev) scale.redline / scale.rpmMax else null,
             text = if (rev) rpm?.let { rpmText(it) } else speed?.roundToInt()?.toString(), hot = rev && hot(rpm),
-            big = true, marks = marks, rev = rev, top = top, channel = if (rev) Channels.RPM else Channels.SPEED, cells = if (rev) 4 else 3,
+            big = true, marks = marks, rev = rev, top = top,
+            // 5 mph, 8 km/h or 250 rpm.
+            steps = if (rev) (top * 4f).roundToInt() else if (scale.mph) 32 else 30, channel = if (rev) Channels.RPM else Channels.SPEED, cells = if (rev) 4 else 3,
         ), (w - size) / 2f, (h - size) / 2f, size)
     }
 }
@@ -587,8 +591,8 @@ internal class FullTeleNumbers(context: Context, skin: FullSkin, scale: FullScal
             skin.text(canvas, s, x + 12f, y, size, ink, skin.numbers)
             skin.text(canvas, note, x + 13f, h - 4f, 13f, skin.muted)
         }
-        cell(0f, Channels.RPM, rpmText(rpm), if (hot(rpm)) skin.hotInk else skin.fg, "rpm")
-        cell(left + 12f, Channels.SPEED, speed?.roundToInt()?.toString() ?: "—", skin.fg, topSpeed?.let { "${scale.speedUnit} · top ${it.roundToInt()}" } ?: scale.speedUnit)
+        cell(0f, skin.onPanel(Channels.RPM), rpmText(rpm), if (hot(rpm)) skin.hotInk else skin.fg, "rpm")
+        cell(left + 12f, skin.onPanel(Channels.SPEED), speed?.roundToInt()?.toString() ?: "—", skin.fg, topSpeed?.let { "${scale.speedUnit} · top ${it.roundToInt()}" } ?: scale.speedUnit)
     }
 
     private fun fillBar(canvas: Canvas, x: Float, h: Float, colour: Int) {
