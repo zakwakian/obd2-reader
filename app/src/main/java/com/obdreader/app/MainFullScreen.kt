@@ -55,6 +55,8 @@ internal class FullScreen(val view: FullScreenView, val onBack: OnBackPressedCal
     var drawn: ObdSession.State? = null
     val hideBars = Runnable { hideBarsNow() }
     var hideBarsNow: () -> Unit = {}
+    /** Keeps the clock and the open list up to date. */
+    var ticking: kotlinx.coroutines.Job? = null
 }
 
 // ---------- Its buttons and setting ----------
@@ -186,7 +188,7 @@ internal fun MainActivity.openFullScreen(again: Boolean = false) {
     renderFull(ObdSession.state.value)
     if (!again) view.showHint()
     // The clock, and the list of readings while it's open.
-    lifecycleScope.launch {
+    open.ticking = lifecycleScope.launch {
         repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (isActive && full === open) {
                 view.dash.clock = clockNow()
@@ -203,6 +205,7 @@ internal fun MainActivity.closeFullScreen() {
     fullAfterFloating = false
     val open = full ?: return
     full = null
+    open.ticking?.cancel()
     open.onBack.remove()
     open.view.removeCallbacks(open.hideBars)
     (open.view.parent as? ViewGroup)?.removeView(open.view)
