@@ -891,6 +891,8 @@ PY
     adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false > /dev/null 2>&1; sleep 2
     connect_demo; sleep 8
   fi
+  # Auto-rotate off again first: on Android 10 it sometimes comes back on, and the turn is then ignored.
+  adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1; sleep 5
   shot "6-$SLUG-landscape"
   # 2.6: the same style full screen, from the button in the title row.
