@@ -385,6 +385,9 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
             requestLayout(); invalidate()
         }
     private var iconPicture: android.graphics.drawable.Drawable? = null
+    /** Only the picture, where the words have no room. A screen reader still says them. */
+    var iconOnly = false
+        set(value) { if (value != field) { field = value; requestLayout(); invalidate() } }
     /** Outline style: the outline in the accent colour, so the button stands out from the one beside it. */
     var accentEdge = false
         set(value) { field = value; invalidate() }
@@ -434,10 +437,13 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** What the picture and the gap after it take beside the words. */
     private fun iconRoom() = if (iconPicture == null) 0f else dp(ICON + ICON_GAP)
 
+    /** How wide the button is with its words. */
+    fun wordsWidth(): Int = (textPaint.measureText(text) + iconRoom() + dp(48f)).toInt()
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // wrap_content (AT_MOST) means "as wide as the label", not "all the space offered": taking
         // it all squeezed the Connect button beside the Demo button to nothing on Android 9 and newer.
-        val wanted = (textPaint.measureText(text) + iconRoom() + dp(48f)).toInt()
+        val wanted = if (iconOnly) dp(48f).toInt() else wordsWidth()
         val w = when (MeasureSpec.getMode(widthMeasureSpec)) {
             MeasureSpec.EXACTLY -> MeasureSpec.getSize(widthMeasureSpec)
             MeasureSpec.AT_MOST -> minOf(wanted, MeasureSpec.getSize(widthMeasureSpec))
@@ -487,6 +493,13 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
             paint.style = Paint.Style.FILL
             paint.color = ColorUtils.setAlphaComponent(if (kind == Kind.PRIMARY) onAccent else fg, 36)
             canvas.drawPath(path, paint)
+        }
+        if (iconOnly) {
+            iconPicture?.let { pic ->
+                val side = dp(ICON).toInt(); val left = (width - side) / 2; val top = (height - side) / 2
+                pic.setTint(textPaint.color); pic.setBounds(left, top, left + side, top + side); pic.draw(canvas)
+            }
+            return
         }
         // A long word in a narrow button (Disconnect beside Full screen) is written smaller rather than cut short.
         val size = textPaint.textSize

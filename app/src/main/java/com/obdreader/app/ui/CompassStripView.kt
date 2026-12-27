@@ -66,6 +66,7 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
     private val rally = layout == DashLayout.RALLY
     private val phoneTag = context.getString(R.string.compass_phone_tag).let { if (rally) it.uppercase() else it }
+    private val phoneTagShort = context.getString(R.string.compass_phone_tag_short).let { if (rally) it.uppercase() else it }
     private val noneTag = context.getString(R.string.compass_none_tag).let { if (rally) it.uppercase() else it }
     /** The tag's pill and words: on the stripe colour in Rally stage, a raised panel elsewhere. */
     private val tagBack = if (rally) stripe2 else surfaceHigh
@@ -151,7 +152,7 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
         val interMid = h / 2f - (inter.ascent() + inter.descent()) / 2f
         val tickW = dp(1f)
         // A letter the tag would cover part of is left out.
-        val lettersEnd = tagWords()?.let { tagLeft(w, it) - dp(2f) } ?: w
+        val lettersEnd = tagWords(w)?.let { tagLeft(w, it) - dp(2f) } ?: w
         for (deg in first..last step 5) {
             val x = cx + ((deg - shown) * perDeg).toFloat()
             if (x < 0 || x > w) continue
@@ -223,10 +224,10 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
-    /** What the tag says, or null while GPS gives the heading. */
-    private fun tagWords(): String? = when {
+    /** What the tag says, or null while GPS gives the heading. On a short strip it's one word, or none, so it never covers the marker. */
+    private fun tagWords(w: Float): String? = when {
         target == null -> noneTag
-        source == HeadingTracker.Source.COMPASS -> phoneTag
+        source == HeadingTracker.Source.COMPASS -> listOf(phoneTag, phoneTagShort).firstOrNull { tagLeft(w, it) >= w / 2f + dp(12f) }
         else -> null
     }
 
@@ -236,7 +237,7 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     /** "Phone compass" or "No heading" at the right-hand end, over the tape. */
     private fun drawTag(canvas: Canvas, w: Float, h: Float) {
-        val label = tagWords() ?: return
+        val label = tagWords(w) ?: return
         tagText.color = tagInk
         val th = min(h - dp(4f), dp(17f))
         box.set(tagLeft(w, label), (h - th) / 2f, tagRight(w), (h + th) / 2f)

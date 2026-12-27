@@ -44,6 +44,7 @@ internal fun MainActivity.setCompassStrip(on: Boolean) {
     findViewById<MaterialSwitch>(R.id.compassSwitch).let { if (it.isChecked != on) it.isChecked = on }
     android.util.Log.i("OBD2Compass", "strip: ${if (on) "on" else "off"}")
     updateCompassFeed()
+    fitFullButton()
     // Sideways, the main dial is sized to the height left under the title and the strip.
     if (landscape) fitHero()
 }

@@ -115,6 +115,7 @@ internal fun MainActivity.applyOrientation() {
     bottomNav.labelVisibilityMode = if (land) NavigationBarView.LABEL_VISIBILITY_UNLABELED else NavigationBarView.LABEL_VISIBILITY_LABELED
     bottomNav.minimumHeight = dp(if (land) 44f else 56f).toInt()
     showFullButton()
+    if (!land) fitFullButton() // sideways, once the title row has been laid out
     layoutTiles(if (land) 2 else 1)
     fitHero()
 }

@@ -55,7 +55,7 @@ jobs:
           full_layouts
           # A small phone: the sideways Dashboard with its button, and full screen.
           adb shell wm density 480; sleep 3
-          for STYLE in "Hairline" "Pit lane" "Asphalt"; do
+          for STYLE in "Hairline" "Pit lane" "Rally stage" "Asphalt"; do
             SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z')
             disconnect_app; close_trip || true
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
