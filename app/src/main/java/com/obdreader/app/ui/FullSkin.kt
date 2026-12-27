@@ -855,9 +855,9 @@ internal class FullSkin(private val context: Context) {
         private val GLASS_RIM = 0xFF0A0A06.toInt()
         private val GLASS_EDGE = 0xFF57594A.toInt()
         private val LAMP_AMBER = 0xFFFFB000.toInt()
-        /** Red on Rally stage's black board, day and night. */
         /** Which bank and sensor, at the end of a short name. */
         private val BANK_END = Regex(" B\\d(S\\d)?$")
+        /** Red on Rally stage's black board, day and night. */
         private val ON_BOARD_RED = 0xFFFF5A4D.toInt()
         private val COCKPIT_GLOW = listOf(10f to 26, 5f to 46)
         private val CYBER_FRAME = listOf(0.02f to 0.18f, 0.32f to 0.68f, 0.82f to 0.98f)

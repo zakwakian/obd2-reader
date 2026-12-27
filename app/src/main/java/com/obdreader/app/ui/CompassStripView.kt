@@ -150,6 +150,8 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
         val textMid = h / 2f - (cardinal.ascent() + cardinal.descent()) / 2f
         val interMid = h / 2f - (inter.ascent() + inter.descent()) / 2f
         val tickW = dp(1f)
+        // A letter the tag would cover part of is left out.
+        val lettersEnd = tagWords()?.let { tagLeft(w, it) - dp(2f) } ?: w
         for (deg in first..last step 5) {
             val x = cx + ((deg - shown) * perDeg).toFloat()
             if (x < 0 || x > w) continue
@@ -159,11 +161,13 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
             when {
                 d % 90 == 0 -> {
                     cardinal.color = ColorUtils.setAlphaComponent(if (bare) screenInk else if (d == 0) ring else fg, (255 * a).roundToInt())
-                    canvas.drawText(Heading.point(d.toDouble()), x, textMid, cardinal)
+                    val s = Heading.point(d.toDouble())
+                    if (x + cardinal.measureText(s) / 2f <= lettersEnd) canvas.drawText(s, x, textMid, cardinal)
                 }
                 d % 45 == 0 -> {
                     inter.color = ColorUtils.setAlphaComponent(if (bare) screenDim else muted, (255 * a).roundToInt())
-                    canvas.drawText(Heading.point(d.toDouble()), x, interMid, inter)
+                    val s = Heading.point(d.toDouble())
+                    if (x + inter.measureText(s) / 2f <= lettersEnd) canvas.drawText(s, x, interMid, inter)
                 }
                 else -> {
                     val major = d % 15 == 0
@@ -219,19 +223,23 @@ class CompassStripView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
+    /** What the tag says, or null while GPS gives the heading. */
+    private fun tagWords(): String? = when {
+        target == null -> noneTag
+        source == HeadingTracker.Source.COMPASS -> phoneTag
+        else -> null
+    }
+
+    /** Where the tag ends on the right, and where it starts. */
+    private fun tagRight(w: Float) = w - dp(if (layout == DashLayout.COCKPIT) 8f else 4f)
+    private fun tagLeft(w: Float, label: String) = tagRight(w) - tagText.measureText(label) - dp(6f) * 2
+
     /** "Phone compass" or "No heading" at the right-hand end, over the tape. */
     private fun drawTag(canvas: Canvas, w: Float, h: Float) {
-        val label = when {
-            target == null -> noneTag
-            source == HeadingTracker.Source.COMPASS -> phoneTag
-            else -> return
-        }
+        val label = tagWords() ?: return
         tagText.color = tagInk
-        val pad = dp(6f)
-        val tw = tagText.measureText(label) + pad * 2
         val th = min(h - dp(4f), dp(17f))
-        val right = w - dp(if (layout == DashLayout.COCKPIT) 8f else 4f)
-        box.set(right - tw, (h - th) / 2f, right, (h + th) / 2f)
+        box.set(tagLeft(w, label), (h - th) / 2f, tagRight(w), (h + th) / 2f)
         panel.style = Paint.Style.FILL; panel.color = tagBack
         canvas.drawRoundRect(box, th / 2f, th / 2f, panel)
         canvas.drawText(label, box.centerX(), h / 2f - (tagText.ascent() + tagText.descent()) / 2f, tagText)
