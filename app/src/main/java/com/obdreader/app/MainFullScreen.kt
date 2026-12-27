@@ -70,7 +70,7 @@ internal fun MainActivity.setupFullScreen() {
         setOnClickListener { openFullScreen() }
     }
     // The room changes with the way the phone is held, the clock and the text size.
-    findViewById<View>(R.id.compassStrip).addOnLayoutChangeListener { strip, l, _, r, _, oldL, _, oldR, _ -> if (r - l != oldR - oldL) strip.post { fitFullButton() } }
+    findViewById<View>(R.id.topBar).addOnLayoutChangeListener { row, _, _, _, _, _, _, _, _ -> if (fullButton.iconOnly != wantIconOnly()) row.post { fitFullButton() } }
     showFullLayoutSetting()
     findViewById<View>(R.id.fullLayoutRow).apply {
         background = panelBackground()
@@ -87,11 +87,13 @@ internal fun MainActivity.showFullButton() {
 }
 
 /** Sideways on a smaller phone the button is only its picture, so the compass beside it keeps room to be read. */
-internal fun MainActivity.fitFullButton() {
+internal fun MainActivity.fitFullButton() { fullButton.iconOnly = wantIconOnly() }
+/** The strip and the button share the same room whichever way the button is drawn, so this can't go back and forth. */
+private fun MainActivity.wantIconOnly(): Boolean {
     val strip = findViewById<View>(R.id.compassStrip)
-    if (!landscape || strip.visibility != View.VISIBLE) { fullButton.iconOnly = false; return }
-    if (strip.width == 0 || fullButton.width == 0) return
-    fullButton.iconOnly = strip.width + fullButton.width - fullButton.wordsWidth() < dp(STRIP_ROOM)
+    if (!landscape || strip.visibility != View.VISIBLE) return false
+    if (fullButton.width == 0) return fullButton.iconOnly // not laid out yet
+    return strip.width + fullButton.width - fullButton.wordsWidth() < dp(STRIP_ROOM)
 }
 /** The compass strip's least width beside the button with its words, in dp. */
 private const val STRIP_ROOM = 280f
