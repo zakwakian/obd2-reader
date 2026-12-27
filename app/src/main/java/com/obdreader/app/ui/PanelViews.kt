@@ -376,6 +376,24 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** Uses the theme's big display font, for the main Connect button. */
     var display = false
         set(value) { field = value; textPaint.typeface = if (value) context.displayTypeface() else context.uiTypeface(600); invalidate() }
+    /** A picture before the words, in the same colour (0 for none). */
+    var icon = 0
+        set(value) {
+            if (value == field) return
+            field = value
+            iconPicture = if (value == 0) null else context.getDrawable(value)?.mutate()
+            requestLayout(); invalidate()
+        }
+    private var iconPicture: android.graphics.drawable.Drawable? = null
+    /** Only the picture, where the words have no room. A screen reader still says them. */
+    var iconOnly = false
+        set(value) { if (value != field) { field = value; requestLayout(); invalidate() } }
+    /** Outline style: the outline in the accent colour, so the button stands out from the one beside it. */
+    var accentEdge = false
+        set(value) { field = value; invalidate() }
+    /** Outline style over other things (the full screen dashboard's controls): what the button is filled with. */
+    var fillColour: Int? = null
+        set(value) { field = value; invalidate() }
 
     private val layout = context.dashLayout()
     private val skew = context.skewDegrees()
@@ -416,10 +434,16 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
         invalidate()
     }
 
+    /** What the picture and the gap after it take beside the words. */
+    private fun iconRoom() = if (iconPicture == null) 0f else dp(ICON + ICON_GAP)
+
+    /** How wide the button is with its words. */
+    fun wordsWidth(): Int = (textPaint.measureText(text) + iconRoom() + dp(48f)).toInt()
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // wrap_content (AT_MOST) means "as wide as the label", not "all the space offered": taking
         // it all squeezed the Connect button beside the Demo button to nothing on Android 9 and newer.
-        val wanted = (textPaint.measureText(text) + dp(48f)).toInt()
+        val wanted = if (iconOnly) dp(48f).toInt() else wordsWidth()
         val w = when (MeasureSpec.getMode(widthMeasureSpec)) {
             MeasureSpec.EXACTLY -> MeasureSpec.getSize(widthMeasureSpec)
             MeasureSpec.AT_MOST -> minOf(wanted, MeasureSpec.getSize(widthMeasureSpec))
@@ -458,9 +482,10 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
             paint.shader = null
             textPaint.color = onAccent
         } else {
+            fillColour?.let { paint.style = Paint.Style.FILL; paint.color = it; canvas.drawPath(path, paint) }
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = stroke
-            paint.color = outline
+            paint.color = if (accentEdge) accent else outline
             canvas.drawPath(path, paint)
             textPaint.color = if (kind == Kind.DANGER) dangerText else fg
         }
@@ -469,11 +494,31 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
             paint.color = ColorUtils.setAlphaComponent(if (kind == Kind.PRIMARY) onAccent else fg, 36)
             canvas.drawPath(path, paint)
         }
+        if (iconOnly) {
+            iconPicture?.let { pic ->
+                val side = dp(ICON).toInt(); val left = (width - side) / 2; val top = (height - side) / 2
+                pic.setTint(textPaint.color); pic.setBounds(left, top, left + side, top + side); pic.draw(canvas)
+            }
+            return
+        }
+        // A long word in a narrow button (Disconnect beside Full screen) is written smaller rather than cut short.
+        val size = textPaint.textSize
+        val room = w - skewOffset(skew, h) - dp(16f) - iconRoom()
+        val longest = text.split(' ').maxOf { textPaint.measureText(it) }
+        if (longest > room) textPaint.textSize = size * (room / longest).coerceIn(0.7f, 1f)
         val fm = textPaint.fontMetrics
-        val lines = lines(w - skewOffset(skew, h) - dp(16f))
+        val lines = lines(room)
         val lineH = fm.descent - fm.ascent
         val first = h / 2f - (lines.size - 1) * lineH / 2f - (fm.ascent + fm.descent) / 2f
-        lines.forEachIndexed { i, t -> canvas.drawText(t, w / 2f, first + i * lineH, textPaint) }
+        val centre = w / 2f + iconRoom() / 2f
+        lines.forEachIndexed { i, t -> canvas.drawText(t, centre, first + i * lineH, textPaint) }
+        iconPicture?.let { pic ->
+            val side = dp(ICON).toInt()
+            val left = (centre - (lines.maxOfOrNull { textPaint.measureText(it) } ?: 0f) / 2f - iconRoom()).toInt()
+            val top = ((h - side) / 2f).toInt()
+            pic.setTint(textPaint.color); pic.setBounds(left, top, left + side, top + side); pic.draw(canvas)
+        }
+        textPaint.textSize = size
     }
 
     /**
@@ -486,6 +531,12 @@ class SkewButton @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val spaces = text.indices.filter { text[it] == ' ' }
         val cut = spaces.minByOrNull { i -> maxOf(textPaint.measureText(text, 0, i), textPaint.measureText(text, i + 1, text.length)) }!!
         return listOf(text.substring(0, cut), text.substring(cut + 1)).map { fitText(textPaint, it, avail) }
+    }
+
+    private companion object {
+        /** The picture's size and the gap after it, in dp. */
+        const val ICON = 20f
+        const val ICON_GAP = 8f
     }
 }
 

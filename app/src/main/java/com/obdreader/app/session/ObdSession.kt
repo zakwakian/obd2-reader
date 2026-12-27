@@ -133,6 +133,8 @@ object ObdSession {
     data class Sample(val key: String, val value: Double, val timeMs: Long)
 
     const val VOLTAGE_KEY = "VOLT"
+    /** The title while the adapter answers but the car's ignition is off. */
+    const val IGNITION_OFF = "Ignition off"
     const val IDLE_HINT = "Plug your adapter into the car and turn the ignition on, or try demo mode."
     private const val MAX_LOG_LINES = 200
     /** Shown when the connection stopped over a problem in the app itself, not the adapter or the car. */
@@ -439,7 +441,7 @@ object ObdSession {
         val night = mutableListOf<com.obdreader.app.obd.BatteryRest.Sample>()
         var lastSample = 0L
         _state.update {
-            it.copy(phase = Phase.WAITING, title = "Ignition off", detail = "Waiting for the car. Live data comes back as soon as the ignition is on.", readings = emptyMap(), charging = null, rate = 0.0)
+            it.copy(phase = Phase.WAITING, title = IGNITION_OFF, detail = "Waiting for the car. Live data comes back as soon as the ignition is on.", readings = emptyMap(), charging = null, rate = 0.0)
         }
         IgnitionWait(
             now = { SystemClock.elapsedRealtime() },

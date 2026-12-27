@@ -208,6 +208,15 @@ class BackupFileTest {
         assertNull(one("throttle_closed_x", 14.5f))     // retired in 2.5.34
         assertNull(one("unknown_setting", "x"))
         assertNull(one("update_installing_build", 120))
+        // The full screen dashboard: only its own layouts, and lists of readings.
+        FullDash.Layout.values().forEach {
+            assertEquals(it.id, one(FullDash.PREF_LAYOUT, it.id))
+            assertEquals("05,VOLT,BOOST", one(it.pref, "05,VOLT,BOOST"))
+            assertNull(one(it.pref, "05\nATZ"))
+        }
+        assertNull(one(FullDash.PREF_LAYOUT, "graphs"))
+        assertEquals(false, one(FullDash.PREF_COMPASS, false))
+        assertNull(one(FullDash.PREF_COMPASS, "no"))
         assertEquals(true, one("group_car", true))
         assertNull(one("group_../x", true))
     }

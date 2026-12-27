@@ -62,6 +62,8 @@ internal fun MainActivity.applyOrientation() {
         topBar.addView(strip, 1, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginStart = dp(12f).toInt(); marginEnd = dp(12f).toInt()
         })
+        // Full screen goes at the end of the title row, so it takes no height either.
+        move(fullButton, topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44f).toInt()).apply { marginStart = dp(8f).toInt() })
         val row = row()
         val left = column().apply { gravity = android.view.Gravity.CENTER_HORIZONTAL }
         val right = column()
@@ -112,6 +114,8 @@ internal fun MainActivity.applyOrientation() {
     // Icons only on the tab bar sideways, so it's slimmer still.
     bottomNav.labelVisibilityMode = if (land) NavigationBarView.LABEL_VISIBILITY_UNLABELED else NavigationBarView.LABEL_VISIBILITY_LABELED
     bottomNav.minimumHeight = dp(if (land) 44f else 56f).toInt()
+    showFullButton()
+    if (!land) fitFullButton() // sideways, once the title row has been laid out
     layoutTiles(if (land) 2 else 1)
     fitHero()
 }
