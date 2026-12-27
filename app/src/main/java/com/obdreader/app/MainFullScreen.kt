@@ -200,6 +200,7 @@ internal fun MainActivity.openFullScreen(again: Boolean = false) {
 
 /** Back to the normal Dashboard, the way the phone is held. */
 internal fun MainActivity.closeFullScreen() {
+    fullAfterFloating = false
     val open = full ?: return
     full = null
     open.onBack.remove()
