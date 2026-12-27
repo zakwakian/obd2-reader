@@ -313,7 +313,7 @@ disconnect_app() {
 connect_demo() {
   for i in 1 2 3; do
     app_front
-    [ "$(view_flag demoButton)" = G ] && return 0
+    demo_on && return 0
     # A slow phone can still be connecting after the first tap. Full screen (2.6) then takes Demo car's place,
     # so tap again only if Demo car is still there a little later, and never from an old screen dump.
     [ $i = 1 ] || { sleep 4; [ "$(view_flag demoButton)" = V ] || continue; }
@@ -330,8 +330,15 @@ connect_demo() {
     sleep 6
   done
   # The last tap can still be connecting on a slow phone: give it up to 15 more seconds.
-  for i in 1 2 3 4 5; do [ "$(view_flag demoButton)" = G ] && return 0; sleep 3; done
+  for i in 1 2 3 4 5; do demo_on && return 0; sleep 3; done
   return 1
+}
+# Whether the demo car is connected. If it connected just before the second tap, that tap opened full
+# screen, which covers the tabs: it's closed again, or every later step would miss.
+demo_on() {
+  [ "$(view_flag demoButton)" = G ] || return 1
+  if grep -q 'app:id/fullView' "$OUT/views.txt"; then log "  (full screen was open after connecting: closed it)"; full_close; fi
+  return 0
 }
 # Measures a view's width until it's at least $2 px or $3 seconds have passed; prints the last
 # width. It runs in $( ), so the longest wait is kept in a file for waited, and slow-but-passing

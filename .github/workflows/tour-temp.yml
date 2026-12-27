@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [29]
-        arm: [full, natural, natural2]
+        arm: [small, full, natural, natural2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -62,11 +62,18 @@ jobs:
             local T=$(date +%s); adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | head -2; log "  dump took $(( $(date +%s) - T )) s: $(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="[^"]\\+"' | head -12 | tr '\\n' ' ')"; }
           '''
           scan = rest[v:m].replace('case "$SCAN" in shown)', 'probe after-scan\ncase "$SCAN" in shown)')
+          if arm == 'small':
+              end = 'adb shell wm density reset; adb shell settings put system font_scale 1.0; sleep 3\n'
+              t = s[:s.index(end)] + end
+              assert t.count('for PASS in normal small; do') == 1 and t.count('\nfull_layouts\n') == 1
+              t = t.replace('for PASS in normal small; do', 'for PASS in small; do').replace('\nfull_layouts\n', '\n')
+              open('diag.sh', 'w').write(t + '''adb logcat -d > "$OUT/logcat.txt"; grep -E "ANR in|FATAL EXCEPTION" "$OUT/logcat.txt" | head; log "end"\nexit 0\n''')
+              sys.exit()
           if arm == 'full':
               mid = 'disconnect_app; close_trip || true; connect_demo; full_open; sleep 8; probe full-open\n'
           else:
               mid = 'tap_tab Graphs; sleep 3\n' + rest[a:v] + 'probe after-video\n'
-          open('diag.sh', 'w').write(head + '\n'.join(funcs) + probe + 'connect_demo; sleep 5; diag_top\n' + mid + scan + '''
+          open('diag.sh', 'w').write(head + '\n'.join(funcs) + probe + 'adb shell settings put secure immersive_mode_confirmations confirmed; connect_demo; sleep 5; diag_top\n' + mid + scan + '''
           adb logcat -d > "$OUT/logcat.txt"; grep -E "ANR in|FATAL EXCEPTION" "$OUT/logcat.txt" | head; log "end"
           exit 0
           ''')
@@ -103,7 +110,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2z|8-|12|13', n): continue
+              if not re.match(r'2z|5-|6-|6f|8-|12|13', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1200, 1200)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY
