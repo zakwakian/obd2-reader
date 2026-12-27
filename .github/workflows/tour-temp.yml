@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [29]
-        arm: [full, natural]
+        arm: [natural, natural2, natural3, natural4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -55,7 +55,7 @@ jobs:
           arm = sys.argv[1]
           head = s[:s.index('\nfull_tour\n') + 1]
           rest = s[s.index('\nfull_tour\n') + len('\nfull_tour\n'):]
-          funcs = re.findall(r'^[a-z_]+\(\) \{.*?^\}$', rest, re.S | re.M) + re.findall(r'^[a-z_]+\(\) \{[^\n]*\}$', rest, re.M)
+          funcs = re.findall(r'^[a-z_]+\(\) \{[^\n]*\}$|^[a-z_]+\(\) \{(?![^\n]*\}$).*?^\}$', rest, re.S | re.M)
           a = rest.index("# 2.5.30: Record drive on the Graphs tab too"); v = rest.index("# Car scan: lists what the car reports"); m = rest.index("# Module information: the demo's ABS")
           probe = '''
           probe() { shot "2z-$1"; log "  probe $1: $(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus) demo=$(view_flag demoButton) full=[$(view_center fullView)] $(adb logcat -d -s OBD2Full:I | tail -3 | tr '\\n' '|')"
@@ -74,10 +74,30 @@ jobs:
               mid = 'disconnect_app; close_trip || true; connect_demo; full_open; sleep 8; probe full-open\n'
           else:
               mid = 'tap_tab Graphs; sleep 3\n' + rest[a:v] + 'probe after-video\n'
-          open('diag.sh', 'w').write(head + '\n'.join(funcs) + probe + 'adb shell settings put secure immersive_mode_confirmations confirmed; connect_demo; sleep 5; diag_top\n' + mid + scan + '''
+          trace = '''
+          mkdir -p reports; TR=reports/trace.txt
+          adb() { case "$*" in *"input "*|*"am "*|*settings*|*monkey*|*density*) echo "$(date -u +%H:%M:%S) $*" >> $TR;; esac; command adb "$@"; }
+          ( while :; do command adb logcat -v time -s OBD2Full:I OBD2Pip:I ActivityTaskManager:I ActivityManager:I >> reports/full.log 2>/dev/null; sleep 1; done ) & LOGPID=$!
+          '''
+          tail = '''
+          kill $LOGPID; pkill -f "logcat -v time"; echo "== trace"; python3 - <<'P'
+          import re
+          ev = []
+          for l in open('reports/full.log', errors='ignore'):
+              m = re.match(r'\\d\\d-\\d\\d (\\d\\d:\\d\\d:\\d\\d)\\.\\d+ (.*)', l)
+              if m and ('OBD2' in l or 'obdreader' in l): ev.append((m[1], 1, m[2][:200]))
+          ev = sorted(set(ev))
+          for l in open('reports/trace.txt', errors='ignore'): ev.append((l[:8], 0, l[9:].strip()[:160]))
+          ev.sort(key=lambda e: e[0]); last = -1
+          for i, e in enumerate(ev):
+              if 'OBD2Full' in e[2]:
+                  for k in range(max(last + 1, i - 14), min(len(ev), i + 4)): print('TR', *ev[k]); last = k
+                  print('TR --')
+          P
+          '''
+          open('diag.sh', 'w').write(head.replace('adb wait-for-device', 'adb wait-for-device' + trace, 1) + '\n'.join(funcs) + probe + 'adb shell settings put secure immersive_mode_confirmations confirmed; connect_demo; sleep 5; diag_top\n' + mid + scan + '''
           adb logcat -d > "$OUT/logcat.txt"; grep -E "ANR in|FATAL EXCEPTION" "$OUT/logcat.txt" | head; log "end"
-          exit 0
-          ''')
+          ''' + tail + 'exit 0\n')
           MK
           python3 /tmp/mkdiag.py ${{ matrix.arm }}; bash -n diag.sh; mv diag.sh quick.sh
       - name: Enable KVM

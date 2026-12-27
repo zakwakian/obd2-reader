@@ -311,12 +311,13 @@ disconnect_app() {
 # Connects the demo car, and checks it worked (Demo car is hidden while connected). Closes a
 # trip summary or a picture preview first if one is still open over the Dashboard.
 connect_demo() {
-  for i in 1 2 3; do
+  local F
+  for i in 1 2 3 4; do
     app_front
     demo_on && return 0
-    # A slow phone can still be connecting after the first tap. Full screen (2.6) then takes Demo car's place,
-    # so tap again only if Demo car is still there a little later, and never from an old screen dump.
-    [ $i = 1 ] || { sleep 4; [ "$(view_flag demoButton)" = V ] || continue; }
+    # Only tapped while it's there: once it's tapped, Full screen (2.6) takes its place. A slow phone's view
+    # list can be cut short ("?"), which isn't a sign that it's there, and a screen dump can be an old one.
+    [ "$F" = V ] || { sleep 4; continue; }
     adb shell rm -f /sdcard/ui.xml
     tap_text "Done" > /dev/null 2>&1 || tap_text "Cancel" > /dev/null 2>&1
     # Disconnected, the screen is still, so look for the button by its text (scrolling down a little
@@ -325,7 +326,7 @@ connect_demo() {
     if tap_text "Demo car" || { adb shell input swipe 540 1500 540 900 300; sleep 1; tap_text "Demo car"; }; then :
     else
       scroll_top; XY=$(view_center demoButton); set -- $XY
-      [ -n "$XY" ] && [ "$2" -lt 2200 ] && adb shell input tap $XY
+      [ -n "$XY" ] && [ "$2" -lt 2200 ] && [ "$(view_flag demoButton)" = V ] && adb shell input tap $XY
     fi
     sleep 6
   done
@@ -333,13 +334,16 @@ connect_demo() {
   for i in 1 2 3 4 5; do demo_on && return 0; sleep 3; done
   return 1
 }
-# Whether the demo car is connected. If it connected just before the second tap, that tap opened full
-# screen, which covers the tabs: it's closed again first, or every later step would miss.
+# Whether the demo car is connected; leaves what its button is in F (V shown, G gone, ? not known). Full screen
+# covers the tabs, so if a tap opened it, it's closed again first: one Back at a time, only while it's there.
 demo_on() {
-  local F; F=$(view_flag demoButton)
-  if grep -q 'app:id/fullView' "$OUT/views.txt"; then
-    log "  (full screen was open after connecting: closed it)"; full_close; F=$(view_flag demoButton)
-  fi
+  local k
+  F=$(view_flag demoButton)
+  for k in 1 2 3; do
+    grep -q 'app:id/fullView' "$OUT/views.txt" || break
+    log "  (full screen was open while connecting the demo car: closing it)"
+    adb shell input keyevent KEYCODE_BACK; sleep 4; F=$(view_flag demoButton)
+  done
   [ "$F" = G ]
 }
 # Measures a view's width until it's at least $2 px or $3 seconds have passed; prints the last
