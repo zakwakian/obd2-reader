@@ -201,3 +201,13 @@ OBD2 Reader is open source under the [MIT licence](LICENSE).
 - VIN details come from the US National Highway Traffic Safety Administration's [vPIC](https://vpic.nhtsa.dot.gov/) database, US government work in the public domain. [`tools/vpic/build_subset.py`](tools/vpic/build_subset.py) builds the app's slimmed copy from NHTSA's download.
 - Volvo 850, S70, V70, C70 and XC70 module addresses, requests and code meanings come from Richard H. Jones's [Volvo 850 OBDII work](https://jonesrh.info/volvo850/), released into the public domain (CC0).
 - Trouble code names follow SAE J2012, cross-checked against [python-OBD](https://github.com/brendan-w/python-OBD), [AndrOBD](https://github.com/fr3ts0n/AndrOBD) and the [Wal33D DTC database](https://github.com/Wal33D/dtc-database). Ford definitions come from Ford's published *OBD System Operation Summary* documents. Other makers' definitions come from their own service bulletins, which the makers file with the US road safety regulator (NHTSA), and from GM's published engine diagnostic files; each is used only for the cars its document names, and [the support table](docs/CODE-SUPPORT.md) lists the source of every one.
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=zakwakian%2Fobd2-reader&type=date&legend=bottom-right">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=zakwakian/obd2-reader&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=zakwakian/obd2-reader&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=zakwakian/obd2-reader&type=date&legend=top-left" />
+ </picture>
+</a>
