@@ -1237,7 +1237,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Subaru,2018,Forester --ez demo_cars_clear true > /dev/null 2>&1; sleep 4
   adb shell am force-stop $PKG; sleep 2
-  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Mazda,2006,Tribute --ez demo_car_add true > /dev/null 2>&1; sleep 4
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Nissan,2005,X-Trail --ez demo_car_add true > /dev/null 2>&1; sleep 4
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity > /dev/null 2>&1; sleep 4
   tap_tab Dashboard > /dev/null; sleep 1; scroll_top; shot "14a-car-button-$slug"
@@ -1246,7 +1246,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
   if tap_id carSwitchButton; then
     sleep 2; shot "14b-your-cars-$slug"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-cars-$slug.xml" 2>/dev/null
-    if grep -q "2006 Mazda Tribute" "$OUT/ui-cars-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-$slug.xml" && tap_contains "2018 Subaru Forester"; then
+    if grep -q "2005 Nissan X-Trail" "$OUT/ui-cars-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-$slug.xml" && tap_contains "2018 Subaru Forester"; then
       sleep 5; tap_tab Dashboard > /dev/null; sleep 1; scroll_top; shot "14c-switched-$slug"
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-switched-$slug.xml" 2>/dev/null
       grep -q "Chosen: 2018 Subaru Forester" "$OUT/ui-switched-$slug.xml" && ok=1
@@ -1260,7 +1260,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
       adb shell input keyevent KEYCODE_BACK; sleep 2
       tap_id carSwitchButton || { adb shell input keyevent KEYCODE_BACK; sleep 2; tap_id carSwitchButton; } && {
         sleep 2; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-cars-after-add-$slug.xml" 2>/dev/null
-        grep -q "2006 Mazda Tribute" "$OUT/ui-cars-after-add-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-after-add-$slug.xml" \
+        grep -q "2005 Nissan X-Trail" "$OUT/ui-cars-after-add-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-after-add-$slug.xml" \
           && ! grep -q "Car not chosen yet" "$OUT/ui-cars-after-add-$slug.xml" && ok=1
         adb shell input keyevent KEYCODE_BACK; sleep 1
       }
@@ -1286,7 +1286,7 @@ drives_by_car() {   # $1 style
     adb shell input tap $XY; sleep 2
     for i in 1 2 3; do
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-car-$slug.xml" 2>/dev/null
-      grep -q 'text="All cars"' "$OUT/ui-drives-car-$slug.xml" && grep -q 'text="Mazda Tribute"' "$OUT/ui-drives-car-$slug.xml" \
+      grep -q 'text="All cars"' "$OUT/ui-drives-car-$slug.xml" && grep -q 'text="Nissan X-Trail"' "$OUT/ui-drives-car-$slug.xml" \
         && grep -q 'text="2 drives · ' "$OUT/ui-drives-car-$slug.xml" && { ok=1; break; }; sleep 2
     done
     if [ $ok = 1 ]; then shot "14f-drives-one-car-$slug"; break; fi
@@ -1301,11 +1301,11 @@ drives_by_car() {   # $1 style
     if tap_text "All cars"; then
       sleep 2; shot "14g-drives-all-cars-$slug"
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-all-$slug.xml" 2>/dev/null
-      grep -q 'text="4 drives · ' "$OUT/ui-drives-all-$slug.xml" && grep -q 'text="2006 Mazda Tribute"' "$OUT/ui-drives-all-$slug.xml" && ok=1
+      grep -q 'text="4 drives · ' "$OUT/ui-drives-all-$slug.xml" && grep -q 'text="2005 Nissan X-Trail"' "$OUT/ui-drives-all-$slug.xml" && ok=1
     fi
   fi
   # A car with fewer drives: the sheet keeps its height, so the row of cars stays where it was.
-  if [ $ok = 1 ] && tap_text "Mazda Tribute"; then
+  if [ $ok = 1 ] && tap_text "Nissan X-Trail"; then
     sleep 2; shot "14h-drives-fewer-$slug"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-fewer-$slug.xml" 2>/dev/null
     local before after

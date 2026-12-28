@@ -34,7 +34,7 @@ class TripSummaryTest {
         assertNull(back.carId)
         assertEquals("Mazda", TripSummary.decode(trip.encode() + ";car=%0AMazda%09")!!.car)
         assertEquals(80, TripSummary.cleanCar("x".repeat(200))!!.length)
-        assertEquals("Mazda Tribute", TripSummary.cleanCar("\u202EMazda Tribute\u200B"))
+        assertEquals("Nissan X-Trail", TripSummary.cleanCar("\u202ENissan X-Trail\u200B"))
     }
 
     @Test fun badTextLoadsAsNothing() {

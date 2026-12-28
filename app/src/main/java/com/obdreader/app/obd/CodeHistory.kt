@@ -17,7 +17,7 @@ object CodeHistory {
     data class Entry(
         val code: String,
         val kind: Kind,
-        /** The car it was seen on, as chosen in the app ("2006 Mazda Tribute"). */
+        /** The car it was seen on, as chosen in the app ("2005 Nissan X-Trail"). */
         val car: String,
         val firstSeen: Long,
         val lastSeen: Long,

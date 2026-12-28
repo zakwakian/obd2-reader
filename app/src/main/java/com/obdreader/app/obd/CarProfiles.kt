@@ -51,7 +51,7 @@ object CarProfiles {
                 return VehicleCatalog.Car(make, year, values["car_model"] as? String, values["car_engine"] as? String)
             }
 
-        /** How the car is named in the list: its nickname, else "2006 Mazda Tribute". */
+        /** How the car is named in the list: its nickname, else "2005 Nissan X-Trail". */
         val title: String? get() = nickname ?: car?.label
 
         /** The adapter last used with this car, by name ("OBDLink MX+"), or a Wi-Fi adapter's address. */

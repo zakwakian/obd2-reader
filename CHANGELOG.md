@@ -309,7 +309,7 @@ Every change to OBD2 Reader, newest first. Each GitHub release shows the entry f
 
 ## 1.21.0 (27 October 2026)
 - **The widget comes in four sizes.** Resize it on your home screen to 4 × 2 (all three readings with their notes, and the button), 4 × 1 (the three readings in a row with the button), 2 × 2 (the three readings one per line, with the button) or 2 × 1 (the main reading, which is speed while connected and the battery otherwise, with the status). It changes layout to suit as you resize it.
-- **The rev dial fits your engine.** The dial now ends just above your engine's redline, rounded up to the next thousand, instead of at 8,000 for almost every car: 7,000 for a 6,500 rpm engine like the Mazda Tribute's 2.3, 10,000 for an S2000 or RX-8, 4,000 for a big diesel. An engine typed by hand is matched by its size ("2.3" is the 2.3 I4), and with no engine chosen the dial uses the highest redline of that model's engines that year. The same scale is used on every style, in Android Auto, on drive cards and on video overlays. Diagnostics → Your car says which redline is being used.
+- **The rev dial fits your engine.** The dial now ends just above your engine's redline, rounded up to the next thousand, instead of at 8,000 for almost every car: 7,000 for a 6,500 rpm engine like the Nissan X-Trail's 2.5, 10,000 for an S2000 or RX-8, 4,000 for a big diesel. An engine typed by hand is matched by its size ("2.3" is the 2.3 I4), and with no engine chosen the dial uses the highest redline of that model's engines that year. The same scale is used on every style, in Android Auto, on drive cards and on video overlays. Diagnostics → Your car says which redline is being used.
 - Fixed: the widget's background was white on some phones (including Samsung's One UI), so its light text was hard to read. It now takes your style's colours as intended, dark for the dark styles.
 - Fixed: the small icon in the status bar and on notifications was still the old gauge. It's now the Spark plug from the app icon, on every notification: the connection, driving alerts and app updates.
 
@@ -506,7 +506,7 @@ Four deeper checks under **Diagnostics**. Like everything else in the app they o
 
 ## 1.6.3 (20 October 2026)
 - After you choose your car, a popup lists what may not work with it and why, so a missing reading isn't a surprise. Each one is marked **Probably won't work**, **May not work** or **Works, but slower**. For example:
-  - Fuel level on Ford-built cars from before about 2008, like the 2006 Mazda Tribute, which don't send it over OBD2.
+  - Fuel level on Ford-built cars from before about 2008, like the 2005 Ford Escape, which don't send it over OBD2.
   - Oil temperature on most cars before about 2010.
   - Manifold pressure or MAF airflow, since most engines have one sensor or the other.
   - Timing advance on diesels, and slower updates on cars that use the older pre-CAN protocols.

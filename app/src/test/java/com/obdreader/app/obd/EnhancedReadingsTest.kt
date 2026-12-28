@@ -15,8 +15,8 @@ class EnhancedReadingsTest {
     fun readingsOnlyGoToTheMakesTheyWereFoundOn() {
         assertTrue(EnhancedReadings.forCar("Ford", "Focus", 2012).any { it.id == "ford.trans_temp" })
         // The Tribute is Ford-built, so it gets Ford's readings; a Mazda3 gets Mazda's own.
-        assertTrue(EnhancedReadings.forCar("Mazda", "Tribute", 2006).any { it.id == "ford.trans_temp" })
-        assertTrue(EnhancedReadings.forCar("Mazda", "Tribute", 2006).none { it.id.startsWith("mazda.") })
+        assertTrue(EnhancedReadings.forCar("Mazda", "Tribute", 2003).any { it.id == "ford.trans_temp" })
+        assertTrue(EnhancedReadings.forCar("Mazda", "Tribute", 2003).none { it.id.startsWith("mazda.") })
         // The 2011-2020 BT-50 is a Ford Ranger underneath; the 2021 and later one is an Isuzu D-Max.
         assertTrue(EnhancedReadings.forCar("Mazda", "BT-50", 2015).any { it.id == "ford.trans_temp" })
         assertTrue(EnhancedReadings.forCar("Mazda", "BT-50", 2015).none { it.id.startsWith("mazda.") })

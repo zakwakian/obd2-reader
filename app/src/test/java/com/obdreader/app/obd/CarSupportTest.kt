@@ -8,7 +8,7 @@ class CarSupportTest {
     private fun names(car: VehicleCatalog.Car) = CarSupport.expectations(car).associate { it.name to it.level }
 
     @Test fun fordBuiltTributeHasNoFuelLevel() {
-        val n = names(VehicleCatalog.Car("Mazda", 2006, "Tribute", "2.3 I4"))
+        val n = names(VehicleCatalog.Car("Mazda", 2003, "Tribute", "3.0 V6"))
         assertEquals(CarSupport.Level.UNLIKELY, n["Fuel level"])
         assertEquals(CarSupport.Level.LIMITED, n["Update speed"])
     }

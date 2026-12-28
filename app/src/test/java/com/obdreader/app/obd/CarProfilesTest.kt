@@ -16,9 +16,9 @@ class CarProfilesTest {
     private val vin = "1HGBH41JXMN109186"
     private val random = java.util.Random(7)
 
-    private val mazda: Map<String, Any?> = mapOf(
-        "car_make" to "Mazda", "car_year" to 2006, "car_model" to "Tribute",
-        "protocol" to "0", "last_protocol" to "6", "user_vin" to vin, "user_vin_car" to "2006 Mazda Tribute",
+    private val nissan: Map<String, Any?> = mapOf(
+        "car_make" to "Nissan", "car_year" to 2005, "car_model" to "X-Trail",
+        "protocol" to "0", "last_protocol" to "6", "user_vin" to vin, "user_vin_car" to "2005 Nissan X-Trail",
         "last_type" to "ble", "last_address" to "00:11:22:33:44:55", "last_name" to "Veepeak OBDCheck BLE+",
         "dash_slots" to "speed,coolant", "custom_readings" to "Trans temp\u001F221E1C\u001F7E0\u001F(A*256+B)/16\u001F°C",
         // Shared by every car.
@@ -37,9 +37,9 @@ class CarProfilesTest {
     private fun saved(all: Map<String, Any?>, garage: CarProfiles.Garage) = apply(all, garage, emptyMap())
 
     @Test fun firstTimeTheChosenCarJoinsTheList() {
-        val g = CarProfiles.load(mazda, random)
+        val g = CarProfiles.load(nissan, random)
         assertEquals(1, g.cars.size)
-        assertEquals("2006 Mazda Tribute", g.current?.title)
+        assertEquals("2005 Nissan X-Trail", g.current?.title)
         assertEquals("Veepeak OBDCheck BLE+", g.current?.adapter)
         assertNull("units are shared, not kept per car", g.current?.values?.get("units_mph"))
     }
@@ -51,8 +51,8 @@ class CarProfilesTest {
     }
 
     @Test fun addSwitchAndBackKeepsEachCarsSettings() {
-        var all = saved(mazda, CarProfiles.load(mazda, random))
-        val mazdaId = all[CarProfiles.ACTIVE] as String
+        var all = saved(nissan, CarProfiles.load(nissan, random))
+        val nissanId = all[CarProfiles.ACTIVE] as String
 
         // Add a car: every per-car setting is cleared, shared ones stay.
         val (added, cleared) = CarProfiles.addCar(CarProfiles.load(all, random), random)!!
@@ -69,14 +69,14 @@ class CarProfilesTest {
         assertEquals("192.168.0.10", two.current?.adapter)
         all = saved(all, two)
 
-        // Back to the Mazda: its own adapter, VIN and readings come back; the Toyota's are saved.
-        val (back, changes) = CarProfiles.switchTo(CarProfiles.load(all, random), mazdaId)
+        // Back to the Nissan: its own adapter, VIN and readings come back; the Toyota's are saved.
+        val (back, changes) = CarProfiles.switchTo(CarProfiles.load(all, random), nissanId)
         all = apply(all, back, changes)
-        assertEquals("Mazda", all["car_make"]); assertEquals(2006, all["car_year"])
+        assertEquals("Nissan", all["car_make"]); assertEquals(2005, all["car_year"])
         assertEquals("00:11:22:33:44:55", all["last_address"]); assertEquals(vin, all["user_vin"])
         assertEquals("speed,coolant", all["dash_slots"])
-        assertNull("the Toyota's Wi-Fi adapter isn't the Mazda's", all["wifi_host"])
-        val toyota = CarProfiles.load(all, random).cars.first { it.id != mazdaId }
+        assertNull("the Toyota's Wi-Fi adapter isn't the Nissan's", all["wifi_host"])
+        val toyota = CarProfiles.load(all, random).cars.first { it.id != nissanId }
         assertEquals("boost,speed", toyota.values["dash_slots"])
         assertEquals(35000, toyota.values["wifi_port"])
         assertEquals("each car has its own full screen readings", "05,0C", toyota.values["full_wall"])
@@ -85,37 +85,37 @@ class CarProfilesTest {
     }
 
     @Test fun unfinishedAddDropsOffOnceAnotherCarIsChosen() {
-        var all = saved(mazda, CarProfiles.load(mazda, random))
-        val mazdaId = all[CarProfiles.ACTIVE] as String
+        var all = saved(nissan, CarProfiles.load(nissan, random))
+        val nissanId = all[CarProfiles.ACTIVE] as String
         val (added, cleared) = CarProfiles.addCar(CarProfiles.load(all, random), random)!!
         all = apply(all, added, cleared)
         assertEquals("the empty car stays while it's the chosen one", 2, CarProfiles.load(all, random).cars.size)
-        val (back, changes) = CarProfiles.switchTo(CarProfiles.load(all, random), mazdaId)
+        val (back, changes) = CarProfiles.switchTo(CarProfiles.load(all, random), nissanId)
         all = apply(all, back, changes)
-        assertEquals(listOf(mazdaId), CarProfiles.load(all, random).cars.map { it.id })
+        assertEquals(listOf(nissanId), CarProfiles.load(all, random).cars.map { it.id })
     }
 
     @Test fun removingTheChosenCarSwitchesToTheNext() {
-        var all = saved(mazda, CarProfiles.load(mazda, random))
-        val mazdaId = all[CarProfiles.ACTIVE] as String
+        var all = saved(nissan, CarProfiles.load(nissan, random))
+        val nissanId = all[CarProfiles.ACTIVE] as String
         val (added, cleared) = CarProfiles.addCar(CarProfiles.load(all, random), random)!!
         all = apply(all, added, cleared) + mapOf("car_make" to "Volvo", "car_year" to 1997, "car_model" to "850")
         all = saved(all, CarProfiles.load(all, random))
         val volvoId = all[CarProfiles.ACTIVE] as String
         val (left, changes) = CarProfiles.remove(CarProfiles.load(all, random), volvoId)
         all = apply(all, left, changes)
-        assertEquals(mazdaId, all[CarProfiles.ACTIVE])
-        assertEquals("Mazda", all["car_make"])
+        assertEquals(nissanId, all[CarProfiles.ACTIVE])
+        assertEquals("Nissan", all["car_make"])
         // And the last one: nothing chosen, every per-car setting gone.
-        val (none, gone) = CarProfiles.remove(CarProfiles.load(all, random), mazdaId)
+        val (none, gone) = CarProfiles.remove(CarProfiles.load(all, random), nissanId)
         all = apply(all, none, gone)
         assertNull(all["car_make"]); assertNull(all[CarProfiles.ACTIVE])
         assertEquals("asphalt", all["theme"])
     }
 
     @Test fun listIsCapped() {
-        var g = CarProfiles.load(mazda, random)
-        var all = saved(mazda, g)
+        var g = CarProfiles.load(nissan, random)
+        var all = saved(nissan, g)
         repeat(CarProfiles.MAX - 1) { i ->
             val (added, cleared) = CarProfiles.addCar(CarProfiles.load(all, random), random)!!
             all = apply(all, added, cleared) + mapOf("car_make" to "Ford", "car_year" to 2000 + i)
@@ -132,12 +132,12 @@ class CarProfilesTest {
         assertEquals("Work car", CarProfiles.cleanNickname("Work car <>{}"))
         assertNull(CarProfiles.cleanNickname("<>{}"))
         assertEquals(CarProfiles.MAX_NICKNAME, CarProfiles.cleanNickname("x".repeat(80))!!.length)
-        val g = CarProfiles.rename(CarProfiles.load(mazda, random), CarProfiles.load(mazda, java.util.Random(7)).active!!, "Tribby")
-        assertEquals("Tribby", g.current?.title)
+        val g = CarProfiles.rename(CarProfiles.load(nissan, random), CarProfiles.load(nissan, java.util.Random(7)).active!!, "Nipper")
+        assertEquals("Nipper", g.current?.title)
     }
 
     @Test fun savedListSurvivesBadLines() {
-        val g = CarProfiles.load(mazda, random)
+        val g = CarProfiles.load(nissan, random)
         val text = CarProfiles.encode(g.cars) + "\nnot a car\nBAD|x|y\n"
         val back = CarProfiles.decode(text)
         assertEquals(g.cars, back)
@@ -145,8 +145,8 @@ class CarProfilesTest {
 
     @Test fun reloadingAddsNoDuplicateForTheSameCar() {
         // An older backup restored the same car while nothing was marked as chosen.
-        val list = CarProfiles.encode(CarProfiles.load(mazda, random).cars)
-        val g = CarProfiles.load(mazda + mapOf(CarProfiles.PREF to list), random)
+        val list = CarProfiles.encode(CarProfiles.load(nissan, random).cars)
+        val g = CarProfiles.load(nissan + mapOf(CarProfiles.PREF to list), random)
         assertEquals(1, g.cars.size)
     }
 
@@ -159,7 +159,7 @@ class CarProfilesTest {
     }
 
     private fun twoCars(): Map<String, Any?> {
-        var all = saved(mazda, CarProfiles.load(mazda, random))
+        var all = saved(nissan, CarProfiles.load(nissan, random))
         val (added, cleared) = CarProfiles.addCar(CarProfiles.load(all, random), random)!!
         all = apply(all, added, cleared) + mapOf("car_make" to "Toyota", "car_year" to 2015, "car_model" to "Hilux",
             "last_type" to "classic", "last_address" to "66:77:88:99:AA:BB", "last_name" to "OBDLink MX+")
@@ -171,7 +171,7 @@ class CarProfilesTest {
         val cars = CarProfiles.decode(c.value(CarProfiles.PREF) as String)
         assertEquals(2, cars.size)
         assertTrue(cars.none { it.values.containsKey("last_address") || it.values.containsKey("last_name") })
-        assertEquals(vin, cars.first { it.car?.make == "Mazda" }.values["user_vin"])
+        assertEquals(vin, cars.first { it.car?.make == "Nissan" }.values["user_vin"])
         assertNotNull(c.value(CarProfiles.ACTIVE))
         assertTrue(c.info.hasVin)
     }
@@ -220,6 +220,6 @@ class CarProfilesTest {
         val merged = CarProfiles.decode(BackupFile.merge(CarProfiles.PREF, phone, full))
         assertEquals(CarProfiles.MAX, merged.size)
         assertEquals("66:77:88:99:AA:BB", merged.first { it.car?.make == "Toyota" }.values["last_address"])
-        assertTrue(merged.any { it.car?.make == "Mazda" })
+        assertTrue(merged.any { it.car?.make == "Nissan" })
     }
 }

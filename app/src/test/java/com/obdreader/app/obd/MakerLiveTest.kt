@@ -24,7 +24,7 @@ class MakerLiveTest {
     @Test fun everyMakeWithATransmissionTemperatureGetsGearboxTemp() {
         listOf(
             Triple("Subaru", "Forester", 2018), Triple("Toyota", "Corolla", 2018), Triple("Lexus", "IS", 2020),
-            Triple("Mazda", "Tribute", 2006), Triple("Mazda", "CX-5", 2020), Triple("Ford", "Ranger", 2020),
+            Triple("Mazda", "Tribute", 2003), Triple("Mazda", "CX-5", 2020), Triple("Ford", "Ranger", 2020),
             Triple("Holden", "Commodore", 2018), Triple("Chevrolet", "Silverado", 2023), Triple("Nissan", "X-Trail", 2018),
             Triple("Infiniti", "QX50", 2022), Triple("Hyundai", "i30", 2020), Triple("Kia", "Cerato", 2020),
             Triple("Genesis", "G70", 2022), Triple("Honda", "Civic", 2019), Triple("Acura", "MDX", 2020),

@@ -11,9 +11,9 @@ class DriveCarsTest {
         mapOf<String, Any>("car_make" to make, "car_year" to year, "car_model" to model)
 
     private val forester = CarProfiles.Profile("cfor", values = car("Subaru", 2018, "Forester"))
-    private val tribute = CarProfiles.Profile("ctri", values = car("Mazda", 2006, "Tribute"))
+    private val xtrail = CarProfiles.Profile("cxtr", values = car("Nissan", 2005, "X-Trail"))
     private val ute = CarProfiles.Profile("cute", nickname = "Work ute", values = car("Toyota", 2015, "Hilux"))
-    private val garage = CarProfiles.Garage(listOf(forester, tribute, ute), "cfor")
+    private val garage = CarProfiles.Garage(listOf(forester, xtrail, ute), "cfor")
 
     private fun drive(start: Long, id: String? = null, name: String? = null) = TripSummary(
         start, start + 600_000, 10.0, 600, 620, 20, 90.0, 40.0, null,
@@ -22,17 +22,17 @@ class DriveCarsTest {
 
     private val trips = listOf(
         drive(6, "cfor", "2018 Subaru Forester"),
-        drive(5, "ctri", "2006 Mazda Tribute"),
+        drive(5, "cxtr", "2005 Nissan X-Trail"),
         drive(4, "cute", "2015 Toyota Hilux"),
         drive(3, "cfor", "2018 Subaru Forester"),
-        drive(2, null, "2006 Mazda Tribute"),
+        drive(2, null, "2005 Nissan X-Trail"),
         drive(1),
     )
 
     @Test fun drivesGoWithTheirCar() {
         assertEquals("id:cfor", DriveCars.keyOf(trips[0], garage))
         // No id (saved before the car was on the list): matched by its name.
-        assertEquals("id:ctri", DriveCars.keyOf(trips[4], garage))
+        assertEquals("id:cxtr", DriveCars.keyOf(trips[4], garage))
         assertNull(DriveCars.keyOf(trips[5], garage))
     }
 
@@ -50,8 +50,8 @@ class DriveCarsTest {
 
     @Test fun rowOfCarsMostRecentFirst() {
         val cars = DriveCars.cars(trips, garage)
-        assertEquals(listOf("id:cfor", "id:ctri", "id:cute"), cars.map { it.key })
-        assertEquals(listOf("Subaru Forester", "Mazda Tribute", "Work ute"), cars.map { it.chip })
+        assertEquals(listOf("id:cfor", "id:cxtr", "id:cute"), cars.map { it.key })
+        assertEquals(listOf("Subaru Forester", "Nissan X-Trail", "Work ute"), cars.map { it.chip })
         assertTrue(DriveCars.showRow(cars))
     }
 
@@ -71,7 +71,7 @@ class DriveCarsTest {
         val cars = DriveCars.cars(trips, garage)
         assertEquals("id:cfor", DriveCars.opening(cars, garage))
         assertEquals(listOf(6L, 3L), DriveCars.filter(trips, "id:cfor", garage).map { it.startedAt })
-        assertEquals(listOf(5L, 2L), DriveCars.filter(trips, "id:ctri", garage).map { it.startedAt })
+        assertEquals(listOf(5L, 2L), DriveCars.filter(trips, "id:cxtr", garage).map { it.startedAt })
         assertEquals(6, DriveCars.filter(trips, null, garage).size)
         // The car chosen now has no drives yet: All cars.
         assertNull(DriveCars.opening(cars, garage.copy(active = "cnew")))
