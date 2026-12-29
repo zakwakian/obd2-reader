@@ -280,7 +280,7 @@ internal class FullTile(
         val s = reading.short.let { long -> reading.tight?.takeIf { skin.width(cased(long), MIN_NAME, skin.names) > nameRoom(w, h) } ?: long }
         if (skin.width(cased(s), MIN_NAME, skin.names) > nameRoom(w, h) && s.length <= 11) return true
         // Mk II's level bar shares the number's line.
-        if (listed) return reading.widest.length <= 4 && w - 8f - statsRoom() - skin.width("${reading.widest} ${reading.unit}", if (small) 21f else 24f, skin.mono) - 10f < 8f
+        if (listed) return reading.widest.length <= 4 && w - 8f - statsRoom() - skin.width("${reading.widest} ${reading.unit}", numberFit(w, h)!!.first, skin.mono) - 10f <= LEAST_BAR
         return reading.widest.length <= 4 && numberFit(w, h)!!.let { (fit, least) -> fit < least }
     }
 
@@ -672,7 +672,7 @@ internal class FullTile(
         val barEnd = right - maxOf(skin.width(wide, size, skin.mono), skin.width(s, size, skin.mono)) - 10f
         if (statsUnder) statsLine(canvas, left, numY + more - 2f, right - left)
         if (editing) limitLine(canvas, left, numY, barEnd - left, Paint.Align.LEFT)
-        else if (barEnd > left + 24f) bar(canvas, left, barEnd, numY - want * 0.33f - barH / 2f, barH, f, hot)
+        else if (barEnd > left + LEAST_BAR) bar(canvas, left, barEnd, numY - want * 0.33f - barH / 2f, barH, f, hot)
     }
 
     private companion object {
@@ -691,6 +691,8 @@ internal class FullTile(
         /** Below this the unit gives up its place beside the number. */
         const val CROWDED = 20f
         const val UNIT_SMALL = 12f
+        /** Mk II's level bar isn't drawn shorter than this. */
+        const val LEAST_BAR = 24f
         /** "Limit 105 °C". */
         const val LIMIT_LINE = 13f
         /** How far the flash's red reaches past the sides of a reading that has no panel. */
