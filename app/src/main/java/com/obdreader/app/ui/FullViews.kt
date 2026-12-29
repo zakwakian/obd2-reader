@@ -1,5 +1,6 @@
 package com.obdreader.app.ui
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -9,11 +10,14 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
+import android.os.SystemClock
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.obdreader.app.R
 import com.obdreader.app.obd.FullDash
+import com.obdreader.app.obd.FullLimits
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** A reading as the full screen dashboard shows it, already in the units chosen (see MainActivity's Readout). */
@@ -27,12 +31,17 @@ data class FullReading(
 
     /** The longest number its scale needs, so the number's size doesn't change as it moves. */
     val widest: String get() = listOf(min, max).map { text(it) }.maxByOrNull { it.length }!!
+    /** Five figures and up in thousands ("98.4k", "160k"), where there's no room for them: fuel rail pressure in kPa. */
+    fun brief(v: Float): String = if (abs(v) < 10_000f) text(v) else if (abs(v) < 99_950f) String.format(Locale.US, "%.1fk", v / 1000f) else "${(v / 1000f).roundToInt()}k"
+    val briefWidest: String get() = (listOf(min, max).map { brief(it) } + if (max >= 10_000f) listOf("99.9k") else emptyList()).maxByOrNull { it.length }!!
     /** Digits for Retro digital's segments. */
     val cells: Int get() = maxOf(text(max).count { it.isDigit() }, if (min < 0) text(min).count { it != '.' } else 2)
 }
 
 /** A part of the full screen dashboard, drawn in dp times [u] (more than 1 on a tablet's bigger screen). */
-internal abstract class FullPart(context: Context, protected val skin: FullSkin) : View(context) {
+internal abstract class FullPart(context: Context, skin: FullSkin) : View(context) {
+    /** What it's drawn with. A reading over its limit swaps it for the red one while it flashes. */
+    protected var skin: FullSkin = skin
     /** Pixels to one drawing unit. */
     var u = 1f
         set(v) { if (field != v) { field = v; invalidate() } }
@@ -69,6 +78,8 @@ internal class FullTile(
     val reading: FullReading,
     private val kind: FullDash.Layout,
     private val slot: Int,
+    /** The style in white on red, made when a reading first goes over its limit. */
+    private val alarm: () -> FullSkin,
 ) : FullPart(context, skin) {
 
     private var value: Float? = null
@@ -84,12 +95,12 @@ internal class FullTile(
     private fun inkOn(block: Int) = listOf(skin.fg, skin.bg).maxByOrNull { ColorUtils.calculateContrast(it, block) }!!
     private val onOrange = inkOn(skin.s1)
     private val onRed = inkOn(skin.red)
-    /** The Field unit's right-hand readings line up on the right, like its own corners. */
-    private val atEnd = skin.layout == DashLayout.FIELD && kind == FullDash.Layout.DIAL && slot > 2
     /** Atomic gauges: the meter stands beside the name and number where the tiles are low and wide. */
     private val meterBeside = kind == FullDash.Layout.WALL || kind == FullDash.Layout.TWIN
     /** The style draws a panel round each reading. */
     private val framed = !skin.fieldUnit && skin.layout != DashLayout.HAIRLINE
+    /** While the readings are being chosen it stands beside them everywhere, to leave room for the limit. */
+    private val beside get() = meterBeside || editing
     /** Mk II shows a status at the right, and the level bar beside the number, as in its readings list. */
     private val listed = skin.layout == DashLayout.FIELD2 && kind != FullDash.Layout.SPEED
     private val small = kind == FullDash.Layout.SPEED || kind == FullDash.Layout.TWIN
@@ -97,6 +108,10 @@ internal class FullTile(
 
     /** The size of the names, the same in every tile (see [nameFit]). */
     var nameSize = 12f
+        set(v) { if (field != v) { field = v; invalidate() } }
+
+    /** In a narrow tile the unit stands at the end of the bar, so the number has the whole width (see [crowded]). */
+    var unitLow = false
         set(v) { if (field != v) { field = v; invalidate() } }
 
     /** What to write instead of [labelOverride] where that doesn't fit. */
@@ -113,16 +128,42 @@ internal class FullTile(
     var picked = false
         set(v) { if (field != v) { field = v; invalidate() } }
 
+    /** Above this the reading flashes red, or null for no limit. In the units shown, like the reading. */
+    var limit: Float? = null
+        set(v) { if (field != v) { field = v; tell(); invalidate() } }
+
+    /** Whether it may flash: not in the settings' preview with made-up readings. */
+    var flashes = true
+        set(v) { if (field != v) { field = v; invalidate() } }
+
+    /** The lowest and highest it has been, as written, or null before there's a reading. */
+    private var lowest: String? = null
+    private var highest: String? = null
+    private var spokenRange = ""
+    fun setRange(low: Double?, high: Double?) {
+        val l = low?.toFloat()?.let { reading.brief(it) }; val h = high?.toFloat()?.let { reading.brief(it) }
+        if (l == lowest && h == highest) return
+        lowest = l; highest = h
+        spokenRange = if (low != null && high != null) ". Minimum ${reading.text(low.toFloat())}, maximum ${reading.text(high.toFloat())}" else ""
+        tell(); invalidate()
+    }
+
+    /** Whether the reading is above its limit now. */
+    val over: Boolean get() = !unsupported && FullLimits.over(value?.toDouble(), limit?.toDouble(), reading.decimals)
+    private val limitText get() = limit?.let { "Limit ${reading.text(it)} ${reading.unit}".trimEnd() } ?: "No limit"
+    /** How far along its scale the limit is. */
+    private val limitAt get() = limit?.let { ((it - reading.min) / (reading.max - reading.min)).coerceIn(0f, 1f) }
+
     init { tell() }
 
     private fun tell() {
         val name = labelOverride ?: reading.label
         val v = value
         describe(when {
-            editing -> "Change $name"
+            editing -> "Change $name. $limitText"
             unsupported -> "$name not reported by this car"
             v == null -> name
-            else -> "$name ${reading.text(v)} ${reading.unit}"
+            else -> "$name ${reading.text(v)} ${reading.unit}" + (if (over) ", over its limit of ${reading.text(limit!!)}" else "") + spokenRange
         })
     }
 
@@ -175,11 +216,46 @@ internal class FullTile(
     private fun cased(s: String) = if (skin.caps) s.uppercase(Locale.getDefault()) else s
 
     /** Where the name goes: the room across it in a tile of [w] by [h]. */
-    private fun nameRoom(w: Float, h: Float): Float = when {
-        skin.atomic -> if (meterBeside) w - 12f - meterW(w) - 8f else if (w >= 170f && kind != FullDash.Layout.SPEED) w - 24f - skin.width("${reading.widest} ${reading.unit}", 22f, skin.mono) - 8f else w - 16f
-        listed -> w - 8f - skin.width("HIGH", 13f, skin.mono) - 8f
-        else -> w - padLeft(h) - padRight(h)
+    private fun nameRoom(w: Float, h: Float): Float = (w - statsRoom()).let { room ->
+        when {
+            skin.atomic -> if (beside) w - 12f - meterW(w) - 8f else if (oneLine(room)) room - 24f - skin.width("${reading.widest} ${reading.unit}", 22f, skin.mono) - 8f else room - 16f
+            listed -> room - 8f - skin.width("HIGH", 13f, skin.mono) - 8f
+            else -> room - padLeft(h) - padRight(h)
+        }
     }
+
+    /** Atomic gauges: whether the name and the number share a line under the meter. */
+    private fun oneLine(w: Float) = w >= 170f && kind != FullDash.Layout.SPEED
+
+    // The lowest and highest, in a column of their own at the right.
+
+    private val statFace get() = if (skin.fieldUnit) skin.mono else skin.ui600
+    private val statSize by lazy { skin.fitSize(reading.briefWidest, STAT, statFace, STAT_MOST) }
+    /** The column's width: the widest number it may have to hold, or its words. */
+    private val statW by lazy { maxOf(skin.width(reading.briefWidest, statSize, statFace), skin.width("Max", STAT_NAME, skin.ui500)) }
+    /** The room it takes from the reading, with the gap beside it. While the readings are being chosen it isn't there. */
+    private fun statsRoom() = if (editing) 0f else statW + if (small) 9f else 11f
+
+    private fun stats(canvas: Canvas, right: Float, h: Float) {
+        val top = highest ?: return; val low = lowest ?: return
+        if (editing || unsupported) return
+        // Four lines, centred and close together, smaller in a low tile.
+        val k = minOf(1f, (h - 6f) / STAT_H)
+        val face = statFace; val names = if (skin.fieldUnit) skin.mono else skin.ui500
+        fun size(s: String) = skin.fitSize(s, statSize * k, face, STAT_MOST)
+        val nameInk = if (orange) block() else if (skin.fieldUnit) skin.dim else skin.muted
+        val ink = if (orange) block() else if (skin.fieldUnit) skin.ink else skin.fg
+        var y = h / 2f - STAT_H * k / 2f
+        for ((word, number) in listOf("Max" to top, "Min" to low)) {
+            skin.text(canvas, word, right, y + 9f * k, maxOf(11f, STAT_NAME * k), nameInk, names, Paint.Align.RIGHT)
+            skin.text(canvas, number, right, y + 22.5f * k, size(number), ink, face, Paint.Align.RIGHT)
+            y += 29f * k
+        }
+    }
+
+    /** The ink on Rally stage's orange block: another on it while it's red. */
+    private fun block() = if (skin.alarm) Color.WHITE else if (blockHot) onRed else onOrange
+    private var blockHot = false
 
     /** Smaller on a narrow phone, so the names still fit beside it. */
     private fun meterW(w: Float) = (w - 12f) * if (w < 165f) 0.3f else 0.38f
@@ -211,6 +287,24 @@ internal class FullTile(
         val v = value?.let { smooth.shown }
         val hot = !unsupported && v != null && reading.warn != null && v >= reading.warn
         val f = if (unsupported || v == null) 0f else ((v - reading.min) / (reading.max - reading.min)).coerceIn(0f, 1f)
+        paint(canvas, w, h, v, f, hot)
+        if (editing) { drawEdit(canvas, w, h); return moving }
+        if (!over || !flashes) return moving
+        // Over its limit: the same reading in white on red, fading in and out over it.
+        val level = AlarmFlash.level()
+        if (level > 0f) {
+            val normal = skin
+            canvas.saveLayerAlpha(-OUT - 2f, -2f, w + OUT + 2f, h + 2f, (level * 255f).roundToInt())
+            skin = alarm()
+            paint(canvas, w, h, v, f, hot)
+            skin = normal
+            canvas.restore()
+        }
+        return moving || AlarmFlash.moves
+    }
+
+    private fun paint(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
+        blockHot = hot
         canvas.save()
         if (editing && (!framed || roundGauge)) { // room inside the dashed outline
             canvas.translate(INSET, INSET)
@@ -226,6 +320,9 @@ internal class FullTile(
                     channel = Channels.forKey(reading.key, skin.s1), cells = reading.cells, decimals = reading.decimals,
                     // The whole width of its place, less a little on Rally stage's board.
                     nameRoom = (if (skin.layout == DashLayout.RALLY) size - 14f else w - 4f) * 200f / size, nameLeast = MIN_NAME * 200f / size,
+                    limit = if (editing || unsupported) null else limitAt,
+                    foot = if (editing) limit?.let { "Limit ${reading.text(it)}" } ?: "No limit" else if (unsupported || lowest == null) null else "\u2193$lowest  \u2191$highest",
+                    footLit = editing && limit != null,
                 ), (w - size) / 2f, (h - size) / 2f, size)
             }
             skin.atomic -> meterTile(canvas, w, h, v, f, hot)
@@ -233,8 +330,13 @@ internal class FullTile(
             else -> tile(canvas, w, h, v, f, hot)
         }
         canvas.restore()
-        if (editing) drawEdit(canvas, w, h)
-        return moving
+    }
+
+    /** "Limit 105 °C" or "No limit", while the readings are being chosen. */
+    private fun limitLine(canvas: Canvas, x: Float, y: Float, room: Float, align: Paint.Align) {
+        val face = if (skin.fieldUnit) skin.mono else skin.ui600
+        val ink = if (orange) block() else if (skin.fieldUnit) (if (limit != null) skin.ink else skin.dim) else if (limit != null) skin.accentText else skin.muted
+        skin.text(canvas, limitText, x, y, skin.fitSize(limitText, LIMIT_LINE, face, room), ink, face, align)
     }
 
     private fun drawEdit(canvas: Canvas, w: Float, h: Float) {
@@ -244,7 +346,7 @@ internal class FullTile(
         line.pathEffect = null
         fill.shader = null; fill.color = skin.accent
         // In the corner the name isn't in.
-        val x = if (!roundGauge && (atEnd || skin.atomic && meterBeside)) 14f else w - 14f
+        val x = if (!roundGauge && skin.atomic) 14f else w - 14f
         canvas.drawCircle(x, 14f, 11f, fill)
         pencil.setBounds((x - 7f).roundToInt(), 7, (x + 7f).roundToInt(), 21)
         pencil.draw(canvas)
@@ -254,6 +356,8 @@ internal class FullTile(
     private fun panel(canvas: Canvas, w: Float, h: Float, hot: Boolean) {
         fill.shader = null
         fun box(colour: Int, r: Float) { fill.color = colour; canvas.drawRoundRect(0f, 0f, w, h, r, r, fill) }
+        // Styles without a panel stand on one while they flash.
+        if (skin.alarm && !framed) { fill.color = skin.panel; canvas.drawRoundRect(-OUT, 0f, w + OUT / 2f, h, 4f, 4f, fill); return }
         fun edge(colour: Int, r: Float, t: Float) { line.color = colour; line.strokeWidth = t; canvas.drawRoundRect(t / 2, t / 2, w - t / 2, h - t / 2, r, r, line) }
         when (skin.layout) {
             DashLayout.LIVERY -> {
@@ -277,7 +381,7 @@ internal class FullTile(
                 fill.color = if (hot) skin.red else skin.s2; canvas.drawRect(0f, 0f, 34f, 2f, fill)
             }
             DashLayout.RETRO -> { box(skin.panel, 6f); edge(skin.outline, 6f, 1f) }
-            DashLayout.RALLY -> if (orange) box(if (hot) skin.red else skin.s1, 6f) else { box(skin.bg, 6f); edge(if (hot) skin.red else skin.s2, 6f, 3f) }
+            DashLayout.RALLY -> if (skin.alarm) box(skin.panel, 6f) else if (orange) box(if (hot) skin.red else skin.s1, 6f) else { box(skin.bg, 6f); edge(if (hot) skin.red else skin.s2, 6f, 3f) }
             DashLayout.HAIRLINE -> { fill.color = skin.outline; canvas.drawRect(0f, 0f, w, 1f, fill) }
             DashLayout.ATOMIC -> { box(skin.panel, 12f); edge(skin.outline, 12f, 2f) }
             else -> Unit
@@ -285,9 +389,21 @@ internal class FullTile(
     }
 
     /** The name, the number with its unit, and a level bar, one under the other. */
+    /** Whether the unit beside the number leaves it too little room in a tile of [w] by [h]. */
+    fun crowded(w: Float, h: Float): Boolean {
+        if (!small || roundGauge || listed || skin.atomic || skin.fieldUnit || skin.layout == DashLayout.RETRO) return false
+        val room = w - padLeft(h) - padRight(h) - statsRoom() - unitW(UNIT_SMALL, skin.ui500)
+        return skin.fitSize(reading.briefWidest, 40f, numberFace, room) < CROWDED
+    }
+
+    private val numberFace get() = if (skin.layout == DashLayout.COCKPIT) skin.ui500 else skin.numbers
+    private fun unitW(size: Float, face: android.graphics.Typeface) = if (unsupported || reading.unit.isEmpty()) 0f else skin.width(reading.unit, size, face) + 5f
+
     private fun tile(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
         panel(canvas, w, h, hot)
-        val left = padLeft(h); val right = w - padRight(h); val room = right - left
+        val edgeRight = w - padRight(h)
+        stats(canvas, edgeRight, h)
+        val left = padLeft(h); val right = edgeRight - statsRoom(); val room = right - left
         val retro = skin.layout == DashLayout.RETRO
         val want = when (skin.layout) {
             DashLayout.LIVERY -> minOf(h * 0.44f, w * 0.23f, 50f)
@@ -297,9 +413,9 @@ internal class FullTile(
             DashLayout.RALLY -> minOf(h * 0.44f, w * 0.22f, 50f)
             DashLayout.FIELD, DashLayout.FIELD2 -> if (kind == FullDash.Layout.SPEED) 30f else if (small) 26f else minOf(h * 0.42f, w * 0.26f, 46f)
             else -> minOf(h * 0.44f, w * 0.27f, 54f)
-        }
-        val barH = when (skin.layout) {
-            DashLayout.TELEMETRY, DashLayout.RALLY -> 0f
+        } * if (editing && h < 72f) 0.84f else 1f // room for the limit in a low tile
+        // While the readings are being chosen, the limit is written where the bar is.
+        val barH = if (editing) LIMIT_LINE * 0.86f else when (skin.layout) {
             DashLayout.HAIRLINE -> 2f
             DashLayout.CYBERPUNK, DashLayout.RETRO -> 7f
             DashLayout.FIELD, DashLayout.FIELD2 -> (h * 0.1f).coerceIn(7f, 11f)
@@ -309,27 +425,25 @@ internal class FullTile(
         // Three lines, centred. A line of lettering is as tall as its capitals plus a little air.
         // Retro digital's segments fill their whole height, so they need more.
         val nameH = nameSize * 1.12f; val numH = want * if (retro) 1.04f else 0.86f
-        val total = nameH + gap + numH + (if (barH > 0f) gap + barH + 1f else 0f)
+        val total = nameH + gap + numH + gap + barH + 1f
         val top = (h - total) / 2f
-        val face = if (skin.layout == DashLayout.COCKPIT) skin.ui500 else skin.numbers
-        val align = if (atEnd) Paint.Align.RIGHT else Paint.Align.LEFT
-        val edge = if (atEnd) right else left
-
-        val onBlock = if (hot) onRed else onOrange
+        val face = numberFace
+        val onBlock = block()
         val nameInk = if (orange) onBlock else skin.nameInk
         val flag = if (hot && skin.layout == DashLayout.FIELD) " HIGH" else ""
         val flagW = if (flag.isEmpty()) 0f else skin.width(flag, nameSize, skin.names)
         val nameY = top + nameH * 0.86f
-        drawName(canvas, edge - if (atEnd) flagW else 0f, nameY, room - flagW, nameInk, align)
+        drawName(canvas, left, nameY, room - flagW, nameInk)
         // On the amber screen the danger orange alone is too close to the normal ink to tell apart.
-        if (flag.isNotEmpty()) skin.text(canvas, flag, if (atEnd) right - flagW else left + minOf(room - flagW, skin.width(name(), nameSize, skin.names, spacing)), nameY, nameSize, skin.red, skin.names)
+        if (flag.isNotEmpty()) skin.text(canvas, flag, left + minOf(room - flagW, skin.width(name(), nameSize, skin.names, spacing)), nameY, nameSize, skin.red, skin.names)
 
         val numY = top + nameH + gap + numH * if (retro) 0.98f else 0.92f
         val ink = if (unsupported) (if (orange) onBlock else skin.muted) else if (orange) onBlock else if (hot) skin.hotInk else skin.numberInk
         val unitInk = if (orange) onBlock else if (hot && skin.fieldUnit) skin.red else skin.unitInk
         val unitFace = if (skin.fieldUnit) skin.mono else skin.ui500
-        val unitSize = if (skin.fieldUnit) maxOf(14f, want * 0.5f) else if (small) 12f else (h * 0.14f).coerceIn(12f, 15f)
-        val unitW = if (unsupported || reading.unit.isEmpty()) 0f else skin.width(reading.unit, unitSize, unitFace) + 5f
+        val unitSize = if (skin.fieldUnit) maxOf(14f, want * 0.5f) else if (small) UNIT_SMALL else (h * 0.14f).coerceIn(12f, 15f)
+        val low = unitLow && !editing
+        val unitW = if (low) 0f else unitW(unitSize, unitFace)
         if (retro) {
             if (unsupported) skin.text(canvas, "N/A", left, numY, want * 0.9f, skin.muted, skin.ui600)
             else {
@@ -340,15 +454,22 @@ internal class FullTile(
                 skin.text(canvas, reading.unit, left + nw + 5f, numY, unitSize, unitInk)
             }
         } else {
-            val s = if (unsupported) "N/A" else v?.let { reading.text(it) } ?: if (skin.fieldUnit) "--" else "—"
             var size = skin.fitSize(reading.widest, want, face, room - unitW)
+            // Too long to be read in this tile: in thousands.
+            val brief = size < LEAST && reading.briefWidest.length < reading.widest.length
+            if (brief) size = skin.fitSize(reading.briefWidest, want, face, room - unitW)
+            val s = if (unsupported) "N/A" else v?.let { if (brief) reading.brief(it) else reading.text(it) } ?: if (skin.fieldUnit) "--" else "—"
             size = skin.fitSize(s, size, face, room - unitW) // a number past the end of its scale
             val nw = skin.width(s, size, face)
-            val x = if (atEnd) right - nw - unitW else left
-            if (skin.fieldUnit && !unsupported) skin.glowText(canvas, s, x, numY, size, ink, face, Paint.Align.LEFT) else skin.text(canvas, s, x, numY, size, ink, face)
-            if (unitW > 0f) skin.text(canvas, reading.unit, x + nw + 5f, numY, unitSize, unitInk, unitFace)
+            if (skin.fieldUnit && !unsupported) skin.glowText(canvas, s, left, numY, size, ink, face, Paint.Align.LEFT) else skin.text(canvas, s, left, numY, size, ink, face)
+            if (unitW > 0f) skin.text(canvas, reading.unit, left + nw + 5f, numY, unitSize, unitInk, unitFace)
         }
-        if (barH > 0f) bar(canvas, left, right, top + total - barH, barH, f, hot)
+        if (editing) limitLine(canvas, left, top + total - 1f, room, Paint.Align.LEFT)
+        else {
+            val end = if (low) right - unitW(unitSize, unitFace) else right
+            bar(canvas, left, end, top + total - barH, barH, f, hot)
+            if (end < right) skin.text(canvas, reading.unit, right, top + total - barH / 2f + unitSize * 0.36f, unitSize, unitInk, unitFace, Paint.Align.RIGHT)
+        }
     }
 
     /** The level bar, in the style's own look. */
@@ -381,36 +502,57 @@ internal class FullTile(
             }
             else -> {
                 // Follows the lean of a livery's panel at its foot.
-                fill.color = skin.track; canvas.drawRect(l, y, r, y + barH, fill)
-                fill.color = if (hot) skin.red else skin.fg; canvas.drawRect(l, y, l + (r - l) * f, y + barH, fill)
+                fill.color = if (orange) ColorUtils.setAlphaComponent(block(), 70) else skin.track; canvas.drawRect(l, y, r, y + barH, fill)
+                fill.color = if (orange) block() else if (hot) skin.red else skin.fg; canvas.drawRect(l, y, l + (r - l) * f, y + barH, fill)
             }
         }
+        // The limit, as a line across the bar.
+        val at = limitAt?.takeIf { !unsupported } ?: return
+        val x = (l + (r - l) * at).coerceIn(l + 2f, r - 2f)
+        fill.color = if (orange && !skin.alarm) (if (hot) skin.red else skin.s1) else skin.under; canvas.drawRect(x - 3.5f, y - 4f, x + 3.5f, y + barH + 5.5f, fill)
+        fill.color = if (orange) block() else skin.red; canvas.drawRect(x - 2f, y - 3f, x + 2f, y + barH + 4.5f, fill)
     }
 
     /** Atomic gauges: a cream panel meter with the name and number under it, or beside it. */
-    private fun meterTile(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
-        panel(canvas, w, h, hot)
-        val s = if (unsupported) "N/A" else "${v?.let { reading.text(it) } ?: "--"} ${reading.unit}"
+    private fun meterTile(canvas: Canvas, full: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
+        panel(canvas, full, h, hot)
+        if (!beside) stats(canvas, full - 9f, h)
+        val w = if (beside) full else full - statsRoom()
+        val mark = if (editing || unsupported) null else limitAt
+        var s = if (unsupported) "N/A" else "${v?.let { reading.text(it) } ?: "--"} ${reading.unit}"
         val ink = if (unsupported) skin.muted else if (hot) skin.hotInk else skin.s1
         val needle = if (unsupported || v == null) null else f
         val warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) }
         val ends = skin.ends(reading.key, reading.min, reading.max)
         val pad = 6f
-        fun numberSize(want: Float, room: Float) = minOf(skin.fitSize("${reading.widest} ${reading.unit}", want, skin.mono, room), skin.fitSize(s, want, skin.mono, room))
-        if (meterBeside) {
-            val mr = pad + meterW(w)
-            skin.meter(canvas, pad, pad, mr, h - pad, ends, needle, warn, 14f)
+        fun numberSize(want: Float, room: Float): Float {
+            val whole = skin.fitSize("${reading.widest} ${reading.unit}", want, skin.mono, room)
+            if (whole >= LEAST || reading.briefWidest.length >= reading.widest.length) return minOf(whole, skin.fitSize(s, want, skin.mono, room))
+            // Too long to be read in this tile: in thousands.
+            if (v != null && !unsupported) s = "${reading.brief(v)} ${reading.unit}"
+            return minOf(skin.fitSize("${reading.briefWidest} ${reading.unit}", want, skin.mono, room), skin.fitSize(s, want, skin.mono, room))
+        }
+        if (beside) {
+            val mr = pad + meterW(full)
+            skin.meter(canvas, pad, pad, mr, h - pad, ends, needle, warn, 14f, mark)
             val x = mr + 8f; val room = w - pad - x
-            val size = numberSize(if (kind == FullDash.Layout.WALL) 24f else 20f, room)
-            val total = nameSize + 6f + size * 0.75f
+            // The name needs the whole width here, so the highest and lowest go beside the number, with arrows for words.
+            val sides = if (editing || unsupported) emptyList() else listOfNotNull(highest?.let { "\u2191$it" }, lowest?.let { "\u2193$it" })
+            val sideSize = minOf(12f, skin.fitSize("\u2191${reading.briefWidest}", 12f, skin.ui600, room * 0.45f))
+            val size = numberSize(if (kind == FullDash.Layout.WALL) 24f else 20f, if (editing) room else room - skin.width("\u2191${reading.briefWidest}", sideSize, skin.ui600) - 6f)
+            val more = if (editing) LIMIT_LINE + 4f else 0f
+            val total = nameSize + 6f + size * 0.75f + more
             val top = (h - total) / 2f
             drawName(canvas, x, top + nameSize * 0.85f, room, skin.muted)
-            skin.text(canvas, s, x, top + total, size, ink, skin.mono)
-        } else if (w >= 170f && kind != FullDash.Layout.SPEED) {
+            val under = top + nameSize + 6f; val tall = total - more - nameSize - 6f
+            skin.text(canvas, s, x, top + total - more, size, ink, skin.mono)
+            sides.forEachIndexed { i, t -> skin.text(canvas, t, w - pad - 2f, under + tall / 2f + (if (i == 0) -1f else 11.5f), sideSize, skin.fg, skin.ui600, Paint.Align.RIGHT) }
+            if (editing) limitLine(canvas, x, top + total, room, Paint.Align.LEFT)
+        } else if (oneLine(w)) {
             // Name on the left and number on the right of one line.
             val size = 24f
             val foot = 32f
-            skin.meter(canvas, pad, pad, w - pad, h - foot, ends, needle, warn)
+            skin.meter(canvas, pad, pad, w - pad, h - foot, ends, needle, warn, limit = mark)
             val numW = skin.width(s, size, skin.mono)
             val y = h - foot / 2f + 5f
             val room = w - 24f
@@ -419,33 +561,39 @@ internal class FullTile(
             drawName(canvas, 12f, y, room - skin.width(s, number, skin.mono) - 8f, skin.muted)
         } else {
             val foot = 42f
-            skin.meter(canvas, pad, pad, w - pad, h - foot, ends, needle, warn, 14f)
+            skin.meter(canvas, pad, pad, w - pad, h - foot, ends, needle, warn, 14f, mark)
             drawName(canvas, w / 2f, h - 26f, w - 16f, skin.muted, Paint.Align.CENTER)
-            skin.text(canvas, s, w / 2f, h - 8f, numberSize(20f, w - 16f), ink, skin.mono, Paint.Align.CENTER)
+            val size = numberSize(20f, w - 16f)
+            skin.text(canvas, s, w / 2f, h - 8f, size, ink, skin.mono, Paint.Align.CENTER)
         }
     }
 
     /** Field unit Mk II: name and status, then the level bar and the number, as in its readings list. */
     private fun listTile(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
-        val left = 4f; val right = w - 4f
+        panel(canvas, w, h, hot)
+        stats(canvas, w - 4f, h)
+        val left = 4f; val right = w - 4f - statsRoom()
         val ink = if (unsupported) skin.dim else if (hot) skin.red else skin.ink
         val want = if (small) 21f else minOf(h * 0.34f, 28f)
         val gap = minOf(9f, h * 0.08f)
         val total = nameSize * 0.8f + gap + want * 0.72f
         val top = (h - total) / 2f
         val nameY = top + nameSize * 0.8f; val numY = top + total
-        val status = if (unsupported || reading.warn == null || v == null) "" else if (hot) "HIGH" else "OK"
+        val status = if (unsupported || reading.warn == null || v == null) "" else if (hot || over) "HIGH" else "OK"
         val statusW = if (status.isEmpty()) 0f else skin.width(status, 13f, skin.mono) + 8f
         drawName(canvas, left, nameY, right - left - statusW, if (hot) skin.red else skin.ink)
         if (status.isNotEmpty() && !editing) skin.text(canvas, status, right, nameY, 13f, if (hot) skin.red else skin.dim, skin.mono, Paint.Align.RIGHT)
-        val s = if (unsupported) "N/A" else "${v?.let { reading.text(it) } ?: "--"} ${reading.unit}"
-        val wide = "${reading.widest} ${reading.unit}"
-        val size = minOf(skin.fitSize(wide, want, skin.mono, (right - left) * 0.7f), skin.fitSize(s, want, skin.mono, (right - left) * 0.7f))
+        val most = (right - left) * 0.7f
+        val brief = skin.fitSize("${reading.widest} ${reading.unit}", want, skin.mono, most) < LEAST && reading.briefWidest.length < reading.widest.length
+        val s = if (unsupported) "N/A" else "${v?.let { if (brief) reading.brief(it) else reading.text(it) } ?: "--"} ${reading.unit}"
+        val wide = "${if (brief) reading.briefWidest else reading.widest} ${reading.unit}"
+        val size = minOf(skin.fitSize(wide, want, skin.mono, most), skin.fitSize(s, want, skin.mono, most))
         skin.glowText(canvas, s, right, numY, size, ink, skin.mono, Paint.Align.RIGHT)
         val barH = (h * 0.1f).coerceIn(7f, 11f)
         // The bar keeps its length while the number changes width.
         val barEnd = right - maxOf(skin.width(wide, size, skin.mono), skin.width(s, size, skin.mono)) - 10f
-        if (barEnd > left + 24f) bar(canvas, left, barEnd, numY - want * 0.33f - barH / 2f, barH, f, hot)
+        if (editing) limitLine(canvas, left, numY, barEnd - left, Paint.Align.LEFT)
+        else if (barEnd > left + 24f) bar(canvas, left, barEnd, numY - want * 0.33f - barH / 2f, barH, f, hot)
     }
 
     private companion object {
@@ -453,7 +601,41 @@ internal class FullTile(
         const val MIN_NAME = 11f
         /** Room left inside the dashed outline where the style has no panel. */
         const val INSET = 7f
+        /** The lowest and highest: their size, their words' size, the most width they take, and how tall the four lines are. */
+        const val STAT = 16f
+        const val STAT_NAME = 12f
+        const val STAT_MOST = 46f
+        const val STAT_H = 54f
+        /** A reading's number is written in thousands before it gets smaller than this. */
+        const val LEAST = 15f
+        /** Below this the unit gives up its place beside the number. */
+        const val CROWDED = 20f
+        const val UNIT_SMALL = 12f
+        /** "Limit 105 °C". */
+        const val LIMIT_LINE = 13f
+        /** How far the flash's red reaches past the sides of a reading that has no panel. */
+        const val OUT = 8f
         val DASHES = DashPathEffect(floatArrayOf(7f, 5f), 0f)
+    }
+}
+
+/**
+ * The flash of a reading over its limit: a fade in and out every 0.8 seconds, so well under the three
+ * flashes a second that accessibility guidance allows. Every reading goes by the same clock, so
+ * several over at once flash together. With the phone's animations turned off it stays solid red.
+ */
+internal object AlarmFlash {
+    private const val PERIOD_MS = 800L
+
+    /** Whether it's fading, so it has to be drawn again for every frame. */
+    val moves: Boolean get() = ValueAnimator.areAnimatorsEnabled()
+
+    /** How much of the red shows [now], 0 to 1. */
+    fun level(now: Long = SystemClock.uptimeMillis()): Float {
+        if (!moves) return 1f
+        val t = (now % PERIOD_MS) / PERIOD_MS.toFloat()
+        val up = (minOf(t, 1f - t) / 0.45f).coerceAtMost(1f)
+        return up * up * (3f - 2f * up)
     }
 }
 

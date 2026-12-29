@@ -423,10 +423,26 @@ full_control() {
 full_result() {   # $1 what was checked, $2 0 when it worked
   if [ "$2" = 0 ] && alive; then log "full screen, $1: OK"; else log "full screen, $1: FAILED"; FAIL=1; shot "2x-full-failed-$(echo "$1" | tr -c 'a-z\n' '-')"; fi
 }
+full_tap() { local XY; XY=$(full_center "$1"); [ -n "$XY" ] && adb shell input tap $XY; sleep 1; }
+# While choosing readings: a limit on the first one (coolant, which the demo car has well above 50 °C). On with
+# the switch, off again from the number pad, then 50 typed: it flashes red. The limit is left on, so every
+# layout and style after this is seen with one reading over its limit.
+full_limits() {
+  local OK
+  full_tap fullTile; sleep 2; adb logcat -c; full_tap fullLimitSwitch; full_log "limit: 05 [0-9]"; OK=$?
+  shot 2f4-full-limit-on; full_result "a limit switched on" $OK
+  full_tap fullLimitNumber; shot 2f5-full-limit-pad
+  adb logcat -c; full_tap fullPadNone; full_log "limit: 05 none"; full_result "no limit from the number pad" $?
+  full_tap fullLimitSwitch; full_tap fullLimitNumber
+  adb logcat -c; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
+  full_log "limit: 05 50.0"; full_result "a limit typed" $?
+  full_log "over: 05"; full_result "over its limit" $?
+  shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
+}
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
 full_tour() {
-  local OK XY
+  local OK XY i
   full_open; full_result "opens upright, from beside Disconnect" $?
   sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
   XY=$(full_center fullView); set -- $XY
@@ -435,13 +451,15 @@ full_tour() {
   adb shell input tap ${1:-800} $(( ${2:-500} * 7 / 10 )); sleep 1; shot 2e-full-controls
   full_control fullCompass; sleep 1; shot 2e2-full-compass-hidden; full_control fullCompass
   # Choose readings: the first one, changed to one a little below the middle of the list (the list opens
-  # with the reading it has now about there), then Reset.
+  # with the reading it has now a third of the way down, under the limit), then Reset.
   full_control fullChoose; shot 2f-full-choosing
   XY=$(full_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
-  XY=$(full_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 270 )); full_log "readings:"; OK=$?
+  XY=$(full_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 340 )); full_log "readings:"; OK=$?
   sleep 2; shot 2f3-full-reading-changed; full_result "a reading changed" $OK
   XY=$(full_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
+  full_limits
   XY=$(full_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2
+  shot 2f9-full-over-limit
   # A new text size draws the screen again: it stays full screen. Seen at the largest size in ordinary settings.
   adb logcat -c; adb shell settings put system font_scale 1.3; full_log "open:" 25; full_result "still open when the screen is drawn again" $?
   sleep 3; shot 2g-full-large-text
@@ -449,9 +467,12 @@ full_tour() {
   # Out of the app and back.
   adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 4; shot 2g2-full-after-home
   [ -n "$(full_center fullView)" ]; full_result "still open after going Home" $?
-  adb logcat -c; full_control fullExit; full_log "closed"; full_result "Exit full screen" $?
+  # A busy, slow phone can miss the button in the few seconds it shows: a second try, then Back until it's closed.
+  adb logcat -c; OK=1; for i in 1 2; do full_control fullExit; full_log "closed" 10 && { OK=0; break; }; done
+  full_result "Exit full screen" $OK; [ $OK = 0 ] || full_close
   sleep 3; shot 2h-full-closed
-  W=$(wait_wide connectButton 200 20); [ "${W:-0}" -ge 200 ]; full_result "back on the Dashboard, upright$(waited)" $?
+  W=$(wait_wide connectButton 200 20); OK=1; [ "${W:-0}" -ge 200 ] && [ -z "$(view_center fullView)" ] && OK=0
+  full_result "back on the Dashboard, upright$(waited)" $OK
   # Leaves nothing open for the steps after this one.
   [ -z "$(view_center fullView)" ] || full_close
 }
@@ -621,7 +642,7 @@ diag_top() { tap_tab Diagnostics; sleep 2; for k in 1 2 3 4 5 6 7 8; do adb shel
 # Diagnostics keeps its settings and checks in sections that start closed. Open every one once
 # (the app remembers), so later steps find their rows by scrolling, then go back to the top.
 open_groups() {
-  GROUPS_OPEN=1; local opened=0
+  local opened=0
   for i in $(seq 1 30); do
     adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-groups.xml" 2>/dev/null
     local b=$(python3 - "$OUT/ui-groups.xml" <<'PY'
@@ -638,6 +659,8 @@ PY
     grep -q 'Help and feedback, expanded' "$OUT/ui-groups.xml" && break
     adb shell input swipe 540 1500 540 1000 300; sleep 1
   done
+  # Only done once they're really open: if something was in the way, the next step tries again.
+  grep -q 'Help and feedback, expanded' "$OUT/ui-groups.xml" && GROUPS_OPEN=1
   log "diagnostics sections: opened $opened"
   for k in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 540 700 540 2000 120; done; sleep 1
   # Each section lists its rows in alphabetical order (Your car stays first), and Alerts is under Deeper checks. Top section first: find_scrolled only scrolls down.

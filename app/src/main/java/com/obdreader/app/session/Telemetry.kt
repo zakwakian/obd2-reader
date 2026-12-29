@@ -415,6 +415,9 @@ object DriveScorer {
     /** The highest speed since the app connected (ignition-off pauses don't reset it), in km/h. */
     val topSpeed: StateFlow<Double?> = _topSpeed.asStateFlow()
 
+    /** The lowest and highest of every reading over the same time, for the full screen dashboard. */
+    val extremes = com.obdreader.app.obd.Extremes()
+
     private val _lastTrip = MutableStateFlow<com.obdreader.app.obd.TripSummary?>(null)
     /** The drive that just ended (when the connection closes), for the trip summary. */
     val lastTrip: StateFlow<com.obdreader.app.obd.TripSummary?> = _lastTrip.asStateFlow()
@@ -427,7 +430,7 @@ object DriveScorer {
     private var appContext: Context? = null
 
     private fun newTrip() {
-        score.reset(); latest.clear(); _topSpeed.value = null; publish(force = true)
+        score.reset(); latest.clear(); extremes.clear(); _topSpeed.value = null; publish(force = true)
         PhoneMotion.newDrive()
         tripStart = System.currentTimeMillis(); tripEnded = false; offSince = null
         // The car this drive is in: switching cars disconnects, and the drive ends a moment after the switch.
@@ -510,6 +513,7 @@ object DriveScorer {
         scope.launch {
             ObdSession.samples.collect { s ->
                 latest[s.key] = s.value
+                extremes.note(s.key, s.value)
                 // Speed drives the clock: every speed reading is one moment of the drive.
                 if (s.key == "0D") {
                     score.update(s.timeMs, s.value, latest["0C"], latest["11"], latest["04"], latest["05"], latest["5C"])

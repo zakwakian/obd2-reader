@@ -41,6 +41,8 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     /** Asked for the list when a reading is tapped. */
     var onPick: (slot: Int) -> Unit = {}
     var onChosen: (slot: Int, key: String) -> Unit = { _, _ -> }
+    /** A reading's limit was set, or turned off (null). In the units shown. */
+    var onLimit: (key: String, limit: Double?) -> Unit = { _, _ -> }
 
     private val fg = context.themeColor(R.attr.obdTextPrimary)
     private val muted = context.themeColor(R.attr.obdTextSecondary)
@@ -61,6 +63,9 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     private val shade = Shade(context)
     private val list = LinearLayout(context)
     private val listTitle = TextView(context)
+    private val limitBox = FullLimitBox(context)
+    private val limitPad = FullLimitPad(context)
+    private var limit: FullLimit? = null
     private val listScroll = ScrollView(context)
     private val listRows = LinearLayout(context)
     private val values = mutableMapOf<String, TextView>()
@@ -288,10 +293,25 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
         listTitle.setPadding(0, px(16f), 0, px(8f))
         if (Build.VERSION.SDK_INT >= 28) listTitle.isAccessibilityHeading = true
         list.addView(listTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        list.addView(limitBox, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(6f) })
+        limitBox.onChange = { v -> limit?.let { onLimit(it.reading.key, v) } }
+        limitBox.onType = { typeLimit(true) }
+        limitPad.onBack = { typeLimit(false) }
+        limitPad.onSave = { v -> limit?.let { it.value = v; onLimit(it.reading.key, v) }; typeLimit(false) }
         listRows.orientation = LinearLayout.VERTICAL
         listRows.setPadding(0, 0, 0, px(16f))
         listScroll.addView(listRows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         list.addView(listScroll, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        limitPad.visibility = GONE
+        list.addView(limitPad, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+    }
+
+    /** The number pad takes the list's place, or gives it back. */
+    private fun typeLimit(on: Boolean) {
+        val l = limit ?: return
+        if (on) limitPad.show(l) else limitBox.show(l)
+        limitPad.visibility = if (on) VISIBLE else GONE
+        listOf(listTitle, limitBox, listScroll).forEach { it.visibility = if (on) GONE else VISIBLE }
     }
 
     /** Keeps the bar's words, the buttons and the list clear of a camera cutout. */
@@ -302,8 +322,10 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     }
 
     /** Opens the list for one place, on the side away from it so the reading being changed stays in sight. */
-    fun openList(slot: Int, title: String, choices: List<Choice>) {
+    fun openList(slot: Int, title: String, limit: FullLimit, choices: List<Choice>) {
         listSlot = slot
+        this.limit = limit
+        typeLimit(false)
         listLeft = dash.kind.opensLeft(slot)
         list.layoutParams = (list.layoutParams as LayoutParams).apply { gravity = if (listLeft) Gravity.START else Gravity.END }
         placeSides()
@@ -351,7 +373,10 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
     val openSlot: Int? get() = listSlot
 
     /** What each reading in the open list says now. */
-    fun updateList(valueOf: (String) -> String) = values.forEach { (key, view) -> valueOf(key).let { if (view.text.toString() != it) view.text = it } }
+    fun updateList(valueOf: (String) -> String) {
+        values.forEach { (key, view) -> valueOf(key).let { if (view.text.toString() != it) view.text = it } }
+        if (limitPad.visibility == VISIBLE) limitPad.updateFacts() else limitBox.updateFacts()
+    }
 
     fun closeList() {
         if (listSlot == null) return
@@ -360,8 +385,9 @@ internal class FullScreenView(context: Context, dash: FullDashLayout) : FrameLay
         shade.visibility = GONE; list.visibility = GONE
     }
 
-    /** Back: closes the list, then ends choosing; false when there's only the dashboard left to close. */
+    /** Back: from the number pad to the list, closes the list, then ends choosing; false when there's only the dashboard left to close. */
     fun back(): Boolean = when {
+        listSlot != null && limitPad.visibility == VISIBLE -> { typeLimit(false); true }
         listSlot != null -> { closeList(); true }
         editing -> { edit(false); true }
         else -> false

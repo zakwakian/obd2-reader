@@ -30,7 +30,8 @@ class FullDashLayout(
 ) : ViewGroup(context) {
 
     private val skin = FullSkin(context)
-    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i).apply { id = R.id.fullTile } }
+    private val alarm by lazy { FullSkin(context, alarm = true) }
+    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i) { alarm }.apply { id = R.id.fullTile } }
     /** The readings shown, in their places. */
     val keys: List<String> = readings.map { it.key }
 
@@ -160,6 +161,15 @@ class FullDashLayout(
 
     fun setReading(key: String, value: Double?) = tiles.forEach { if (it.reading.key == key) it.setValue(value) }
     fun setUnsupported(key: String) = tiles.forEach { if (it.reading.key == key) it.setUnsupported() }
+    /** Above [limit] the reading flashes red. In the units shown; null for no limit. */
+    fun setLimit(key: String, limit: Double?) = tiles.forEach { if (it.reading.key == key) it.limit = limit?.toFloat() }
+    /** The lowest and highest the reading has been. */
+    fun setRange(key: String, low: Double?, high: Double?) = tiles.forEach { if (it.reading.key == key) it.setRange(low, high) }
+    /** The readings above their limits now. */
+    val over: Set<String> get() = tiles.filter { it.over }.map { it.reading.key }.toSet()
+    /** Whether they flash: not over made-up readings. */
+    var flashes = true
+        set(v) { field = v; tiles.forEach { it.flashes = v } }
     /** Another name for a reading for now, and a shorter one for tiles it doesn't fit. */
     fun setLabel(key: String, label: String?, tight: String? = null) = tiles.forEach { if (it.reading.key == key) { it.labelTight = tight; it.labelOverride = label } }
     fun setHeading(reading: HeadingTracker.Reading) = compass.set(reading)
@@ -235,6 +245,9 @@ class FullDashLayout(
         // One size of lettering for all the names, the size the longest needs.
         val size = tiles.minOfOrNull { it.nameFit(it.width / u, it.height / u) } ?: 12f
         tiles.forEach { it.nameSize = size }
+        // And the units all in the same place: under the numbers if any number needs their room.
+        val crowded = tiles.any { it.crowded(it.width / u, it.height / u) }
+        tiles.forEach { it.unitLow = crowded }
         invalidate()
     }
 

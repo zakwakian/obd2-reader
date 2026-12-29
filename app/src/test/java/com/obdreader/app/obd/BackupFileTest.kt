@@ -217,6 +217,9 @@ class BackupFileTest {
         assertNull(one(FullDash.PREF_LAYOUT, "graphs"))
         assertEquals(false, one(FullDash.PREF_COMPASS, false))
         assertNull(one(FullDash.PREF_COMPASS, "no"))
+        assertEquals("05:105.0,5C:130.0", one(FullLimits.PREF, "05:105.0,5C:130.0"))
+        assertEquals("only the limits that are ones", "05:105.0", one(FullLimits.PREF, "05:105.0,AT Z:1,0C:NaN"))
+        assertNull(one(FullLimits.PREF, "nothing"))
         assertEquals(true, one("group_car", true))
         assertNull(one("group_../x", true))
     }

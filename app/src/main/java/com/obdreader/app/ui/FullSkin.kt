@@ -26,25 +26,31 @@ import kotlin.math.sin
  *
  * Glows are drawn as soft outlines, never as blurred shadows: blurred shadows here once made an
  * emulator run out of memory while turning the screen (see [AtomicDashView]).
+ *
+ * [alarm] is the same style as a reading over its limit flashes: white on red, whatever its colours are.
  */
-internal class FullSkin(private val context: Context) {
+internal class FullSkin(private val context: Context, val alarm: Boolean = false) {
+
+    /** A colour of the theme's, or [red] for this skin's red version. */
+    private fun tone(attr: Int, red: Int = Color.WHITE): Int = if (alarm) red else context.themeColor(attr)
 
     val layout = context.dashLayout()
-    val bg = opaque(context.themeColor(R.attr.obdBg))
-    val panel = context.themeColor(R.attr.obdSurface)
-    val outline = context.themeColor(R.attr.obdOutline)
-    val fg = context.themeColor(R.attr.obdTextPrimary)
-    val muted = context.themeColor(R.attr.obdTextSecondary)
-    val track = context.themeColor(R.attr.obdTrack)
-    val red = context.themeColor(R.attr.obdDanger)
-    val redText = context.themeColor(R.attr.obdDangerText)
+    val bg = opaque(tone(R.attr.obdBg, DEEP))
+    val panel = tone(R.attr.obdSurface, DEEP)
+    val outline = tone(R.attr.obdOutline, VEIL)
+    val fg = tone(R.attr.obdTextPrimary)
+    val muted = tone(R.attr.obdTextSecondary)
+    val track = tone(R.attr.obdTrack, VEIL)
+    val red = tone(R.attr.obdDanger)
+    val redText = tone(R.attr.obdDangerText)
     val accent = context.themeColor(R.attr.obdAccent)
+    val accentText = context.themeColor(R.attr.obdAccentText)
     val onAccent = context.themeColor(R.attr.obdOnAccent)
-    val s1 = context.themeColor(R.attr.obdStripe1)
-    val s2 = context.themeColor(R.attr.obdStripe2)
-    val ring = context.themeColor(R.attr.obdRing)
-    val roundel = context.themeColor(R.attr.obdRoundel)
-    val roundelInk = context.themeColor(R.attr.obdRoundelInk)
+    val s1 = tone(R.attr.obdStripe1)
+    val s2 = tone(R.attr.obdStripe2)
+    val ring = tone(R.attr.obdRing)
+    val roundel = tone(R.attr.obdRoundel, DEEP)
+    val roundelInk = tone(R.attr.obdRoundelInk)
     val lit = context.themeBool(R.attr.obdGlow)
     val light = context.themeBool(R.attr.obdIsLight)
     val radius = context.themeDimen(R.attr.obdCardRadius) / context.resources.displayMetrics.density
@@ -53,15 +59,17 @@ internal class FullSkin(private val context: Context) {
     /** The wasteland layouts: their display's glass, ink, dim ink and unlit segments. */
     val fieldUnit = layout == DashLayout.FIELD || layout == DashLayout.FIELD2
     val atomic = layout == DashLayout.ATOMIC
-    val screen by lazy { context.themeColor(R.attr.obdScreen) }
-    val screenEdge by lazy { context.themeColor(R.attr.obdScreenEdge) }
-    val ink by lazy { context.themeColor(R.attr.obdScreenInk) }
-    val dim by lazy { context.themeColor(R.attr.obdScreenDim) }
-    val faint by lazy { context.themeColor(R.attr.obdScreenFaint) }
+    val screen by lazy { tone(R.attr.obdScreen, DEEP) }
+    val screenEdge by lazy { tone(R.attr.obdScreenEdge, DEEP) }
+    val ink by lazy { tone(R.attr.obdScreenInk) }
+    val dim by lazy { tone(R.attr.obdScreenDim) }
+    val faint by lazy { tone(R.attr.obdScreenFaint, VEIL) }
     val bezel by lazy { context.themeColor(R.attr.obdBezel) }
     val bezelLight by lazy { context.themeColor(R.attr.obdBezelLight) }
-    val face by lazy { context.themeColor(R.attr.obdFace) }
-    val faceInk by lazy { context.themeColor(R.attr.obdFaceInk) }
+    val face by lazy { tone(R.attr.obdFace, DEEP) }
+    val faceInk by lazy { tone(R.attr.obdFaceInk) }
+    /** What a limit's mark stands on beside the bar: the panel as it looks on the page. */
+    val under by lazy { if (fieldUnit) screen else if (layout == DashLayout.HAIRLINE) bg else ColorUtils.blendARGB(bg, opaque(panel), Color.alpha(panel) / 255f) }
 
     /** Names in capitals with open spacing, as the style's own readouts have them. */
     val caps = layout == DashLayout.CYBERPUNK || layout == DashLayout.RETRO || layout == DashLayout.RALLY || atomic || fieldUnit
@@ -94,15 +102,15 @@ internal class FullSkin(private val context: Context) {
     val nameInk = when {
         layout == DashLayout.CYBERPUNK -> s1
         layout == DashLayout.RALLY -> fg
-        layout == DashLayout.FIELD -> context.themeColor(R.attr.obdScreenDim)
-        layout == DashLayout.FIELD2 -> context.themeColor(R.attr.obdScreenInk)
+        layout == DashLayout.FIELD -> tone(R.attr.obdScreenDim)
+        layout == DashLayout.FIELD2 -> tone(R.attr.obdScreenInk)
         else -> muted
     }
-    val unitInk = if (fieldUnit) context.themeColor(R.attr.obdScreenInk) else muted
+    val unitInk = if (fieldUnit) tone(R.attr.obdScreenInk) else muted
     /** The style's own colour for a normal number, and for one past its warning level. */
     val numberInk = when {
         layout == DashLayout.RETRO || atomic -> s1
-        fieldUnit -> context.themeColor(R.attr.obdScreenInk)
+        fieldUnit -> tone(R.attr.obdScreenInk)
         else -> fg
     }
     val hotInk = if (fieldUnit) red else redText
@@ -240,12 +248,18 @@ internal class FullSkin(private val context: Context) {
         val nameRoom: Float = 196f, val nameLeast: Float = 11f,
         /** What to write where [label] doesn't fit. */
         val tight: String? = null,
+        /** The reading's limit along the scale (0 to 1), marked across it. */
+        val limit: Float? = null,
+        /** A small line under the number: the lowest and highest, or the limit while the readings are chosen ([footLit] when there is one). */
+        val foot: String? = null, val footLit: Boolean = false,
     )
 
     /** Draws [g] in the square of [size] whose top left corner is ([x], [y]). */
     fun gauge(canvas: Canvas, g: Gauge, x: Float, y: Float, size: Float) {
         canvas.save()
         canvas.translate(x, y); canvas.scale(size / 200f, size / 200f)
+        // Flashing red, a gauge without a disc of its own stands on one.
+        if (alarm && !atomic && layout != DashLayout.RALLY) { fill.shader = null; fill.color = DEEP; canvas.drawCircle(100f, 100f, 99f, fill) }
         when {
             atomic -> if (g.big) atomicDial(canvas, g) else atomicGauge(canvas, g)
             layout == DashLayout.FIELD -> fieldGauge(canvas, g)
@@ -253,6 +267,18 @@ internal class FullSkin(private val context: Context) {
             else -> arcGauge(canvas, g)
         }
         canvas.restore()
+    }
+
+    /** A limit's mark across a round scale, from [r0] to [r1], edged so it shows on the scale's own red. */
+    private fun limitMark(canvas: Canvas, cx: Float, cy: Float, r0: Float, r1: Float, deg: Float, edge: Int = bg, colour: Int = red) {
+        ray(canvas, cx, cy, r0, r1, deg, edge, 7.5f, Paint.Cap.BUTT)
+        ray(canvas, cx, cy, r0, r1, deg, colour, 4f, Paint.Cap.BUTT)
+    }
+
+    /** The small line under a gauge's number (see [Gauge.foot]). */
+    private fun foot(canvas: Canvas, g: Gauge, y: Float, colour: Int, lit: Int = accentText, face: Typeface = ui600, room: Float = 104f, size: Float = 15f) {
+        val s = g.foot ?: return
+        text(canvas, s, 100f, y, fitSize(s, size, face, room), if (g.footLit) lit else colour, face, Paint.Align.CENTER)
     }
 
     private fun arcGauge(canvas: Canvas, g: Gauge) {
@@ -364,6 +390,7 @@ internal class FullSkin(private val context: Context) {
                 unit(135f); label(if (big) 184f else 189f, if (big) 12f else 14f, muted)
             }
             DashLayout.RALLY -> {
+                val boardRed = if (alarm) Color.WHITE else ON_BOARD_RED
                 // The rev counter's black board, with its orange corners on the big dials.
                 val paper = roundelInk
                 val quiet = ColorUtils.blendARGB(paper, roundel, 0.2f)
@@ -381,9 +408,9 @@ internal class FullSkin(private val context: Context) {
                 canvas.restore()
                 band(83f, 0f, 1f, ColorUtils.blendARGB(roundel, paper, 0.14f), 15f)
                 if (fw < 1f) band(83f, fw, 1f, ColorUtils.blendARGB(roundel, red, 0.4f), 15f)
-                band(83f, 0f, f, if (g.hot) ON_BOARD_RED else s1, 15f)
-                if (big) marks(66f, 10.5f, quiet, ON_BOARD_RED)
-                digits(113f, base * (if (big && len == 3) 0.7f else 0.84f), paper, ON_BOARD_RED)
+                band(83f, 0f, f, if (g.hot) boardRed else s1, 15f)
+                if (big) marks(66f, 10.5f, quiet, boardRed)
+                digits(113f, base * (if (big && len == 3) 0.7f else 0.84f), paper, boardRed)
                 unit(134f, quiet); label(if (big) 182f else 186f, if (big) 13f else 14f, paper)
             }
             else -> { // Hairline
@@ -394,6 +421,9 @@ internal class FullSkin(private val context: Context) {
                 digits(if (big) 114f else 112f, base * 1.08f); unit(136f); label(if (big) 182f else 189f, if (big) 14f else 17f, muted)
             }
         }
+        val rally = layout == DashLayout.RALLY
+        g.limit?.let { limitMark(canvas, c, c, if (rally) 73f else 76f, if (rally) 96f else 99f, at(it), if (rally) roundel else bg, if (rally && !alarm) ON_BOARD_RED else red) }
+        foot(canvas, g, 159f, if (rally) roundelInk else fg, if (rally) s1 else accentText)
     }
 
     private fun opaqueTrack() = ColorUtils.blendARGB(bg, opaque(track), Color.alpha(track) / 255f)
@@ -481,7 +511,7 @@ internal class FullSkin(private val context: Context) {
         if (fw < 1f) arc(canvas, cx, cy, 71f, -130f + 260f * fw, 130f, ColorUtils.setAlphaComponent(red, 190), 6f)
         for (i in 0..20) ray(canvas, cx, cy, 74f, if (i % 5 == 0) 61f else 67f, -130f + 13f * i, faceInk, if (i % 5 == 0) 2.6f else 1.3f)
         val s = if (g.none) "N/A" else g.text ?: "--"
-        text(canvas, s, cx, 143f, if (s.length > 4) 30f else 34f, if (g.hot) FACE_RED else faceInk, mono, Paint.Align.CENTER)
+        text(canvas, s, cx, 143f, if (s.length > 4) 30f else 34f, if (g.hot && !alarm) FACE_RED else faceInk, mono, Paint.Align.CENTER)
         if (!g.none) text(canvas, g.unit, cx, 158f, 14f, ColorUtils.blendARGB(faceInk, face, 0.3f), mono, Paint.Align.CENTER)
         // Not reported: no needle, so it never seems to point at a value.
         if (!g.none && g.text != null) {
@@ -492,6 +522,8 @@ internal class FullSkin(private val context: Context) {
         }
         fill.color = faceInk; canvas.drawCircle(cx, cy, 8f, fill)
         fill.color = face; canvas.drawCircle(cx, cy, 3f, fill)
+        g.limit?.let { limitMark(canvas, cx, cy, 66f, 86f, -130f + 260f * it, face) }
+        foot(canvas, g, 72f, faceInk, faceInk, room = 92f)
         name(canvas, g, 194f, 15.5f, muted, round, 0.08f)
     }
 
@@ -501,14 +533,17 @@ internal class FullSkin(private val context: Context) {
         val s = cased(g.label).let { long -> g.tight?.takeIf { width(long, g.nameLeast, face) > g.nameRoom }?.let { cased(it) } ?: long }
         val space = if (width(s, g.nameLeast, face, spacing) > g.nameRoom) 0f else spacing
         val fit = maxOf(g.nameLeast, fitSize(s, size, face, g.nameRoom, space))
-        text(canvas, fitted(s, fit, face, space, g.nameRoom), 100f, y, fit, colour, face, Paint.Align.CENTER, space)
+        val words = fitted(s, fit, face, space, g.nameRoom)
+        // White lettering wider than the red disc stands on red of its own.
+        if (alarm && !atomic) width(words, fit, face, space).takeIf { it > 80f }?.let { w -> panelRect(canvas, 100f - w / 2f - 6f, y - fit, 100f + w / 2f + 6f, y + fit * 0.35f, 6f, DEEP) }
+        text(canvas, words, 100f, y, fit, colour, face, Paint.Align.CENTER, space)
     }
 
     /**
      * One of Race telemetry's bright channel colours, darkened on the light look until it shows on the
      * page and its panels, as on the normal Dashboard (MainActivity.onPanels).
      */
-    fun onPanel(colour: Int): Int = if (!light) colour else onPanels.getOrPut(colour) {
+    fun onPanel(colour: Int): Int = if (alarm) Color.WHITE else if (!light) colour else onPanels.getOrPut(colour) {
         com.obdreader.app.obd.Contrast.darkenTo(colour, intArrayOf(context.themeColor(R.attr.obdBg), panel, context.themeColor(R.attr.obdSurfaceHigh)))
     }
     private val onPanels = mutableMapOf<Int, Int>()
@@ -517,7 +552,9 @@ internal class FullSkin(private val context: Context) {
      * A cream panel meter's face in the given box: the scale, its ends ([ends]) and the needle at
      * [f], or no needle when it's null.
      */
-    fun meter(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, ends: Pair<String, String>, f: Float?, warn: Float?, letter: Float = 10f) {
+    fun meter(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, ends: Pair<String, String>, f: Float?, warn: Float?, letter: Float = 10f, limit: Float? = null) {
+        // The meter itself stays cream while its tile flashes, so its needle can still be read.
+        val face = context.themeColor(R.attr.obdFace); val faceInk = context.themeColor(R.attr.obdFaceInk); val red = context.themeColor(R.attr.obdDanger)
         fill.color = Color.BLACK
         fill.shader = LinearGradient(0f, t, 0f, b, face, ColorUtils.blendARGB(face, FACE_SHADE, 0.35f), Shader.TileMode.CLAMP)
         canvas.drawRoundRect(l, t, r, b, 8f, 8f, fill)
@@ -527,6 +564,7 @@ internal class FullSkin(private val context: Context) {
         canvas.translate((l + r) / 2f - 50f * k, (t + b) / 2f - 29f * k); canvas.scale(k, k)
         if (warn != null && warn < 1f) arc(canvas, 50f, 52f, 42.5f, -50f + 100f * warn, 50f, ColorUtils.setAlphaComponent(red, 190), 3f)
         for (i in 0..10) ray(canvas, 50f, 52f, 40f, if (i % 5 == 0) 32f else 36f, -50f + i * 10f, faceInk, if (i % 5 == 0) 1.8f else 1f)
+        if (limit != null) limitMark(canvas, 50f, 52f, 33f, 48f, -50f + 100f * limit, face, red)
         text(canvas, ends.first, 6f, 54f, letter, faceInk, round)
         text(canvas, ends.second, 94f, 54f, letter, faceInk, round, Paint.Align.RIGHT)
         if (f != null) ray(canvas, 50f, 52f, 0f, 38f, -50f + 100f * f, red, 2f)
@@ -597,6 +635,8 @@ internal class FullSkin(private val context: Context) {
             glowText(canvas, s, 100f, 107f, fitSize(s, if (s.length > 4) 42f else 50f, mono, 124f), c, mono, Paint.Align.CENTER)
             // On the amber screen red alone is close to the normal ink, so a hot reading says so too.
             if (!g.none) text(canvas, if (g.hot) "${g.unit} HIGH" else g.unit, 100f, 131f, 18f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
+            g.limit?.let { limitMark(canvas, 100f, 92f, 71f, 93f, -135f + 270f * it, screen) }
+            foot(canvas, g, 158f, ink, ink, mono)
             name(canvas, g, 188f, 18f, ink, mono, 0.04f)
         }
     }
@@ -652,9 +692,11 @@ internal class FullSkin(private val context: Context) {
             text(canvas, if (g.rev) "ENGINE" else "SPEED", 100f, 191f, 13f, ink, mono, Paint.Align.CENTER, 0.14f)
         } else {
             needleDial(canvas, 100f, 92f, 88f, f, 20, 5, null, 0f, null, fw, true, g.hot)
-            glowText(canvas, s, 100f, 146f, fitSize(s, if (s.length > 4) 38f else 42f, mono, 120f), c, mono, Paint.Align.CENTER)
-            if (!g.none) text(canvas, g.unit, 100f, 165f, 17f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
-            name(canvas, g, 190f, 18f, ink, mono, 0.04f)
+            glowText(canvas, s, 100f, 137f, fitSize(s, if (s.length > 4) 34f else 38f, mono, 120f), c, mono, Paint.Align.CENTER)
+            if (!g.none) text(canvas, g.unit, 100f, 153f, 15f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
+            g.limit?.let { limitMark(canvas, 100f, 92f, 70f, 91f, -120f + 240f * it, screen) }
+            foot(canvas, g, 171f, ink, ink, mono)
+            name(canvas, g, 191f, 18f, ink, mono, 0.04f)
         }
     }
 
@@ -851,6 +893,10 @@ internal class FullSkin(private val context: Context) {
     }
 
     companion object {
+        /** The red a reading over its limit flashes: white on it is about 6 to 1, on every style. */
+        val DEEP = 0xFFC4161C.toInt()
+        /** White, see-through: the empty part of a scale on that red. */
+        private const val VEIL = 0x4DFFFFFF
         val NIXIE = 0xFFFFC48A.toInt()
         private val LIME = 0xFFB9E86A.toInt()
         private val TUBE = 0xFF3A2A1C.toInt()
