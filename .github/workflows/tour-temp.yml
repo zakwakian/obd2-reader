@@ -103,7 +103,7 @@ jobs:
           }
           # The fade itself, with the phone's animations on, in Rally stage by day and night too.
           adb shell settings put global animator_duration_scale 1; sleep 2
-          for STYLE in "Rally stage" "Rally stage night" "Asphalt"; do
+          for STYLE in "Hairline day" "Rally stage" "Rally stage night" "Asphalt"; do
             SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z')
             disconnect_app; close_trip || true
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
@@ -163,6 +163,7 @@ jobs:
 
   # The full tour, as after a release.
   tour:
+    if: false   # running since 07:41 UTC on the same app code (1d81d84)
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 315
