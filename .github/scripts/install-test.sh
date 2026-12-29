@@ -404,8 +404,8 @@ full_open() {   # taps Full screen on the Dashboard; again if a busy, slow phone
 }
 # view_center, tried for longer: listing the views of a moving screen can fail on a slow phone.
 full_center() { local XY i; for i in 1 2 3; do XY=$(view_center "$1"); [ -n "$XY" ] && break; sleep 3; done; echo "$XY"; }
-# Back until it's closed: once from the dashboard, more if a list or choosing was open.
-full_close() { for i in 1 2 3; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
+# Back until it's closed: once from the dashboard, up to four times if choosing, a list or the number pad was open.
+full_close() { for i in 1 2 3 4 5; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
 # Taps one of its controls. They show for four seconds after a tap, less than a slow phone takes to
 # list its views, so their place is read first (kept while they're hidden) and they're shown again.
 full_control() {
@@ -435,7 +435,7 @@ full_limits() {
   adb logcat -c; full_tap fullPadNone; full_log "limit: 05 none"; full_result "no limit from the number pad" $?
   full_tap fullLimitSwitch; full_tap fullLimitNumber
   adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
-  full_log "limit: 05 65.5"; full_result "a limit typed" $?
+  full_log "limit: 05 150"; full_result "a limit typed" $?
   full_log "over: 05"; full_result "over its limit" $?
   shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
 }
