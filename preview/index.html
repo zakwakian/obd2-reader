@@ -1219,6 +1219,14 @@ h1 { font-size: 30px; margin: 0; letter-spacing: -.01em; }
 #fs .alm .tick { background: #fff !important; box-shadow: 0 0 0 1.5px var(--deep); }
 #fs .alm svg.rg text { fill: #fff !important; filter: none !important; } #fs .alm svg.rg .disc { fill: var(--deep); } .phone[data-layout="atomic"] #fs .alm svg.rg .disc { fill: none; }
 #fs .alm svg.rg text[fill="var(--track)"] { opacity: .18; }
+/* light looks: only the red fades, the letters change at once where white reads well on it */
+#fs.lt { --from: var(--panel); --mix: color-mix(in srgb, var(--deep) calc(var(--fl) * 100%), var(--from)); } .phone:is([data-layout="rally"], [data-layout="hairline"]) #fs.lt { --from: var(--base); }
+#fs.lt:not(.edit) .ft.over:not(.rd) > .in, #fs.lt .ft:not(.rd) > .alm:not(.rd) > .in { background: var(--mix) !important; }
+#fs.lt .alm { opacity: clamp(0, (var(--fl) - .6) * 1000, 1); }
+.phone:not([data-layout="rally"]) #fs.lt:not(.edit) .ft.over.rd > .in svg.rg { background: radial-gradient(circle closest-side, var(--mix) 99%, transparent); }
+.phone:not([data-layout="rally"]) #fs.lt:not(.edit) .ft.over.rd > .in svg.rg [r="98"] { fill: var(--mix); }
+.phone:not([data-layout="rally"]) #fs.lt .alm.rd svg.rg .disc, .phone:not([data-layout="rally"]) #fs.lt .rd > .alm svg.rg .disc { fill: var(--mix); }
+.phone[data-layout="rally"] #fs.lt .rd > .alm { opacity: var(--fl); }
 /* a column of their own at the right */
 .ft { --mr: 14px; } .phone[data-layout="livery"] .ft { --mr: 16px; } .phone[data-layout="hairline"] .ft { --mr: 2px; } .phone[data-layout^="field"] .ft { --mr: 4px; } .phone[data-layout="atomic"] .ft { --mr: 9px; }
 .ft .mxl { position: absolute; right: var(--mr); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-align: right; }
@@ -5901,7 +5909,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     }
     /* From the number pad, back goes to the list */
     const back = () => { if (!pick().querySelector(".lp")) return false; redo(); return true; };
-    const flash = () => fs.classList.toggle("alarm", !fs.classList.contains("edit") && !!fs.querySelector(".ft.over"));
+    const light = () => parseInt(getComputedStyle(fs).getPropertyValue("--base").trim().slice(1, 3), 16) > 128;
+    const flash = () => { fs.classList.toggle("lt", light()); fs.classList.toggle("alarm", !fs.classList.contains("edit") && !!fs.querySelector(".ft.over")); };
     return { ALARM, brief, load, clear, tile, round, editor, live: live2, click, back, flash };
   })();
 
