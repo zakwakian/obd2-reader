@@ -61,6 +61,9 @@ jobs:
             sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2; tap_tab Dashboard; sleep 2; scroll_top
           fi
           [ "$API" = 35 ] && { adb shell wm density 480; sleep 3; }
+          # Opened sideways, from the title row: upright on a short screen its button is below the part that shows.
+          side_open() { adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; full_open; }
+          upright() { adb shell settings put system user_rotation 0; sleep 4; }
           STYLES="Pit lane|Race telemetry|Digital cockpit|Cyberpunk|Retro digital day|Rally stage|Hairline day|Atomic gauges|Field unit|Field unit Mk II|Asphalt"
           [ "$API" = 29 ] && STYLES="Hairline day|Asphalt"
           while IFS= read -r STYLE <&3; do
@@ -68,11 +71,12 @@ jobs:
             disconnect_app; close_trip || true
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
             sleep 4; connect_demo; scroll_top; sleep 6
-            if full_open; then
+            if side_open; then
               sleep 14; shot "6f-$SLUG-full"
               full_control fullChoose; shot "6g-$SLUG-choosing"; full_tap fullTile; sleep 2; shot "6h-$SLUG-list"; full_tap fullLimitNumber; shot "6i-$SLUG-pad"
               full_close || log "style $STYLE: FAILED (full screen didn't close)"
             else log "style $STYLE: FAILED (full screen didn't open)"; fi
+            upright
           done 3< <(echo "$STYLES" | tr '|' '\n')
           # The number pad of the third reading (battery or boost: a point, a minus).
           nth() { app_views "$OUT/views.txt"; python3 -c '
@@ -88,13 +92,14 @@ jobs:
           n = int(sys.argv[2])
           if len(hits) > n: print(*hits[n])' "$OUT/views.txt" "$1"; }
           pictures() {   # $1 name: full screen, choosing, the list and pads of the first and another reading
-            if full_open; then
+            if side_open; then
               sleep 14; shot "6k-$1-full"; full_control fullChoose; shot "6k-$1-choosing"
               full_tap fullTile; sleep 2; shot "6k-$1-list"; full_tap fullLimitNumber; shot "6k-$1-pad"
               adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
               XY=$(nth $2); [ -n "$XY" ] && adb shell input tap $XY; sleep 2; full_tap fullLimitSwitch; shot "6k-$1-list$2"; full_tap fullLimitNumber; shot "6k-$1-pad$2"
               full_close || log "pictures $1: FAILED (full screen didn't close)"
             else log "pictures $1: FAILED (full screen didn't open)"; fi
+            upright
           }
           # The fade itself, with the phone's animations on, in Rally stage by day and night too.
           adb shell settings put global animator_duration_scale 1; sleep 2
@@ -103,7 +108,8 @@ jobs:
             disconnect_app; close_trip || true
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
             sleep 4; connect_demo; scroll_top; sleep 6
-            if full_open; then sleep 14; for n in 1 2 3 4 5 6 7 8; do shot "6j-$SLUG-$n"; done; full_close; fi
+            if side_open; then sleep 14; for n in 1 2 3 4 5 6 7 8; do shot "6j-$SLUG-$n"; done; full_close; else log "fade $STYLE: FAILED (full screen didn't open)"; fi
+            upright
           done
           adb shell settings put global animator_duration_scale 0
           N=2; [ "$API" = 33 ] && N=6; [ "$API" = 36 ] && N=3   # battery; boost in the layouts that show it there
@@ -157,6 +163,7 @@ jobs:
 
   # The full tour, as after a release.
   tour:
+    if: false   # running since 06:20 UTC on the same app code (d910343)
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 315
