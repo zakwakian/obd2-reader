@@ -30,7 +30,8 @@ class FullDashLayout(
 ) : ViewGroup(context) {
 
     private val skin = FullSkin(context)
-    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i).apply { id = R.id.fullTile } }
+    private val alarm by lazy { FullSkin(context, alarm = true) }
+    private val tiles = readings.mapIndexed { i, r -> FullTile(context, skin, r, kind, i) { alarm }.apply { id = R.id.fullTile } }
     /** The readings shown, in their places. */
     val keys: List<String> = readings.map { it.key }
 
@@ -99,6 +100,7 @@ class FullDashLayout(
                 t.isClickable = v; t.isFocusable = v
             }
             applyAlpha()
+            sizes()
         }
     var onPick: ((Int) -> Unit)? = null
 
@@ -160,6 +162,15 @@ class FullDashLayout(
 
     fun setReading(key: String, value: Double?) = tiles.forEach { if (it.reading.key == key) it.setValue(value) }
     fun setUnsupported(key: String) = tiles.forEach { if (it.reading.key == key) it.setUnsupported() }
+    /** Above [limit] the reading flashes red. In the units shown; null for no limit. */
+    fun setLimit(key: String, limit: Double?) = tiles.forEach { if (it.reading.key == key) it.limit = limit?.toFloat() }
+    /** The lowest and highest the reading has been. */
+    fun setRange(key: String, low: Double?, high: Double?) = tiles.forEach { if (it.reading.key == key) it.setRange(low, high) }
+    /** The readings above their limits now. */
+    val over: Set<String> get() = tiles.filter { it.over }.map { it.reading.key }.toSet()
+    /** Whether they flash: not over made-up readings. */
+    var flashes = true
+        set(v) { field = v; tiles.forEach { it.flashes = v } }
     /** Another name for a reading for now, and a shorter one for tiles it doesn't fit. */
     fun setLabel(key: String, label: String?, tight: String? = null) = tiles.forEach { if (it.reading.key == key) { it.labelTight = tight; it.labelOverride = label } }
     fun setHeading(reading: HeadingTracker.Reading) = compass.set(reading)
@@ -232,11 +243,36 @@ class FullDashLayout(
         val top = content.top + 22f + if (field) 8f else 10f
         val bottom = content.bottom
         if (tall) layoutTall(left, top, right, bottom) else layoutWide(left, top, right, bottom)
+        sizes()
+        invalidate()
+    }
+
+    /** What the tiles have in common, so they look alike. */
+    private fun sizes() {
+        if (tiles.any { it.width == 0 }) return
+        // Where the lowest and highest go: under the reading, if any tile is too narrow for them beside it.
+        tiles.forEach { it.statsUnder = false; it.nameSize = 12f }
+        placeUnits()
+        val narrow = tiles.any { it.narrow(it.width / u, it.height / u) }
+        tiles.forEach { it.statsUnder = narrow }
         // One size of lettering for all the names, the size the longest needs.
         val size = tiles.minOfOrNull { it.nameFit(it.width / u, it.height / u) } ?: 12f
         tiles.forEach { it.nameSize = size }
-        invalidate()
+        placeUnits()
+        // And one size for the numbers. One that needs to be very small doesn't hold the others back.
+        val fits = tiles.mapNotNull { it.numberFit(it.width / u, it.height / u) }
+        val most = fits.filter { (fit, least) -> fit >= least }.minOfOrNull { it.first } ?: 99f
+        tiles.forEach { it.numberMost = most }
     }
+
+    /** The units all in the same place: under the numbers if any number needs their room. */
+    private fun placeUnits() {
+        val crowded = tiles.any { it.crowded(it.width / u, it.height / u) }
+        tiles.forEach { it.unitLow = crowded }
+    }
+
+    /** Between columns of readings: more where the style draws no panels, so a red one keeps clear of the next. */
+    private val apart get() = if (skin.fieldUnit) 26f else if (skin.layout == DashLayout.HAIRLINE) 22f else GAP
 
     private fun layoutWide(l: Float, t: Float, r: Float, b: Float) {
         val w = r - l
@@ -251,13 +287,13 @@ class FullDashLayout(
             FullDash.Layout.WALL -> {
                 val gap = 18f; val hero = (w - gap) / 2.08f
                 hero(l, t, l + hero, b)
-                grid(tiles, l + hero + gap, t, r, b, 2, if (skin.fieldUnit) 26f else if (skin.layout == DashLayout.HAIRLINE) 22f else GAP)
+                grid(tiles, l + hero + gap, t, r, b, 2, apart)
             }
             FullDash.Layout.SPEED -> {
                 val row = (b - t - 16f) / 3.54f
                 put(parts[0], l, t, r, t + row * 0.82f)
                 put(parts[1], l, t + row * 0.82f + 8f, r, b - row - 8f)
-                grid(tiles, l, b - row, r, b, tiles.size)
+                grid(tiles, l, b - row, r, b, tiles.size, apart)
             }
             FullDash.Layout.ROUND -> {
                 val gap = 14f; val side = (w - 2 * gap) / 3.9f
@@ -282,16 +318,16 @@ class FullDashLayout(
             FullDash.Layout.SPEED -> {
                 put(parts[0], l, t, r, t + h * 0.14f)
                 put(parts[1], l, t + h * 0.17f, r, t + h * 0.4f)
-                grid(tiles, l, t + h * 0.43f, r, b, 2)
+                grid(tiles, l, t + h * 0.43f, r, b, 2, apart)
             }
             FullDash.Layout.TWIN -> {
                 val dial = minOf((r - l - 12f) / 2f, h * 0.5f)
                 dial(parts[0], l, t, l + dial, t + dial); dial(parts[1], r - dial, t, r, t + dial)
-                grid(tiles, l, t + dial + 12f, r, b, 2)
+                grid(tiles, l, t + dial + 12f, r, b, 2, apart)
             }
             else -> {
                 hero(l, t, r, t + h * 0.46f)
-                grid(tiles, l, t + h * 0.46f + 12f, r, b, 2)
+                grid(tiles, l, t + h * 0.46f + 12f, r, b, 2, apart)
             }
         }
     }
@@ -310,10 +346,12 @@ class FullDashLayout(
     private fun grid(list: List<FullTile>, l: Float, t: Float, r: Float, b: Float, columns: Int, columnGap: Float = GAP) {
         val rows = (list.size + columns - 1) / columns
         val w = (r - l - columnGap * (columns - 1)) / columns
+        // In a low window the rows stand closer together.
+        val rowGap = if ((b - t - GAP * (rows - 1)) / rows < 62f) 6f else GAP
         // Upright there's more height than a reading needs.
-        val h = ((b - t - GAP * (rows - 1)) / rows).let { if (tall && kind != FullDash.Layout.ROUND) minOf(it, 120f) else it }
+        val h = ((b - t - rowGap * (rows - 1)) / rows).let { if (tall && kind != FullDash.Layout.ROUND) minOf(it, 120f) else it }
         list.forEachIndexed { i, v ->
-            val x = l + (i % columns) * (w + columnGap); val y = t + (i / columns) * (h + GAP)
+            val x = l + (i % columns) * (w + columnGap); val y = t + (i / columns) * (h + rowGap)
             put(v, x, y, x + w, y + h)
         }
     }

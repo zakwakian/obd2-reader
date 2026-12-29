@@ -2,6 +2,12 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.7 (29 December 2026)
+- **Limits on the full screen dashboard.** Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.
+- **Lowest and highest.** Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.
+- **Each car has its own limits.** A limit belongs to the reading, so it's the same in all five layouts, and it follows the units you choose. Backups include them.
+- **Easier to read.** In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, very long numbers such as fuel rail pressure are written in thousands, and all the numbers in a layout are the same size. On narrow phones the lowest and highest move to a line under the reading.
+
 ## 2.6 (27 December 2026)
 - **The Dashboard, full screen.** Tap Full screen, beside Disconnect or at the top when the phone is sideways, and the dash in your style fills the whole screen, with up to eight more readings around it. Connect and Disconnect stay on the normal Dashboard. Tap the screen for its controls, and swipe back to close it.
 - **Five layouts, for every style.** Dial in the middle, Wall of readings, One big speed, Round gauges and Twin dials. Choose one under Diagnostics → Display and readings → Full screen layout, where a moving preview shows it in your style before you open it.
@@ -309,7 +315,7 @@ Every change to OBD2 Reader, newest first. Each GitHub release shows the entry f
 
 ## 1.21.0 (27 October 2026)
 - **The widget comes in four sizes.** Resize it on your home screen to 4 × 2 (all three readings with their notes, and the button), 4 × 1 (the three readings in a row with the button), 2 × 2 (the three readings one per line, with the button) or 2 × 1 (the main reading, which is speed while connected and the battery otherwise, with the status). It changes layout to suit as you resize it.
-- **The rev dial fits your engine.** The dial now ends just above your engine's redline, rounded up to the next thousand, instead of at 8,000 for almost every car: 7,000 for a 6,500 rpm engine like the Mazda Tribute's 2.3, 10,000 for an S2000 or RX-8, 4,000 for a big diesel. An engine typed by hand is matched by its size ("2.3" is the 2.3 I4), and with no engine chosen the dial uses the highest redline of that model's engines that year. The same scale is used on every style, in Android Auto, on drive cards and on video overlays. Diagnostics → Your car says which redline is being used.
+- **The rev dial fits your engine.** The dial now ends just above your engine's redline, rounded up to the next thousand, instead of at 8,000 for almost every car: 7,000 for a 6,500 rpm engine like the Nissan X-Trail's 2.5, 10,000 for an S2000 or RX-8, 4,000 for a big diesel. An engine typed by hand is matched by its size ("2.3" is the 2.3 I4), and with no engine chosen the dial uses the highest redline of that model's engines that year. The same scale is used on every style, in Android Auto, on drive cards and on video overlays. Diagnostics → Your car says which redline is being used.
 - Fixed: the widget's background was white on some phones (including Samsung's One UI), so its light text was hard to read. It now takes your style's colours as intended, dark for the dark styles.
 - Fixed: the small icon in the status bar and on notifications was still the old gauge. It's now the Spark plug from the app icon, on every notification: the connection, driving alerts and app updates.
 
@@ -506,7 +512,7 @@ Four deeper checks under **Diagnostics**. Like everything else in the app they o
 
 ## 1.6.3 (20 October 2026)
 - After you choose your car, a popup lists what may not work with it and why, so a missing reading isn't a surprise. Each one is marked **Probably won't work**, **May not work** or **Works, but slower**. For example:
-  - Fuel level on Ford-built cars from before about 2008, like the 2006 Mazda Tribute, which don't send it over OBD2.
+  - Fuel level on Ford-built cars from before about 2008, like the 2005 Ford Escape, which don't send it over OBD2.
   - Oil temperature on most cars before about 2010.
   - Manifold pressure or MAF airflow, since most engines have one sensor or the other.
   - Timing advance on diesels, and slower updates on cars that use the older pre-CAN protocols.

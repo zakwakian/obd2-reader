@@ -52,6 +52,8 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **Full screen:** the Full screen button turns the dash sideways and fills the screen with it, in your style, with the phone's own bars hidden. A thin row along the top has the clock, the compass (which can be hidden) and your trouble code count. Tap for the controls; swipe back to close.
 - **Five full screen layouts:** Dial in the middle (6 readings), Wall of readings (8), One big speed (5), Round gauges (4) and Twin dials (4). Choose one under **Diagnostics → Display and readings → Full screen layout**, with a moving preview in your style.
 - **Your own full screen readings:** tap **Choose readings**, then any reading, to swap it for another. Each layout keeps its own set, and so does each of your cars.
+- **Full screen limits:** give any full screen reading a limit, and its tile flashes red while it's above it. Set it with − and +, or type it. A line on the bar shows where it is. Each car keeps its own limits.
+- **Lowest and highest:** every full screen reading shows the highest and lowest it has been since the app connected.
 - **Screen stays on:** the phone doesn't lock while the app is open.
 - **Swipe between tabs:** swipe sideways to move between Dashboard, Graphs and Diagnostics.
 

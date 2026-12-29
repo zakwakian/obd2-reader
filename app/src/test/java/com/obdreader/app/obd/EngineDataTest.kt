@@ -71,8 +71,8 @@ class EngineDataTest {
     }
 
     @Test
-    fun tributeAndOthersOffered() {
-        assertEquals(listOf("2.3 I4", "3.0 V6"), VehicleCatalog.engines("Mazda", 2006, "Tribute").map { it.name })
+    fun enginesOffered() {
+        assertEquals(listOf("2.0", "2.4"), VehicleCatalog.engines("Honda", 2005, "CR-V").map { it.name })
         assertTrue(VehicleCatalog.engines("Ford", 2012, "Kuga").any { it.fuel == VehicleCatalog.Fuel.DIESEL })
         assertTrue(VehicleCatalog.engines("Toyota", 2020, "C-HR").any { it.fuel == VehicleCatalog.Fuel.HYBRID })
     }

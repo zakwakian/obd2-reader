@@ -24,14 +24,14 @@ class BackupFileTest {
 
     private val settings: Map<String, Any?> = mapOf(
         "theme" to "telemetry", "style_auto" to "sun", "style_day" to "pitlane", "style_night" to "telemetry",
-        "car_make" to "Mazda", "car_year" to 2006, "car_model" to "Tribute", "car_engine" to "2.3 L",
+        "car_make" to "Nissan", "car_year" to 2005, "car_model" to "X-Trail", "car_engine" to "2.5 L",
         "units_mph" to false, "alerts" to true, "wifi_port" to 35000, "wifi_host" to "192.168.0.10",
-        "protocol" to "0", "vin_privacy" to "hidden", "user_vin" to vin, "user_vin_car" to "2006 Mazda Tribute",
+        "protocol" to "0", "vin_privacy" to "hidden", "user_vin" to vin, "user_vin_car" to "2005 Nissan X-Trail",
         "custom_readings" to "Trans temp\u001F221E1C\u001F7E0\u001F(A*256+B)/16\u001F°C",
         "trip_history" to "start=1000;end=2000;km=12.0;drive=900;conn=1000;idle=60",
         "group_car" to true,
         // Per-phone state: never in a backup.
-        "throttle_closed_2006 Mazda Tribute" to 14.5f,
+        "throttle_closed_2005 Nissan X-Trail" to 14.5f,
         "update_last_check" to 123L, "last_address" to "00:11:22:33:44:55", "widget_codes" to "0|0|1",
     )
 
@@ -55,9 +55,9 @@ class BackupFileTest {
         assertTrue(c.info.hasRoutes)
         assertTrue(c.info.hasVin)
         assertEquals("telemetry", c.value("theme"))
-        assertEquals(2006, c.value("car_year"))
+        assertEquals(2005, c.value("car_year"))
         assertEquals(false, c.value("units_mph"))
-        assertFalse(c.has("throttle_closed_2006 Mazda Tribute"))
+        assertFalse(c.has("throttle_closed_2005 Nissan X-Trail"))
         assertEquals(vin, c.value("user_vin"))
         assertTrue((c.value("custom_readings") as String).contains("221E1C"))
         assertFalse(c.has("update_last_check"))
@@ -198,12 +198,12 @@ class BackupFileTest {
         assertNull(one("protocol", "Z"))
         assertNull(one("wifi_host", "10.0.0.1\nATZ"))
         assertNull(one("wifi_port", 70000))
-        assertNull(one("car_year", "2006"))           // wrong type
+        assertNull(one("car_year", "2005"))           // wrong type
         assertNull(one("theme", "../../x"))
         assertNull(one("user_vin", "NOT A VIN"))
         assertNull(one("vin_privacy", "everyone"))
         assertNull(one("style_auto", "always"))
-        assertNull(one("car_model", "Tribute\u0000"))
+        assertNull(one("car_model", "X-Trail\u0000"))
         assertNull(one("car_model", "x".repeat(81)))
         assertNull(one("throttle_closed_x", 14.5f))     // retired in 2.5.34
         assertNull(one("unknown_setting", "x"))
@@ -217,6 +217,9 @@ class BackupFileTest {
         assertNull(one(FullDash.PREF_LAYOUT, "graphs"))
         assertEquals(false, one(FullDash.PREF_COMPASS, false))
         assertNull(one(FullDash.PREF_COMPASS, "no"))
+        assertEquals("05:105.0,5C:130.0", one(FullLimits.PREF, "05:105.0,5C:130.0"))
+        assertEquals("only the limits that are ones", "05:105.0", one(FullLimits.PREF, "05:105.0,AT Z:1,0C:NaN"))
+        assertNull(one(FullLimits.PREF, "nothing"))
         assertEquals(true, one("group_car", true))
         assertNull(one("group_../x", true))
     }
@@ -227,7 +230,7 @@ class BackupFileTest {
             BackupFile.encodeSetting(BackupFile.Setting("something_new", "x")),
             BackupFile.encodeSetting(BackupFile.Setting("protocol", "6\rATMA")),
             // A backup from before 2.5.34: its learnt throttle readings are dropped quietly, not counted.
-            BackupFile.encodeSetting(BackupFile.Setting("throttle_closed_2006 Mazda Tribute", 14.5f)),
+            BackupFile.encodeSetting(BackupFile.Setting("throttle_closed_2005 Nissan X-Trail", 14.5f)),
             "s\ttheme\t!!!not base64",
             "nonsense",
         ).joinToString("\n")
@@ -240,8 +243,8 @@ class BackupFileTest {
         val phone = "start=3000;end=4000;km=5.0;drive=300;conn=400;idle=10"
         val backup = "start=1000;end=2000;km=12.0;drive=900;conn=1000;idle=60\nstart=3000;end=4000;km=5.0;drive=300;conn=400;idle=10"
         assertEquals(listOf(3000L, 1000L), TripHistory.parse(BackupFile.merge("trip_history", phone, backup)).map { it.startedAt })
-        val codesPhone = "P0420|s|500|900||2006 Mazda Tribute"
-        val codesBackup = "P0420|s|100|300|400|2006 Mazda Tribute\nP0171|p|50|60||2006 Mazda Tribute"
+        val codesPhone = "P0420|s|500|900||2005 Nissan X-Trail"
+        val codesBackup = "P0420|s|100|300|400|2005 Nissan X-Trail\nP0171|p|50|60||2005 Nissan X-Trail"
         val merged = CodeHistory.parse(BackupFile.merge("code_history", codesPhone, codesBackup))
         assertEquals(2, merged.size)
         val p0420 = merged.first { it.code == "P0420" }

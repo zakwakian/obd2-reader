@@ -404,8 +404,8 @@ full_open() {   # taps Full screen on the Dashboard; again if a busy, slow phone
 }
 # view_center, tried for longer: listing the views of a moving screen can fail on a slow phone.
 full_center() { local XY i; for i in 1 2 3; do XY=$(view_center "$1"); [ -n "$XY" ] && break; sleep 3; done; echo "$XY"; }
-# Back until it's closed: once from the dashboard, more if a list or choosing was open.
-full_close() { for i in 1 2 3; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
+# Back until it's closed: once from the dashboard, up to four times if choosing, a list or the number pad was open.
+full_close() { for i in 1 2 3 4 5; do adb shell input keyevent KEYCODE_BACK; full_log "closed" 6 && { sleep 3; return 0; }; done; return 1; }
 # Taps one of its controls. They show for four seconds after a tap, less than a slow phone takes to
 # list its views, so their place is read first (kept while they're hidden) and they're shown again.
 full_control() {
@@ -423,10 +423,26 @@ full_control() {
 full_result() {   # $1 what was checked, $2 0 when it worked
   if [ "$2" = 0 ] && alive; then log "full screen, $1: OK"; else log "full screen, $1: FAILED"; FAIL=1; shot "2x-full-failed-$(echo "$1" | tr -c 'a-z\n' '-')"; fi
 }
+full_tap() { local XY; XY=$(full_center "$1"); [ -n "$XY" ] && adb shell input tap $XY; sleep 1; }
+# While choosing readings: a limit on the first one (coolant, which the demo car has well above 150 °F, the units
+# of the emulator). On with the switch, off again from the number pad, then 150 typed: it flashes red. The limit is left on, so every
+# layout and style after this is seen with one reading over its limit.
+full_limits() {
+  local OK
+  full_tap fullTile; sleep 2; adb logcat -c; full_tap fullLimitSwitch; full_log "limit: 05 [0-9]"; OK=$?
+  shot 2f4-full-limit-on; full_result "a limit switched on" $OK
+  full_tap fullLimitNumber; shot 2f5-full-limit-pad
+  adb logcat -c; full_tap fullPadNone; full_log "limit: 05 none"; full_result "no limit from the number pad" $?
+  full_tap fullLimitSwitch; full_tap fullLimitNumber
+  adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
+  full_log "limit: 05 150"; full_result "a limit typed" $?
+  full_log "over: 05"; full_result "over its limit" $?
+  shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
+}
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
 full_tour() {
-  local OK XY
+  local OK XY i
   full_open; full_result "opens upright, from beside Disconnect" $?
   sleep 2; shot 2d-full-hint; sleep 5; shot 2d2-full-dial
   XY=$(full_center fullView); set -- $XY
@@ -435,13 +451,15 @@ full_tour() {
   adb shell input tap ${1:-800} $(( ${2:-500} * 7 / 10 )); sleep 1; shot 2e-full-controls
   full_control fullCompass; sleep 1; shot 2e2-full-compass-hidden; full_control fullCompass
   # Choose readings: the first one, changed to one a little below the middle of the list (the list opens
-  # with the reading it has now about there), then Reset.
+  # with the reading it has now a third of the way down, under the limit), then Reset.
   full_control fullChoose; shot 2f-full-choosing
   XY=$(full_center fullTile); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; sleep 3; shot 2f2-full-list
-  XY=$(full_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 270 )); full_log "readings:"; OK=$?
+  XY=$(full_center fullList); set -- $XY; [ -n "$XY" ] && adb shell input tap $1 $(( $2 + 340 )); full_log "readings:"; OK=$?
   sleep 2; shot 2f3-full-reading-changed; full_result "a reading changed" $OK
   XY=$(full_center fullReset); adb logcat -c; [ -n "$XY" ] && adb shell input tap $XY; full_log "readings: 05,2F"; full_result "readings reset" $?
+  full_limits
   XY=$(full_center fullDone); [ -n "$XY" ] && adb shell input tap $XY; sleep 2
+  shot 2f9-full-over-limit
   # A new text size draws the screen again: it stays full screen. Seen at the largest size in ordinary settings.
   adb logcat -c; adb shell settings put system font_scale 1.3; full_log "open:" 25; full_result "still open when the screen is drawn again" $?
   sleep 3; shot 2g-full-large-text
@@ -449,9 +467,12 @@ full_tour() {
   # Out of the app and back.
   adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 4; shot 2g2-full-after-home
   [ -n "$(full_center fullView)" ]; full_result "still open after going Home" $?
-  adb logcat -c; full_control fullExit; full_log "closed"; full_result "Exit full screen" $?
+  # A busy, slow phone can miss the button in the few seconds it shows: a second try, then Back until it's closed.
+  adb logcat -c; OK=1; for i in 1 2; do full_control fullExit; full_log "closed" 10 && { OK=0; break; }; done
+  full_result "Exit full screen" $OK; [ $OK = 0 ] || full_close
   sleep 3; shot 2h-full-closed
-  W=$(wait_wide connectButton 200 20); [ "${W:-0}" -ge 200 ]; full_result "back on the Dashboard, upright$(waited)" $?
+  W=$(wait_wide connectButton 200 20); OK=1; [ "${W:-0}" -ge 200 ] && [ -z "$(view_center fullView)" ] && OK=0
+  full_result "back on the Dashboard, upright$(waited)" $OK
   # Leaves nothing open for the steps after this one.
   [ -z "$(view_center fullView)" ] || full_close
 }
@@ -621,7 +642,7 @@ diag_top() { tap_tab Diagnostics; sleep 2; for k in 1 2 3 4 5 6 7 8; do adb shel
 # Diagnostics keeps its settings and checks in sections that start closed. Open every one once
 # (the app remembers), so later steps find their rows by scrolling, then go back to the top.
 open_groups() {
-  GROUPS_OPEN=1; local opened=0
+  local opened=0
   for i in $(seq 1 30); do
     adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-groups.xml" 2>/dev/null
     local b=$(python3 - "$OUT/ui-groups.xml" <<'PY'
@@ -638,6 +659,8 @@ PY
     grep -q 'Help and feedback, expanded' "$OUT/ui-groups.xml" && break
     adb shell input swipe 540 1500 540 1000 300; sleep 1
   done
+  # Only done once they're really open: if something was in the way, the next step tries again.
+  grep -q 'Help and feedback, expanded' "$OUT/ui-groups.xml" && GROUPS_OPEN=1
   log "diagnostics sections: opened $opened"
   for k in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 540 700 540 2000 120; done; sleep 1
   # Each section lists its rows in alphabetical order (Your car stays first), and Alerts is under Deeper checks. Top section first: find_scrolled only scrolls down.
@@ -1237,7 +1260,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Subaru,2018,Forester --ez demo_cars_clear true > /dev/null 2>&1; sleep 4
   adb shell am force-stop $PKG; sleep 2
-  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Mazda,2006,Tribute --ez demo_car_add true > /dev/null 2>&1; sleep 4
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity --es demo_car Nissan,2005,X-Trail --ez demo_car_add true > /dev/null 2>&1; sleep 4
   adb shell am force-stop $PKG; sleep 2
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity > /dev/null 2>&1; sleep 4
   tap_tab Dashboard > /dev/null; sleep 1; scroll_top; shot "14a-car-button-$slug"
@@ -1246,7 +1269,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
   if tap_id carSwitchButton; then
     sleep 2; shot "14b-your-cars-$slug"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-cars-$slug.xml" 2>/dev/null
-    if grep -q "2006 Mazda Tribute" "$OUT/ui-cars-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-$slug.xml" && tap_contains "2018 Subaru Forester"; then
+    if grep -q "2005 Nissan X-Trail" "$OUT/ui-cars-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-$slug.xml" && tap_contains "2018 Subaru Forester"; then
       sleep 5; tap_tab Dashboard > /dev/null; sleep 1; scroll_top; shot "14c-switched-$slug"
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-switched-$slug.xml" 2>/dev/null
       grep -q "Chosen: 2018 Subaru Forester" "$OUT/ui-switched-$slug.xml" && ok=1
@@ -1260,7 +1283,7 @@ car_switcher() {   # $1 style, $2 "add" to also try Add a car
       adb shell input keyevent KEYCODE_BACK; sleep 2
       tap_id carSwitchButton || { adb shell input keyevent KEYCODE_BACK; sleep 2; tap_id carSwitchButton; } && {
         sleep 2; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-cars-after-add-$slug.xml" 2>/dev/null
-        grep -q "2006 Mazda Tribute" "$OUT/ui-cars-after-add-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-after-add-$slug.xml" \
+        grep -q "2005 Nissan X-Trail" "$OUT/ui-cars-after-add-$slug.xml" && grep -q "2018 Subaru Forester" "$OUT/ui-cars-after-add-$slug.xml" \
           && ! grep -q "Car not chosen yet" "$OUT/ui-cars-after-add-$slug.xml" && ok=1
         adb shell input keyevent KEYCODE_BACK; sleep 1
       }
@@ -1286,7 +1309,7 @@ drives_by_car() {   # $1 style
     adb shell input tap $XY; sleep 2
     for i in 1 2 3; do
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-car-$slug.xml" 2>/dev/null
-      grep -q 'text="All cars"' "$OUT/ui-drives-car-$slug.xml" && grep -q 'text="Mazda Tribute"' "$OUT/ui-drives-car-$slug.xml" \
+      grep -q 'text="All cars"' "$OUT/ui-drives-car-$slug.xml" && grep -q 'text="Nissan X-Trail"' "$OUT/ui-drives-car-$slug.xml" \
         && grep -q 'text="2 drives · ' "$OUT/ui-drives-car-$slug.xml" && { ok=1; break; }; sleep 2
     done
     if [ $ok = 1 ]; then shot "14f-drives-one-car-$slug"; break; fi
@@ -1301,11 +1324,11 @@ drives_by_car() {   # $1 style
     if tap_text "All cars"; then
       sleep 2; shot "14g-drives-all-cars-$slug"
       adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-all-$slug.xml" 2>/dev/null
-      grep -q 'text="4 drives · ' "$OUT/ui-drives-all-$slug.xml" && grep -q 'text="2006 Mazda Tribute"' "$OUT/ui-drives-all-$slug.xml" && ok=1
+      grep -q 'text="4 drives · ' "$OUT/ui-drives-all-$slug.xml" && grep -q 'text="2005 Nissan X-Trail"' "$OUT/ui-drives-all-$slug.xml" && ok=1
     fi
   fi
   # A car with fewer drives: the sheet keeps its height, so the row of cars stays where it was.
-  if [ $ok = 1 ] && tap_text "Mazda Tribute"; then
+  if [ $ok = 1 ] && tap_text "Nissan X-Trail"; then
     sleep 2; shot "14h-drives-fewer-$slug"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-drives-fewer-$slug.xml" 2>/dev/null
     local before after
@@ -2441,6 +2464,11 @@ fi
 # 30-second code check a quiet notification appears (its own low-importance channel: no sound or pop-up).
 if adb shell run-as $PKG ls > /dev/null 2>&1; then
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
+  # The app's first look at the codes after connecting is what the car already had, so that has to be done
+  # first: on a slow phone the new code could otherwise be in it, and then it's rightly not announced.
+  demo_on || connect_demo || log "new code while driving: no Demo car"
+  read_codes_until "[0-9] trouble codes" "before-new" || log "new code while driving: codes not read first"
+  scroll_top
   adb logcat -c
   adb shell am start -n $PKG/.HomeActivity --es demo_new_code P0300 > /dev/null 2>&1
   NC=no; for i in $(seq 1 25); do adb logcat -d -s OBD2Alerts:I | grep -q "new code P0300: quiet" && { NC=yes; break; }; sleep 2; done

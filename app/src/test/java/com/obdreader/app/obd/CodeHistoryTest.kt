@@ -8,7 +8,7 @@ import org.junit.Test
 
 class CodeHistoryTest {
 
-    private val car = "2006 Mazda Tribute"
+    private val car = "2005 Nissan X-Trail"
     private val s = CodeHistory.Kind.STORED
     private val p = CodeHistory.Kind.PENDING
     private val m = CodeHistory.Kind.PERMANENT

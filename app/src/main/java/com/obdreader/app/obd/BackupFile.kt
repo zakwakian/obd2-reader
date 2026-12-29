@@ -133,8 +133,9 @@ object BackupFile {
         "alerts" to bool(), "battery_watch" to bool(),
         "car_readings" to text(4000) { TOKEN_LIST.matches(it) }, "widget_readings" to text(4000) { TOKEN_LIST.matches(it) },
         "dash_slots" to text(4000) { TOKEN_LIST.matches(it) }, "graph_channels" to text(4000) { TOKEN_LIST.matches(it) },
-        // The full screen dashboard: its layout, its compass, and the readings of each layout.
+        // The full screen dashboard: its layout, its compass, the limits, and the readings of each layout.
         FullDash.PREF_LAYOUT to text(10) { FullDash.layout(it).id == it }, FullDash.PREF_COMPASS to bool(),
+        FullLimits.PREF to Rule(Type.TEXT, 4000) { v -> FullLimits.encode(FullLimits.decode(v as String)).ifEmpty { null } },
         "graph_tab" to name(), "score_style" to name(), "perf_mode" to name(),
         // Custom readings: each one must still pass the same checks as when it's typed in (read-only requests only).
         "custom_readings" to history(64 * 1024) { CustomReading.encodeAll(CustomReading.decodeAll(it).take(100)) },

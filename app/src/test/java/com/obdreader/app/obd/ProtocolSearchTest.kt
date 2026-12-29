@@ -106,10 +106,10 @@ class CarPickerTest {
 class EngineTest {
 
     @Test
-    fun tributeEnginesDependOnYear() {
-        fun names(year: Int) = VehicleCatalog.engines("Mazda", year, "Tribute").map { it.name }
-        assertEquals(listOf("2.0 I4", "3.0 V6"), names(2002))
-        assertEquals(listOf("2.3 I4", "3.0 V6"), names(2006))
+    fun enginesDependOnYear() {
+        fun names(year: Int) = VehicleCatalog.engines("Honda", year, "CR-V").map { it.name }
+        assertEquals(listOf("2.0"), names(2000))
+        assertEquals(listOf("2.0", "2.4"), names(2005))
     }
 
     @Test
@@ -125,12 +125,12 @@ class EngineTest {
     @Test
     fun theRevDialFollowsTheCar() {
         fun rec(make: String, year: Int, model: String?, engine: String?) = VehicleCatalog.recommend(VehicleCatalog.Car(make, year, model, engine))
-        // A 2006 Tribute: the 2.3 I4 revs to 6,500, so the dial ends at 7k, not 8k.
-        val tribute = rec("Mazda", 2006, "Tribute", "2.3 I4")
-        assertEquals(6500, tribute.redline); assertTrue(tribute.redlineExact); assertEquals(7000, tribute.dialMax)
-        assertEquals(7000, rec("Mazda", 2006, "Tribute", "2.3").dialMax)            // typed by hand
+        // A 2010 Mondeo: the 2.3 I4 revs to 6,500, so the dial ends at 7k, not 8k.
+        val mondeo = rec("Ford", 2010, "Mondeo", "2.3 I4")
+        assertEquals(6500, mondeo.redline); assertTrue(mondeo.redlineExact); assertEquals(7000, mondeo.dialMax)
+        assertEquals(7000, rec("Ford", 2010, "Mondeo", "2.3").dialMax)            // typed by hand
         // No engine chosen: the model's highest redline that year, marked as not exact.
-        val noEngine = rec("Mazda", 2006, "Tribute", null)
+        val noEngine = rec("Ford", 2010, "Mondeo", null)
         assertEquals(6500, noEngine.redline); assertEquals(false, noEngine.redlineExact)
         // High-revving and low-revving engines get dials to match.
         assertEquals(10000, rec("Mazda", 2008, "RX-8", "1.3 rotary").dialMax)
