@@ -464,7 +464,7 @@ internal class FullTile(
             else -> {
                 val unit = if (unitLow && !editing || reading.unit.isEmpty()) 0f else skin.width(reading.unit, unitSize(want, h), unitFace) + 5f
                 val room = w - padLeft(h) - padRight(h) - statsRoom() - unit
-                if (skin.layout == DashLayout.RETRO) skin.fitSize(lcdGhost(reading.cells, reading.decimals), want, skin.lcd, room) else skin.fitSize(reading.widest, want, numberFace, room)
+                if (skin.layout == DashLayout.RETRO) skin.lcdFit(reading.cells, reading.decimals, want, room) else skin.fitSize(reading.widest, want, numberFace, room)
             }
         }
         return fit to minOf(20f, want * 0.7f)
@@ -541,7 +541,7 @@ internal class FullTile(
             else {
                 val s = v?.let { reading.brief(it) }
                 val cells = maxOf(reading.cells, s?.count { it != '.' } ?: 0)
-                val size = skin.fitSize(lcdGhost(cells, reading.decimals), want, skin.lcd, room - unitW)
+                val size = skin.lcdFit(cells, reading.decimals, want, room - unitW)
                 val nw = skin.lcdNumber(canvas, s, cells, reading.decimals, left, numY, size, if (hot) skin.red else skin.s1, Paint.Align.LEFT)
                 skin.text(canvas, reading.unit, left + nw + 5f, numY, unitSize, unitInk)
             }
@@ -553,13 +553,13 @@ internal class FullTile(
             if (skin.fieldUnit && !unsupported) skin.glowText(canvas, s, left, numY, size, ink, face, Paint.Align.LEFT) else skin.text(canvas, s, left, numY, size, ink, face)
             if (unitW > 0f) skin.text(canvas, reading.unit, left + nw + 5f, numY, unitSize, unitInk, unitFace)
         }
-        if (statsUnder) statsLine(canvas, left, top + total + more - 2f, room)
         if (editing) limitLine(canvas, left, top + total - 1f, room, Paint.Align.LEFT)
         else {
             val end = if (low) right - unitW(unitSize, unitFace) else right
             bar(canvas, left, end, top + total - barH, barH, f, hot)
-            if (end < right) skin.text(canvas, reading.unit, right, top + total - barH / 2f + unitSize * 0.36f, unitSize, unitInk, unitFace, Paint.Align.RIGHT)
+            if (end < right) skin.text(canvas, reading.unit, right, if (statsUnder) top + total else top + total - barH / 2f + unitSize * 0.36f, unitSize, unitInk, unitFace, Paint.Align.RIGHT)
         }
+        if (statsUnder) statsLine(canvas, left, top + total + more - 2f, room)
     }
 
     /** The level bar, in the style's own look. */
@@ -599,8 +599,10 @@ internal class FullTile(
         // The limit, as a line across the bar.
         val at = limitAt?.takeIf { !unsupported } ?: return
         val x = (l + (r - l) * at).coerceIn(l + 2f, r - 2f)
-        fill.color = if (orange && !skin.alarm) (if (hot) skin.red else skin.s1) else skin.under; canvas.drawRect(x - 3.5f, y - 4f, x + 3.5f, y + barH + 5.5f, fill)
-        fill.color = if (orange) block() else skin.red; canvas.drawRect(x - 2f, y - 3f, x + 2f, y + barH + 4.5f, fill)
+        // Clear of the lowest and highest where they stand under it.
+        val down = if (statsUnder) 4f else 0f; val up = if (statsUnder && skin.layout == DashLayout.RETRO) -1f else 0f
+        fill.color = if (orange && !skin.alarm) (if (hot) skin.red else skin.s1) else skin.under; canvas.drawRect(x - 3.5f, y - 4f - up, x + 3.5f, y + barH + 5.5f - down, fill)
+        fill.color = if (orange) block() else skin.red; canvas.drawRect(x - 2f, y - 3f - up, x + 2f, y + barH + 4.5f - down, fill)
     }
 
     /** Atomic gauges: a cream panel meter with the name and number under it, or beside it. */
@@ -679,9 +681,9 @@ internal class FullTile(
         val barH = (h * 0.1f).coerceIn(7f, 11f)
         // The bar keeps its length while the number changes width.
         val barEnd = right - maxOf(skin.width(wide, size, skin.mono), skin.width(s, size, skin.mono)) - 10f
-        if (statsUnder) statsLine(canvas, left, numY + more - 2f, right - left)
         if (editing) limitLine(canvas, left, numY, barEnd - left, Paint.Align.LEFT)
         else if (barEnd > left + LEAST_BAR) bar(canvas, left, barEnd, numY - want * 0.33f - barH / 2f, barH, f, hot)
+        if (statsUnder) statsLine(canvas, left, numY + more - 2f, right - left)
     }
 
     private companion object {

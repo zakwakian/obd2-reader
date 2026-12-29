@@ -189,14 +189,26 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
     /** A number on Retro digital's segments, over its unlit cells. [s] null shows every cell's dash. Returns its width. */
     fun lcdNumber(canvas: Canvas, s: String?, cells: Int, decimals: Int, x: Float, y: Float, size: Float, colour: Int, align: Paint.Align = Paint.Align.CENTER): Float {
         val n = maxOf(cells, s?.count { it != '.' } ?: 0)
-        val ghost = lcdGhost(n, decimals)
-        val w = width(ghost, size, lcd)
+        val w = lcdWidth(n, decimals, size)
         val left = when (align) { Paint.Align.CENTER -> x - w / 2f; Paint.Align.RIGHT -> x - w; else -> x }
-        text(canvas, ghost, left, y, size, track, lcd)
         val shown = lcdCells(s, n).let { if (s == null && decimals > 0) it.dropLast(decimals) + "." + it.takeLast(decimals) else it }
-        glowText(canvas, shown, left, y, size, colour, lcd, Paint.Align.LEFT)
+        // The font squeezes its point between two digits, where it hardly shows: here it has a gap of its own.
+        fun row(t: String, draw: (String, Float) -> Unit) {
+            val at = t.indexOf('.')
+            if (at < 0) { draw(t, left); return }
+            val end = left + width(t.take(at), size, lcd)
+            draw(t.take(at), left); draw(".", end + size * LCD_GAP * 0.45f); draw(t.drop(at + 1), end + size * LCD_GAP)
+        }
+        row(lcdGhost(n, decimals)) { t, at -> text(canvas, t, at, y, size, track, lcd) }
+        row(shown) { t, at -> glowText(canvas, t, at, y, size, colour, lcd, Paint.Align.LEFT) }
         return w
     }
+
+    /** How wide [lcdNumber] is, with [cells] digits. */
+    private fun lcdWidth(cells: Int, decimals: Int, size: Float) = width("8".repeat(maxOf(cells, decimals + 1)), size, lcd) + if (decimals > 0) size * LCD_GAP else 0f
+
+    /** Its size, at most [size], in [room]. */
+    fun lcdFit(cells: Int, decimals: Int, size: Float, room: Float) = lcdWidth(cells, decimals, size).let { if (it <= room) size else size * room / it }
 
     // ---------- Shapes ----------
 
@@ -387,7 +399,7 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
                     val raw = g.text?.replace(",", "")
                     val cells = maxOf(g.cells, raw?.count { it != '.' } ?: 0)
                     val size = (if (big) (if (cells > 3) 32f else 46f) else if (cells > 3) 32f else 38f) * 0.8f
-                    lcdNumber(canvas, raw, cells, g.decimals, c, 113f, fitSize(lcdGhost(cells, g.decimals), size, lcd, 112f), if (g.hot) red else if (g.rev) s2 else s1)
+                    lcdNumber(canvas, raw, cells, g.decimals, c, 113f, lcdFit(cells, g.decimals, size, 112f), if (g.hot) red else if (g.rev) s2 else s1)
                 }
                 unit(135f); label(if (big) 184f else 189f, if (big) 12f else 14f, muted)
             }
@@ -919,6 +931,8 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
         private val LAMP_AMBER = 0xFFFFB000.toInt()
         /** Which bank and sensor, at the end of a short name. */
         private val BANK_END = Regex(" B\\d(S\\d)?$")
+        /** The room for the point in Retro digital's numbers, as a share of their size. */
+        const val LCD_GAP = 0.2f
         /** Red on Rally stage's black board, day and night. */
         private val ON_BOARD_RED = 0xFFFF5A4D.toInt()
         private val COCKPIT_GLOW = listOf(10f to 26, 5f to 46)
