@@ -44,8 +44,9 @@ object FullLimits {
 
     private fun round(v: Double, decimals: Int): Double = 10.0.pow(decimals).let { floor(v * it + 0.5) / it }
 
-    /** What a limit can be set to, for a reading whose scale runs from [min] to [max]: past the end of the scale too, except for a share of a whole. */
-    fun range(min: Double, max: Double, unit: String): ClosedFloatingPointRange<Double> = min..(if (unit == "%" && min == 0.0 && max == 100.0) max else max + (max - min) / 2)
+    /** What a limit can be set to, for a reading whose scale runs from [min] to [max]: past the end of the scale too, except for a share of a whole. As it's written, so both ends can be typed. */
+    fun range(min: Double, max: Double, unit: String, decimals: Int): ClosedFloatingPointRange<Double> =
+        round(min, decimals)..round(if (unit == "%" && min == 0.0 && max == 100.0) max else max + (max - min) / 2, decimals)
 
     /** How far − and + move a limit: about a hundredth of the scale, in a round number (1, 5, 10, 50…). */
     fun step(min: Double, max: Double, decimals: Int): Double {

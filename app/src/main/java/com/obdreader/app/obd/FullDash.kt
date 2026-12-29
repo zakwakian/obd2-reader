@@ -79,6 +79,9 @@ object FullDash {
         return (if (CarReadings.label(key) == key) label else CarReadings.title(key)) + at
     }
 
+    /** What to write where even the short name doesn't fit, for a reading that's shown from the start. */
+    fun tightName(key: String): String? = if (key == "11") "Throttle" else null
+
     /**
      * A moving example for the preview when no car is connected: how far along its scale the
      * reading [key] is (0 to 1) after [t] seconds of a made-up drive. Speed's scale is 0 to 200 km/h.

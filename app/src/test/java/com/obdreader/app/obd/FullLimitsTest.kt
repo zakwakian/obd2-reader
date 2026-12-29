@@ -56,7 +56,7 @@ class FullLimitsTest {
         assertEquals(0.1, FullLimits.step(11.0, 15.0, 1), 1e-9)
         assertEquals(0.01, FullLimits.step(-1.0, 1.0, 2), 1e-9)
         (Pids.dashboard + Pids.extraNumbers).forEach { p ->
-            val step = FullLimits.step(p.min, p.max, p.decimals); val range = FullLimits.range(p.min, p.max, p.unit)
+            val step = FullLimits.step(p.min, p.max, p.decimals); val range = FullLimits.range(p.min, p.max, p.unit, p.decimals)
             assertTrue(p.label, step > 0 && (p.max - p.min) / step in 10.0..1000.0)
             for (highest in listOf(null, p.min, p.max, p.max * 2)) {
                 val start = FullLimits.suggested(p.min, p.max, p.warnAbove, highest, step, p.decimals)
@@ -73,18 +73,35 @@ class FullLimitsTest {
     }
 
     @Test fun theButtonsMoveByWholeSteps() {
-        val r = FullLimits.range(40.0, 120.0, "°C")
+        val r = FullLimits.range(40.0, 120.0, "°C", 0)
         assertEquals(106.0, FullLimits.move(105.0, true, 1.0, r, 0), 0.0)
         assertEquals(104.0, FullLimits.move(105.0, false, 1.0, r, 0), 0.0)
         assertEquals("it stops at the ends", 40.0, FullLimits.move(40.0, false, 1.0, r, 0), 0.0)
         assertEquals(160.0, FullLimits.move(160.0, true, 1.0, r, 0), 0.0)
-        val rpm = FullLimits.range(0.0, 8000.0, "rpm")
+        val rpm = FullLimits.range(0.0, 8000.0, "rpm", 0)
         assertEquals("from a typed number to the next round one", 6300.0, FullLimits.move(6250.0, true, 100.0, rpm, 0), 0.0)
         assertEquals(6200.0, FullLimits.move(6250.0, false, 100.0, rpm, 0), 0.0)
         var v = 14.0
-        repeat(10) { v = FullLimits.move(v, true, 0.1, FullLimits.range(11.0, 15.0, "V"), 1) }
+        repeat(10) { v = FullLimits.move(v, true, 0.1, FullLimits.range(11.0, 15.0, "V", 1), 1) }
         assertEquals("ten small steps don't drift", 15.0, v, 0.0)
-        assertEquals("not over 100 %", 100.0, FullLimits.move(100.0, true, 1.0, FullLimits.range(0.0, 100.0, "%"), 0), 0.0)
+        assertEquals("not over 100 %", 100.0, FullLimits.move(100.0, true, 1.0, FullLimits.range(0.0, 100.0, "%", 0), 0), 0.0)
+    }
+
+    @Test fun bothEndsCanBeTypedInEveryUnit() {
+        val keys = (Pids.dashboard + Pids.extraNumbers).map { Triple(it.hex, it.unit, it.decimals) to (it.min to it.max) } + (Triple(Boost.KEY, "kPa", 0) to (Boost.MIN to Boost.MAX))
+        for (us in listOf(false, true)) for (pressure in Units.Pressure.values()) {
+            Units.fahrenheit = us; Units.mph = us; Units.pressure = pressure
+            for ((r, scale) in keys) {
+                val (key, metric, places) = r
+                val decimals = Units.decimals(key, places)
+                // The drawing keeps a scale's ends as Floats.
+                val range = FullLimits.range(Units.value(key, scale.first).toFloat().toDouble(), Units.value(key, scale.second).toFloat().toDouble(), Units.unit(key, metric), decimals)
+                for (end in listOf(range.start, range.endInclusive)) {
+                    val typed = String.format(java.util.Locale.US, "%.${decimals}f", end.toFloat()).toDouble()
+                    assertTrue("$key: $typed isn't in $range", typed in range)
+                }
+            }
+        }
     }
 
     @Test fun theFirstDigitTakesTheOldLimitsPlace() {

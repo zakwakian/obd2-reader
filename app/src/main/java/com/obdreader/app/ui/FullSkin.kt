@@ -250,7 +250,9 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
         val tight: String? = null,
         /** The reading's limit along the scale (0 to 1), marked across it. */
         val limit: Float? = null,
-        /** A small line under the number: the lowest and highest, or the limit while the readings are chosen ([footLit] when there is one). */
+        /** The lowest and highest it has been, in small under the number. */
+        val low: String? = null, val high: String? = null,
+        /** The limit in their place while the readings are chosen ([footLit] when there is one). */
         val foot: String? = null, val footLit: Boolean = false,
     )
 
@@ -277,8 +279,8 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
 
     /** The small line under a gauge's number (see [Gauge.foot]). */
     private fun foot(canvas: Canvas, g: Gauge, y: Float, colour: Int, lit: Int = accentText, face: Typeface = ui600, room: Float = 104f, size: Float = 15f) {
-        val s = g.foot ?: return
-        text(canvas, s, 100f, y, fitSize(s, size, face, room), if (g.footLit) lit else colour, face, Paint.Align.CENTER)
+        val s = g.foot ?: if (g.low != null && g.high != null) "${g.low}  ${g.high}" else return
+        text(canvas, s, 100f, y, maxOf(g.nameLeast, fitSize(s, maxOf(size, g.nameLeast), face, room)), if (g.footLit) lit else colour, face, Paint.Align.CENTER)
     }
 
     private fun arcGauge(canvas: Canvas, g: Gauge) {
@@ -511,8 +513,16 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
         if (fw < 1f) arc(canvas, cx, cy, 71f, -130f + 260f * fw, 130f, ColorUtils.setAlphaComponent(red, 190), 6f)
         for (i in 0..20) ray(canvas, cx, cy, 74f, if (i % 5 == 0) 61f else 67f, -130f + 13f * i, faceInk, if (i % 5 == 0) 2.6f else 1.3f)
         val s = if (g.none) "N/A" else g.text ?: "--"
-        text(canvas, s, cx, 143f, if (s.length > 4) 30f else 34f, if (g.hot && !alarm) FACE_RED else faceInk, mono, Paint.Align.CENTER)
-        if (!g.none) text(canvas, g.unit, cx, 158f, 14f, ColorUtils.blendARGB(faceInk, face, 0.3f), mono, Paint.Align.CENTER)
+        text(canvas, s, cx, if (g.foot != null) 137f else 143f, if (s.length > 4) 30f else 34f, if (g.hot && !alarm) FACE_RED else faceInk, mono, Paint.Align.CENTER)
+        // The limit takes the unit's place while the readings are chosen.
+        if (g.foot != null) foot(canvas, g, 162f, faceInk, faceInk, room = 78f, size = 14f)
+        else if (!g.none) text(canvas, g.unit, cx, 158f, 14f, ColorUtils.blendARGB(faceInk, face, 0.3f), mono, Paint.Align.CENTER)
+        // The lowest and highest either side of the hub, where the needle only passes near the ends of its scale.
+        if (g.low != null && g.high != null) {
+            val size = minOf(fitSize(g.low, 15f, ui600, 44f), fitSize(g.high, 15f, ui600, 44f)).coerceAtLeast(minOf(g.nameLeast, 15f))
+            text(canvas, g.low, cx - 34f, 102f, size, faceInk, ui600, Paint.Align.CENTER)
+            text(canvas, g.high, cx + 34f, 102f, size, faceInk, ui600, Paint.Align.CENTER)
+        }
         // Not reported: no needle, so it never seems to point at a value.
         if (!g.none && g.text != null) {
             canvas.save(); canvas.rotate(-130f + 260f * g.frac.coerceIn(0f, 1f), cx, cy)
@@ -523,7 +533,6 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
         fill.color = faceInk; canvas.drawCircle(cx, cy, 8f, fill)
         fill.color = face; canvas.drawCircle(cx, cy, 3f, fill)
         g.limit?.let { limitMark(canvas, cx, cy, 66f, 86f, -130f + 260f * it, face) }
-        foot(canvas, g, 72f, faceInk, faceInk, room = 92f)
         name(canvas, g, 194f, 15.5f, muted, round, 0.08f)
     }
 
@@ -636,7 +645,7 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
             // On the amber screen red alone is close to the normal ink, so a hot reading says so too.
             if (!g.none) text(canvas, if (g.hot) "${g.unit} HIGH" else g.unit, 100f, 131f, 18f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
             g.limit?.let { limitMark(canvas, 100f, 92f, 71f, 93f, -135f + 270f * it, screen) }
-            foot(canvas, g, 158f, ink, ink, mono)
+            foot(canvas, g, 159f, ink, ink, mono, size = 18f)
             name(canvas, g, 188f, 18f, ink, mono, 0.04f)
         }
     }
@@ -695,7 +704,7 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
             glowText(canvas, s, 100f, 137f, fitSize(s, if (s.length > 4) 34f else 38f, mono, 120f), c, mono, Paint.Align.CENTER)
             if (!g.none) text(canvas, g.unit, 100f, 153f, 15f, if (g.hot) red else dim, mono, Paint.Align.CENTER)
             g.limit?.let { limitMark(canvas, 100f, 92f, 70f, 91f, -120f + 240f * it, screen) }
-            foot(canvas, g, 171f, ink, ink, mono)
+            foot(canvas, g, 171f, ink, ink, mono, size = 18f)
             name(canvas, g, 191f, 18f, ink, mono, 0.04f)
         }
     }

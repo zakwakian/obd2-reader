@@ -126,7 +126,7 @@ private fun MainActivity.fullReading(key: String): FullReading {
     val r = readout(key)
     // Engine speed goes by the chosen car's redline, like the dials.
     if (key == RPM_KEY) return FullReading(key, r.label, r.unit, r.decimals, 0f, rpmMax, redline)
-    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat(), FullDash.shortName(key, r.label))
+    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat(), FullDash.shortName(key, r.label), FullDash.tightName(key))
 }
 
 private fun MainActivity.fullDash(kind: FullDash.Layout, keys: List<String>): FullDashLayout =

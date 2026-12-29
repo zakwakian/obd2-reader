@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -38,7 +39,7 @@ internal class FullLimit(
 ) {
     private val min = reading.min.toDouble()
     private val max = reading.max.toDouble()
-    val range = FullLimits.range(min, max, reading.unit)
+    val range = FullLimits.range(min, max, reading.unit, reading.decimals)
     val step = FullLimits.step(min, max, reading.decimals)
     fun text(v: Double) = reading.text(v.toFloat())
     fun withUnit(v: Double) = "${text(v)} ${reading.unit}".trimEnd()
@@ -175,6 +176,8 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
     private val typed = parts.words(26f, 700)
     private val unit = parts.words(14f, 500, parts.muted)
     private val keys = LinearLayout(context).apply { orientation = VERTICAL }
+    private val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val shown = LinearLayout(context)
     private val onAccent = context.themeColor(R.attr.obdOnAccent)
     private val save = parts.button(context.getString(R.string.save), 16f, null, parts.shape(parts.accent), onAccent) { pad?.value?.takeIf { fits(it) }?.let { onSave(it) } }
     private var limit: FullLimit? = null
@@ -182,13 +185,12 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
-        val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(parts.picture(R.drawable.ic_arrow_back, R.string.full_pad_back, parts.shape(0)) { onBack() }, LayoutParams(px(48f), px(48f)).apply { marginStart = -px(12f) })
         title.maxLines = 1; title.ellipsize = android.text.TextUtils.TruncateAt.END
         if (Build.VERSION.SDK_INT >= 28) title.isAccessibilityHeading = true
         top.addView(title, LayoutParams(0, WRAP, 1f))
         addView(top, LayoutParams(MATCH, WRAP))
-        val shown = LinearLayout(context).apply {
+        shown.apply {
             gravity = Gravity.CENTER_VERTICAL
             background = parts.shape(null, parts.accent, 2f); setPadding(px(14f), 0, px(14f), 0); minimumHeight = px(44f)
         }
@@ -196,19 +198,27 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
         typed.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         typed.setPadding(px(4f), 0, px(4f), 0)
         shown.addView(typed); shown.addView(unit, LayoutParams(WRAP, WRAP).apply { marginStart = px(4f) })
-        addView(shown, LayoutParams(MATCH, WRAP).apply { bottomMargin = px(6f) })
-        addView(keys, LayoutParams(MATCH, 0, 1f).apply { bottomMargin = px(12f) })
+        // The keys share the height that's left. In a low window they keep a size that's easy to hit, and scroll.
+        addView(ScrollView(context).apply { isFillViewport = true; addView(keys, MATCH, WRAP) }, LayoutParams(MATCH, 0, 1f).apply { bottomMargin = px(12f) })
+    }
+
+    /** The number stands under the title, or in its place where the window is too low for both and the keys. */
+    private fun place(low: Boolean) {
+        (shown.parent as? LinearLayout)?.removeView(shown)
+        title.visibility = if (low) GONE else VISIBLE
+        if (low) top.addView(shown, LayoutParams(0, WRAP, 1f)) else addView(shown, 1, LayoutParams(MATCH, WRAP).apply { bottomMargin = px(6f) })
     }
 
     fun show(l: FullLimit) {
         limit = l
+        place(((parent as? View)?.height ?: 0) in 1 until px(ROOM))
         val p = NumberPad(l.value?.let { l.text(it) }.orEmpty(), l.reading.decimals, l.range.start < 0)
         pad = p
         title.text = context.getString(R.string.full_limit_title, l.reading.label)
         unit.text = l.reading.unit
         keys.removeAllViews()
         fun row(vararg views: Pair<View, Float>) {
-            val line = LinearLayout(context)
+            val line = LinearLayout(context).apply { minimumHeight = px(44f) }
             views.forEachIndexed { i, (v, w) -> line.addView(v, LayoutParams(0, MATCH, w).apply { if (i > 0) marginStart = px(6f) }) }
             keys.addView(line, LayoutParams(MATCH, 0, 1f).apply { if (keys.childCount > 0) topMargin = px(6f) })
         }
@@ -247,5 +257,10 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
         val outside = pad?.value?.let { !fits(it) } == true
         val s = if (outside) context.getString(R.string.full_limit_range, l.text(l.range.start), l.withUnit(l.range.endInclusive)) else l.facts()
         if (facts.text.toString() != s) facts.text = s
+    }
+
+    private companion object {
+        /** The height the title, the number and five rows of keys need. */
+        const val ROOM = 356f
     }
 }

@@ -6,7 +6,7 @@ Every change to OBD2 Reader, newest first. Each GitHub release shows the entry f
 - **Limits on the full screen dashboard.** Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.
 - **Lowest and highest.** Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.
 - **Each car has its own limits.** A limit belongs to the reading, so it's the same in all five layouts, and it follows the units you choose. Backups include them.
-- **Easier to read.** In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, and very long numbers such as fuel rail pressure are written in thousands where they would be too small.
+- **Easier to read.** In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, very long numbers such as fuel rail pressure are written in thousands, and all the numbers in a layout are the same size. On narrow phones the lowest and highest move to a line under the reading.
 
 ## 2.6 (27 December 2026)
 - **The Dashboard, full screen.** Tap Full screen, beside Disconnect or at the top when the phone is sideways, and the dash in your style fills the whole screen, with up to eight more readings around it. Connect and Disconnect stay on the normal Dashboard. Tap the screen for its controls, and swipe back to close it.

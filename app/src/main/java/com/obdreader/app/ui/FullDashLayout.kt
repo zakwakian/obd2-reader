@@ -100,6 +100,7 @@ class FullDashLayout(
                 t.isClickable = v; t.isFocusable = v
             }
             applyAlpha()
+            sizes()
         }
     var onPick: ((Int) -> Unit)? = null
 
@@ -242,14 +243,36 @@ class FullDashLayout(
         val top = content.top + 22f + if (field) 8f else 10f
         val bottom = content.bottom
         if (tall) layoutTall(left, top, right, bottom) else layoutWide(left, top, right, bottom)
+        sizes()
+        invalidate()
+    }
+
+    /** What the tiles have in common, so they look alike. */
+    private fun sizes() {
+        if (tiles.any { it.width == 0 }) return
+        // Where the lowest and highest go: under the reading, if any tile is too narrow for them beside it.
+        tiles.forEach { it.statsUnder = false; it.nameSize = 12f }
+        placeUnits()
+        val narrow = tiles.any { it.narrow(it.width / u, it.height / u) }
+        tiles.forEach { it.statsUnder = narrow }
         // One size of lettering for all the names, the size the longest needs.
         val size = tiles.minOfOrNull { it.nameFit(it.width / u, it.height / u) } ?: 12f
         tiles.forEach { it.nameSize = size }
-        // And the units all in the same place: under the numbers if any number needs their room.
+        placeUnits()
+        // And one size for the numbers. One that needs to be very small doesn't hold the others back.
+        val fits = tiles.mapNotNull { it.numberFit(it.width / u, it.height / u) }
+        val most = fits.filter { (fit, least) -> fit >= least }.minOfOrNull { it.first } ?: 99f
+        tiles.forEach { it.numberMost = most }
+    }
+
+    /** The units all in the same place: under the numbers if any number needs their room. */
+    private fun placeUnits() {
         val crowded = tiles.any { it.crowded(it.width / u, it.height / u) }
         tiles.forEach { it.unitLow = crowded }
-        invalidate()
     }
+
+    /** Between columns of readings: more where the style draws no panels, so a red one keeps clear of the next. */
+    private val apart get() = if (skin.fieldUnit) 26f else if (skin.layout == DashLayout.HAIRLINE) 22f else GAP
 
     private fun layoutWide(l: Float, t: Float, r: Float, b: Float) {
         val w = r - l
@@ -264,13 +287,13 @@ class FullDashLayout(
             FullDash.Layout.WALL -> {
                 val gap = 18f; val hero = (w - gap) / 2.08f
                 hero(l, t, l + hero, b)
-                grid(tiles, l + hero + gap, t, r, b, 2, if (skin.fieldUnit) 26f else if (skin.layout == DashLayout.HAIRLINE) 22f else GAP)
+                grid(tiles, l + hero + gap, t, r, b, 2, apart)
             }
             FullDash.Layout.SPEED -> {
                 val row = (b - t - 16f) / 3.54f
                 put(parts[0], l, t, r, t + row * 0.82f)
                 put(parts[1], l, t + row * 0.82f + 8f, r, b - row - 8f)
-                grid(tiles, l, b - row, r, b, tiles.size)
+                grid(tiles, l, b - row, r, b, tiles.size, apart)
             }
             FullDash.Layout.ROUND -> {
                 val gap = 14f; val side = (w - 2 * gap) / 3.9f
@@ -295,16 +318,16 @@ class FullDashLayout(
             FullDash.Layout.SPEED -> {
                 put(parts[0], l, t, r, t + h * 0.14f)
                 put(parts[1], l, t + h * 0.17f, r, t + h * 0.4f)
-                grid(tiles, l, t + h * 0.43f, r, b, 2)
+                grid(tiles, l, t + h * 0.43f, r, b, 2, apart)
             }
             FullDash.Layout.TWIN -> {
                 val dial = minOf((r - l - 12f) / 2f, h * 0.5f)
                 dial(parts[0], l, t, l + dial, t + dial); dial(parts[1], r - dial, t, r, t + dial)
-                grid(tiles, l, t + dial + 12f, r, b, 2)
+                grid(tiles, l, t + dial + 12f, r, b, 2, apart)
             }
             else -> {
                 hero(l, t, r, t + h * 0.46f)
-                grid(tiles, l, t + h * 0.46f + 12f, r, b, 2)
+                grid(tiles, l, t + h * 0.46f + 12f, r, b, 2, apart)
             }
         }
     }

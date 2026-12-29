@@ -1241,6 +1241,11 @@ h1 { font-size: 30px; margin: 0; letter-spacing: -.01em; }
 #fs:not(.edit) .ft:not(.rd) .b { margin-top: 3px; margin-bottom: 3px; }
 .phone:is([data-layout="telemetry"], [data-layout="rally"]) #fs .ft .b { display: block; }
 .phone[data-layout="rally"] .ft.first > .in .b { background: rgba(0, 0, 0, .25); } .phone[data-layout="rally"] .ft.first > .in .b u { background: #111; }
+/* over its limit the orange block is a plain tile: red wouldn't show up flashing over orange */
+.phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in { background: var(--base); box-shadow: inset 0 0 0 3px var(--s2); color: var(--fg); } .phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in .n { color: var(--fg); } .phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in :is(.k, small, .mx) { color: var(--fg-2); } .phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in .mx b { color: var(--fg); } .phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in .b { background: var(--track); } .phone[data-layout="rally"] #fs:not(.edit) .ft.first.over > .in .b u { background: var(--fg); }
+.phone[data-layout="rally"] #fs .alm > .in { box-shadow: none; }
+/* no panels: the red keeps clear of the next reading */
+.phone[data-layout="hairline"] #fs[data-opt="speed"] .fs-side { column-gap: 22px; } .phone[data-layout^="field"] #fs[data-opt="speed"] .fs-side { column-gap: 26px; }
 /* choosing: the limit in place of the bar */
 .el { display: none; font: 500 12px/1.2 var(--ui); color: var(--fg-2); } .el.on { color: var(--accent); font-weight: 600; } .phone[data-layout="rally"] .ft.first .el { color: #111; }
 #fs.edit .ft .mx, #fs.edit .ft:not(.rd) .b { display: none; } #fs.edit .ft .el { display: block; } #fs.edit .ft .mxl { display: block; position: static; margin: 0; text-align: left; } #fs.edit .ft:not(.rd) .n { line-height: 1; }
@@ -1255,7 +1260,7 @@ h1 { font-size: 30px; margin: 0; letter-spacing: -.01em; }
 .lp .hd { display: flex; align-items: center; } .lp .hd h2 { padding: 0; } .fs-pick .lp button { border: 0; justify-content: center; }
 .fs-pick .lp .back { width: 48px; margin-left: -12px; flex: none; } .lp .back svg { width: 24px; height: 24px; fill: currentColor; }
 .lp .pv { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: 6px; padding: 0 14px; border-radius: max(var(--r), 6px); box-shadow: inset 0 0 0 2px var(--accent); } .lp .pv .lf { flex: 1; } .lp .pv b { font: 700 26px/1 var(--ui); padding: 3px 4px; font-variant-numeric: tabular-nums; border-radius: 4px; } .lp .pv b.sel { background: color-mix(in srgb, var(--accent) 43%, transparent); } .lp .pv small { font: 500 14px var(--ui); color: var(--fg-2); }
-.lp .pad { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 1fr; gap: 6px; } .fs-pick .lp .pad button { min-height: 0; grid-column: span 4; font: 600 20px var(--ui); background: color-mix(in srgb, var(--fg) 9%, transparent); border-radius: max(var(--r), 6px); } .lp .pad.four button.l { grid-column: span 3 !important; } .lp .pad svg { width: 24px; height: 24px; fill: currentColor; }
+.lp .pad { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 1fr; gap: 6px; } .fs-pick .lp .pad button { min-height: 44px; grid-column: span 4; font: 600 20px var(--ui); background: color-mix(in srgb, var(--fg) 9%, transparent); border-radius: max(var(--r), 6px); } .lp .pad.four button.l { grid-column: span 3 !important; } .lp .pad svg { width: 24px; height: 24px; fill: currentColor; }
 .fs-pick .lp .pad .o { font-size: 15px; background: none; box-shadow: inset 0 0 0 1px var(--line); } .fs-pick .lp .pad .p { grid-column: span 8; background: var(--accent); color: var(--on-accent); font-size: 16px; } .lp .pad .p:disabled { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .fs-bar, .fs-hint { transition: none; } }
 
@@ -3862,7 +3867,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.7", "date": "29 December 2026", "text": "• Limits on the full screen dashboard. Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.\n• Lowest and highest. Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.\n• Each car has its own limits. A limit belongs to the reading, so it's the same in all five layouts, and it follows the units you choose. Backups include them.\n• Easier to read. In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, and very long numbers such as fuel rail pressure are written in thousands where they would be too small."};
+const CHANGES = {"version": "2.7", "date": "29 December 2026", "text": "• Limits on the full screen dashboard. Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.\n• Lowest and highest. Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.\n• Each car has its own limits. A limit belongs to the reading, so it's the same in all five layouts, and it follows the units you choose. Backups include them.\n• Easier to read. In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, very long numbers such as fuel rail pressure are written in thousands, and all the numbers in a layout are the same size. On narrow phones the lowest and highest move to a line under the reading."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {
@@ -5840,19 +5845,21 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     const white = h => h.replace(/<circle cx="100" cy="100" r="98" fill="var\(--base\)"\/>/, "").replace(/var\(--red\)|#FF453A/g, "#fff").replace(/var\(--board, #111\)/g, "var(--deep)").replace(/r="80" fill="#F0E3C4"/, 'r="80" fill="#C4161C"').replace(/(<path d="M97.2 100L99 24h2L102.8 100z" fill=")[^"]+/, "$1#fff").replace(/#2E2E2C|#5A1F14/g, "rgba(255,255,255,.3)");
     function round(el, k, v, lay, draw) {
       const sv = el.querySelector("svg.rg"), [a, z] = ends(k), L = limit(k), ed = fs.classList.contains("edit"), ink = lay === "atomic" ? "#4A3520" : lay === "rally" ? "#F2F0EA" : "var(--fg)";
-      const foot = (t, c) => `<text x="100" y="${lay === "atomic" ? 74 : lay === "fieldunit2" ? 172 : 158}" text-anchor="middle" font-size="14" font-weight="600" fill="${c}" style="font-family:var(--ui)">${t}</text>`;
+      const foot = (t, c) => `<text x="100" y="${lay === "atomic" ? 74 : lay === "fieldunit2" ? 172 : 158}" text-anchor="middle" font-size="${/^field/.test(lay) ? 16 : 15}" font-weight="600" fill="${c}" style="font-family:var(--ui)">${t}</text>`;
       let x = "";
       if (ed) x = foot(said(k), L == null ? lay === "atomic" || lay === "rally" ? ink : "var(--fg-2)" : lay === "atomic" ? ink : "var(--accent)");
       else if (v != null) {
         if (L != null) { const [x1, y1] = polar(100, 100, 77, 135 + 2.7 * pct(k, L)), [x2, y2] = polar(100, 100, 99, 135 + 2.7 * pct(k, L)), l = (c, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`; x = l("var(--base)", 7) + l("var(--red)", 4); }
-        if (a != null) x += foot(`\u2193${brief(k, a)}  \u2191${brief(k, z)}`, ink);
+        /* Panel gauges have them either side of the hub, clear of the needle */
+        const side = (t, at) => `<text x="${at}" y="114" text-anchor="middle" font-size="${t.length > 5 ? 12.5 : 15}" font-weight="600" fill="${ink}" style="font-family:var(--ui)">${t}</text>`;
+        if (a != null) x += lay === "atomic" ? side("\u2193" + brief(k, a), 64) + side("\u2191" + brief(k, z), 136) : foot(`\u2193${brief(k, a)}  \u2191${brief(k, z)}`, ink);
       }
       sv.innerHTML += x; const o = over(k, v); el.classList.toggle("over", o);
       if (o) el.querySelector(".alm > .in").innerHTML = `<svg class="rg" viewBox="0 0 200 200"><circle class="disc" cx="100" cy="100" r="99"/>${white(draw() + x)}</svg>`;
     }
     /* ---- Setting it: a switch with − and + above the readings, and a number pad ---- */
     let key = "05", typed = "", fresh = false, before = null;
-    const share = r => r.unit === "%" && r.min === 0 && r.max === 100, most = r => share(r) ? r.max : r.max + (r.max - r.min) / 2;
+    const share = r => r.unit === "%" && r.min === 0 && r.max === 100, most = r => num(share(r) ? r.max : r.max + (r.max - r.min) / 2, r.dec), least = r => num(r.min, r.dec);
     const step = r => { let s = 10 ** -r.dec; for (;;) { if (s * 10 <= (r.max - r.min) / 80) s *= 10; else return s * 5 <= (r.max - r.min) / 80 ? s * 5 : s; } };
     const move = (r, v, up) => { const s = step(r), n = up ? Math.floor(v / s + 1e-6) + 1 : Math.ceil(v / s - 1e-6) - 1; return Math.max(r.min, Math.min(most(r), num(n * s, r.dec))); };
     const start = k => { const r = info(k), z = ends(k)[1], s = step(r), v = r.warn != null ? r.warn : z != null ? Math.min(r.max, z + (r.max - r.min) * .1) : r.min + (r.max - r.min) * .8; return Math.max(r.min, Math.min(r.max, num(Math.ceil(v / s - 1e-6) * s, r.dec))); };
@@ -5866,13 +5873,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
       p.querySelectorAll(".lb, .lp").forEach(e => e.remove()); h.style.display = rows.style.display = pad ? "none" : "";
       if (!pad) { h.insertAdjacentHTML("afterend", `<div class="lb"><div class="r"><span class="g"><b>Flash above</b><br><span class="lf"></span></span><button class="sw2" role="switch" aria-checked="${L != null}" aria-label="Flash above a limit" data-lm="sw"><i></i></button></div>${L == null ? "" : `<div class="r"><button class="sq" data-lm="-" aria-label="Lower the limit">\u2212</button><button class="num" data-lm="pad" aria-label="Limit ${text(L, r.dec)} ${r.unit}. Type a number">${text(L, r.dec)} ${r.unit}</button><button class="sq" data-lm="+" aria-label="Raise the limit">+</button></div>`}</div>`); live2(); return; }
       if (pad === "new") { typed = L == null ? "" : text(L, r.dec).replace("\u2212", "-"); fresh = !!typed; }
-      const n = (d, c = "") => `<button class="${c}" data-lm="n" data-d="${d}">${d}</button>`, neg = r.min < 0, four = neg && r.dec > 0, v = parseFloat(typed), ok = isFinite(v) && v >= r.min && v <= most(r);
+      const n = (d, c = "") => `<button class="${c}" data-lm="n" data-d="${d}">${d}</button>`, neg = r.min < 0, four = neg && r.dec > 0, v = parseFloat(typed), ok = isFinite(v) && v >= least(r) && v <= most(r);
       p.insertAdjacentHTML("beforeend", `<div class="lp"><div class="hd"><button class="back" data-lm="back" aria-label="Back to the readings">${BACK}</button><h2 class="xb">${r.label} limit</h2></div><div class="pv"><span class="lf"></span><b${fresh ? ` class="sel"` : ""}>${typed.replace("-", "\u2212") || "\u2013"}</b><small>${r.unit}</small></div><div class="pad${four ? " four" : ""}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => n(d)).join("")}${neg ? `<button class="l" data-lm="neg" aria-label="Minus">\u2212</button>` : ""}${r.dec ? `<button class="l" data-lm="n" data-d="." aria-label="Point">.</button>` : ""}${!neg && !r.dec ? `<span style="grid-column:span 4"></span>` : ""}${n(0, "l")}<button class="l" data-lm="del" aria-label="Delete">${DEL}</button><button class="o" data-lm="none">No limit</button><button class="p" data-lm="save"${ok ? "" : " disabled"}>Save</button></div></div>`);
       live2();
     }
     /* What moves while it's open */
     function live2() {
-      const f = pick().querySelector(".lf"); if (!f) return; const r = info(key), v = parseFloat(typed), bad = pick().querySelector(".lp") && isFinite(v) && (v < r.min || v > most(r));
+      const f = pick().querySelector(".lf"); if (!f) return; const r = info(key), v = parseFloat(typed), bad = pick().querySelector(".lp") && isFinite(v) && (v < least(r) || v > most(r));
       const s = bad ? `Choose from ${text(r.min, r.dec)} to ${text(most(r), r.dec)} ${r.unit}` : facts(); if (f.textContent !== s) f.textContent = s;
     }
     const redo = pad => { editor(key, pad); paint(performance.now(), true); };
@@ -5890,12 +5897,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
       }
       else if (a === "del") { typed = fresh ? "" : typed.slice(0, -1); fresh = false; redo("on"); }
       else if (a === "none") { put1(key, null); redo(); }
-      else if (a === "save") { const v = parseFloat(typed); if (isFinite(v) && v >= r.min && v <= most(r)) { put1(key, v); redo(); } }
+      else if (a === "save") { const v = parseFloat(typed); if (isFinite(v) && v >= least(r) && v <= most(r)) { put1(key, v); redo(); } }
     }
     /* From the number pad, back goes to the list */
     const back = () => { if (!pick().querySelector(".lp")) return false; redo(); return true; };
     const flash = () => fs.classList.toggle("alarm", !fs.classList.contains("edit") && !!fs.querySelector(".ft.over"));
-    return { ALARM, load, clear, tile, round, editor, live: live2, click, back, flash };
+    return { ALARM, brief, load, clear, tile, round, editor, live: live2, click, back, flash };
   })();
 
   let keys = readings(opt);
@@ -6032,7 +6039,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     fs.querySelectorAll(".ft:not(.alm)").forEach(el => {
       const k = el.dataset.k, r = info(k), goal = value(k);
       const v = shown[k] = goal == null ? null : shown[k] == null || force ? goal : shown[k] + (goal - shown[k]) * .35;
-      const txt = v == null ? none() : text(v, r.dec), f = v == null ? 0 : Math.max(0, Math.min(1, (v - r.min) / (r.max - r.min))), hot = v != null && r.warn != null && v >= r.warn;
+      const txt = v == null ? none() : LIM.brief(k, v), f = v == null ? 0 : Math.max(0, Math.min(1, (v - r.min) / (r.max - r.min))), hot = v != null && r.warn != null && v >= r.warn;
       el.setAttribute("aria-label", `${label(k)} ${txt} ${v == null ? "" : r.unit}`);
       if (el.classList.contains("rd")) {
         const cells = Math.max(r.max.toFixed(r.dec).replace(".", "").length, r.min < 0 ? 4 : 2);
@@ -6041,6 +6048,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
         return;
       }
       const name = el.querySelector(".k"); if (k === "VOLT") { name.textContent = label(k); if (name.scrollWidth > name.clientWidth + 1) name.textContent = label(k, true); }
+      if (k === "11") { name.textContent = r.label; if (name.scrollWidth > name.clientWidth + 1) name.textContent = "Throttle"; }
       const n = el.querySelector(".n"), unit = v == null ? "" : `<small>${r.unit}</small>`;
       if (lay === "retro" && v != null) { const m = Math.max(r.max.toFixed(r.dec).replace(".", "").length, r.min < 0 ? 4 : 2), raw = txt.replace("\u2212", "-"), len = raw.replace(".", "").length;
         n.innerHTML = `<span class="lcd"><em>${ghost(m, r.dec)}</em><span>${"!".repeat(Math.max(0, m - len)) + raw}</span></span>${unit}`; }
