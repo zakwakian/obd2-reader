@@ -8,6 +8,8 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
@@ -288,6 +290,7 @@ internal class FullTile(
     /** The ink on Rally stage's orange block: another on it while it's red. */
     private fun block() = if (skin.alarm) Color.WHITE else if (blockHot) onRed else onOrange
     private var blockHot = false
+    private val fade = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /** Smaller on a narrow phone, so the names still fit beside it. */
     private fun meterW(w: Float) = if (meterless(w)) 0f else (w - 12f) * if (statsUnder && small) 0.24f else if (w < 165f) 0.3f else 0.38f
@@ -327,7 +330,8 @@ internal class FullTile(
         if (!over || !flashes) return moving
         // Over its limit: the same reading in white on red, fading in and out over it.
         val level = AlarmFlash.level()
-        if (level > 0f) {
+        if (skin.light && !(roundGauge && skin.layout == DashLayout.RALLY)) lightFlash(canvas, w, h, v, f, hot, level)
+        else if (level > 0f) {
             val normal = skin
             canvas.saveLayerAlpha(-OUT - 2f, -2f, w + OUT + 2f, h + 2f, (level * 255f).roundToInt())
             skin = alarm()
@@ -336,6 +340,54 @@ internal class FullTile(
             canvas.restore()
         }
         return moving || AlarmFlash.moves
+    }
+
+    /**
+     * The flash on a light look. Fading its dark letters into white ones would lose them halfway, so only
+     * the red fades, and the letters change at once where white starts to read well on it.
+     */
+    private fun lightFlash(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean, level: Float) {
+        if (level <= 0f) return
+        val plain = if (roundGauge) skin.bg else skin.under
+        val mix = ColorUtils.blendARGB(plain, skin.deep, level)
+        fun each(of: (mix: Int, plain: Int, red: Int) -> Float): Int {
+            fun one(shift: Int) = (of(mix shr shift and 255, plain shr shift and 255, skin.deep shr shift and 255) * 255f).roundToInt().coerceIn(0, 255)
+            return Color.rgb(one(16), one(8), one(0))
+        }
+        if (level < WHITE_FROM) { // multiplied: the panel turns to the mix, dark letters stay dark
+            fade.xfermode = MULTIPLY; fade.color = each { m, p, _ -> m / p.coerceAtLeast(1).toFloat() }
+        } else { // screened: the red gets lighter, white letters stay white
+            val normal = skin
+            skin = alarm()
+            paint(canvas, w, h, v, f, hot)
+            skin = normal
+            if (level >= 1f) return
+            fade.xfermode = SCREEN; fade.color = each { m, _, red -> (m - red) / (255f - red) }
+        }
+        redShape(canvas, w, h, fade)
+    }
+
+    /** The shape that turns red, in the style's own shape. */
+    private fun redShape(canvas: Canvas, w: Float, h: Float, p: Paint) {
+        fun box(r: Float) = canvas.drawRoundRect(0f, 0f, w, h, r, r, p)
+        when {
+            roundGauge -> canvas.drawCircle(w / 2f, h / 2f, minOf(w, h) * 0.495f, p)
+            !framed -> canvas.drawRoundRect(-OUT, 0f, w + OUT / 2f, h, 4f, 4f, p)
+            else -> when (skin.layout) {
+                DashLayout.LIVERY -> { liveryPath(w, h); canvas.drawPath(path, p) }
+                DashLayout.CYBERPUNK -> { cutPath(w, h); canvas.drawPath(path, p) }
+                DashLayout.TELEMETRY -> box(2f)
+                DashLayout.COCKPIT -> box(16f)
+                DashLayout.ATOMIC -> box(12f)
+                else -> box(6f)
+            }
+        }
+    }
+
+    private fun liveryPath(w: Float, h: Float) { rect.set(0f, 0f, w, h); path.panel(rect, skin.skew / 2, skin.radius) }
+    private fun cutPath(w: Float, h: Float) {
+        val c = 12f
+        path.reset(); path.moveTo(0f, 0f); path.lineTo(w - c, 0f); path.lineTo(w, c); path.lineTo(w, h); path.lineTo(c, h); path.lineTo(0f, h - c); path.close()
     }
 
     private fun paint(canvas: Canvas, w: Float, h: Float, v: Float?, f: Float, hot: Boolean) {
@@ -392,13 +444,12 @@ internal class FullTile(
         fill.shader = null
         fun box(colour: Int, r: Float) { fill.color = colour; canvas.drawRoundRect(0f, 0f, w, h, r, r, fill) }
         // Styles without a panel stand on one while they flash.
-        if (skin.alarm && !framed) { fill.color = skin.panel; canvas.drawRoundRect(-OUT, 0f, w + OUT / 2f, h, 4f, 4f, fill); return }
+        if (skin.alarm && !framed) { fill.color = skin.panel; redShape(canvas, w, h, fill); return }
         fun edge(colour: Int, r: Float, t: Float) { line.color = colour; line.strokeWidth = t; canvas.drawRoundRect(t / 2, t / 2, w - t / 2, h - t / 2, r, r, line) }
         when (skin.layout) {
             DashLayout.LIVERY -> {
-                val lean = skin.skew / 2; val o = skewOffset(lean, h)
-                rect.set(0f, 0f, w, h)
-                path.panel(rect, lean, skin.radius)
+                val o = skewOffset(skin.skew / 2, h)
+                liveryPath(w, h)
                 fill.color = skin.panel; canvas.drawPath(path, fill)
                 // The stripe covers the red panel's own edge.
                 val out = if (skin.alarm) 0.75f else 0f
@@ -411,8 +462,7 @@ internal class FullTile(
             }
             DashLayout.COCKPIT -> { box(skin.panel, 16f); edge(skin.outline, 16f, 1f) }
             DashLayout.CYBERPUNK -> {
-                val c = 12f
-                path.reset(); path.moveTo(0f, 0f); path.lineTo(w - c, 0f); path.lineTo(w, c); path.lineTo(w, h); path.lineTo(c, h); path.lineTo(0f, h - c); path.close()
+                cutPath(w, h)
                 fill.color = skin.panel; canvas.drawPath(path, fill)
                 line.color = skin.outline; line.strokeWidth = 1f; canvas.drawPath(path, line)
                 fill.color = if (hot) skin.red else skin.s2; canvas.drawRect(0f, 0f, 34f, 2f, fill)
@@ -708,6 +758,10 @@ internal class FullTile(
         const val STATS_LINE = 11f
         /** "Limit 105 °C". */
         const val LIMIT_LINE = 13f
+        /** How red a light look's reading is when its letters turn white. */
+        private const val WHITE_FROM = 0.6f
+        private val MULTIPLY = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY)
+        private val SCREEN = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
         /** How far the flash's red reaches past the sides of a reading that has no panel. */
         const val OUT = 8f
         val DASHES = DashPathEffect(floatArrayOf(7f, 5f), 0f)

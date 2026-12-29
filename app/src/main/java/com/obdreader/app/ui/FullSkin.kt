@@ -37,6 +37,8 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
     val layout = context.dashLayout()
     val bg = opaque(tone(R.attr.obdBg, DEEP))
     val panel = tone(R.attr.obdSurface, DEEP)
+    /** The red a reading over its limit flashes in. */
+    val deep = DEEP
     val outline = tone(R.attr.obdOutline, VEIL)
     val fg = tone(R.attr.obdTextPrimary)
     val muted = tone(R.attr.obdTextSecondary)
