@@ -229,7 +229,7 @@ internal class FullTile(
     /** Where the name goes: the room across it in a tile of [w] by [h]. */
     private fun nameRoom(w: Float, h: Float): Float = (w - statsRoom()).let { room ->
         when {
-            skin.atomic -> if (beside) w - 12f - meterW(w) - 8f else if (oneLine(room)) room - 24f - skin.width("${reading.widest} ${reading.unit}", 22f, skin.mono) - 8f else room - 16f
+            skin.atomic -> if (beside) w - 12f - meterW(w) - if (meterless(w)) 16f else 8f else if (oneLine(room)) room - 24f - skin.width("${reading.widest} ${reading.unit}", 22f, skin.mono) - 8f else room - 16f
             listed -> room - 8f - skin.width("HIGH", 13f, skin.mono) - 8f
             else -> room - padLeft(h) - padRight(h)
         }
@@ -268,7 +268,7 @@ internal class FullTile(
     private fun statsLine(canvas: Canvas, x: Float, y: Float, room: Float) {
         if (unsupported) return
         val s = "\u2193${lowest ?: return}  \u2191${highest ?: return}"
-        skin.text(canvas, s, x, y, skin.fitSize(s, 12f, statFace, room), if (orange) block() else if (skin.fieldUnit) skin.ink else skin.fg, statFace)
+        skin.text(canvas, s, x, y, skin.fitSize(s, 11.5f, statFace, room), if (orange) block() else if (skin.fieldUnit) skin.ink else skin.fg, statFace)
     }
 
     /**
@@ -289,7 +289,10 @@ internal class FullTile(
     private var blockHot = false
 
     /** Smaller on a narrow phone, so the names still fit beside it. */
-    private fun meterW(w: Float) = (w - 12f) * if (statsUnder && small) 0.24f else if (w < 165f) 0.3f else 0.38f
+    private fun meterW(w: Float) = if (meterless(w)) 0f else (w - 12f) * if (statsUnder && small) 0.24f else if (w < 165f) 0.3f else 0.38f
+
+    /** A panel meter too narrow to read gives way to a level bar. */
+    private fun meterless(w: Float) = statsUnder && small && (w - 12f) * 0.24f < 28f
 
     /** The name's size in a tile of [w] by [h], small enough for the whole name if that's still readable. */
     fun nameFit(w: Float, h: Float): Float {
@@ -396,7 +399,9 @@ internal class FullTile(
                 rect.set(0f, 0f, w, h)
                 path.panel(rect, lean, skin.radius)
                 fill.color = skin.panel; canvas.drawPath(path, fill)
-                path.reset(); path.moveTo(o, 0f); path.lineTo(o + 6f, 0f); path.lineTo(6f, h); path.lineTo(0f, h); path.close()
+                // The stripe covers the red panel's own edge.
+                val out = if (skin.alarm) 0.75f else 0f
+                path.reset(); path.moveTo(o - out, 0f); path.lineTo(o + 6f, 0f); path.lineTo(6f, h); path.lineTo(-out, h); path.close()
                 fill.color = if (hot) skin.red else skin.s1; canvas.drawPath(path, fill)
             }
             DashLayout.TELEMETRY -> {
@@ -429,7 +434,7 @@ internal class FullTile(
     /** The biggest the number may be in a tile of [w] by [h], before it's evened out with the others: [wanted] is what the tile has the height for. */
     private fun wanted(w: Float, h: Float): Float = when {
         // While choosing, the limit's line needs room under it.
-        skin.atomic -> if (beside) minOf(if (kind == FullDash.Layout.WALL) 24f else 20f, if (editing || statsUnder) (h - nameSize - LIMIT_LINE - 20f) / 0.75f else 99f).coerceAtLeast(14f) else if (oneLine(w - statsRoom())) 24f else 20f
+        skin.atomic -> if (beside) minOf(if (kind == FullDash.Layout.WALL) 24f else 20f, if (editing || statsUnder) (h - nameSize - LIMIT_LINE - if (meterless(w)) 30f else 20f) / 0.75f else 99f).coerceAtLeast(14f) else if (oneLine(w - statsRoom())) 24f else 20f
         listed -> if (small) 21f else minOf(h * if (statsUnder) 0.3f else 0.34f, 28f)
         else -> when (skin.layout) {
             DashLayout.LIVERY -> minOf(h * 0.44f, w * 0.23f, 50f)
@@ -440,7 +445,7 @@ internal class FullTile(
             DashLayout.FIELD, DashLayout.FIELD2 -> if (kind == FullDash.Layout.SPEED) 30f else if (small) 26f else minOf(h * 0.42f, w * 0.26f, 46f)
             else -> minOf(h * 0.44f, w * 0.27f, 54f)
         }.let { size ->
-            if (statsUnder) minOf(size, (h - nameSize * 1.12f - 3 * lineGap(h) - barHeight(h) - LIMIT_LINE - if (skin.layout == DashLayout.RALLY) 8f else 5f) / if (skin.layout == DashLayout.RETRO) 1.04f else 0.86f)
+            if (statsUnder) minOf(size, (h - nameSize * 1.12f - 3 * lineGap(h) - barHeight(h) - STATS_LINE - if (skin.layout == DashLayout.RALLY) 11.8f else 6.8f) / if (skin.layout == DashLayout.RETRO) 1.04f else 0.86f)
             else if (editing && h < 72f) size * 0.84f else size // room for the limit in a low tile
         }
     }
@@ -507,12 +512,13 @@ internal class FullTile(
         // While the readings are being chosen, the limit is written where the bar is.
         val barH = if (editing) LIMIT_LINE * 0.86f else barHeight(h)
         val gap = lineGap(h)
-        val more = if (statsUnder) gap + LIMIT_LINE else 0f
+        val more = if (statsUnder) gap + STATS_LINE else 0f
         // Three lines, centred. A line of lettering is as tall as its capitals plus a little air.
         // Retro digital's segments fill their whole height, so they need more.
         val nameH = nameSize * 1.12f; val numH = want * if (retro) 1.04f else 0.86f
         val total = nameH + gap + numH + gap + barH + 1f
-        val top = (h - total - more) / 2f
+        // The arrows reach a little under their line.
+        val top = (h - total - more) / 2f - if (statsUnder) 1.7f else 0f
         val face = numberFace
         val onBlock = block()
         val nameInk = if (orange) onBlock else skin.nameInk
@@ -586,7 +592,7 @@ internal class FullTile(
             else -> {
                 // Follows the lean of a livery's panel at its foot.
                 fill.color = if (orange) ColorUtils.setAlphaComponent(block(), 70) else skin.track; canvas.drawRect(l, y, r, y + barH, fill)
-                fill.color = if (orange) block() else if (hot) skin.red else skin.fg; canvas.drawRect(l, y, l + (r - l) * f, y + barH, fill)
+                fill.color = if (orange) block() else if (hot) skin.red else if (skin.atomic) skin.s1 else skin.fg; canvas.drawRect(l, y, l + (r - l) * f, y + barH, fill)
             }
         }
         // The limit, as a line across the bar.
@@ -618,17 +624,19 @@ internal class FullTile(
         }
         if (beside) {
             val mr = pad + meterW(full)
-            skin.meter(canvas, pad, pad, mr, h - pad, ends, needle, warn, 14f, mark)
-            val x = mr + 8f; val room = w - pad - x
+            val flat = meterless(full)
+            if (!flat) skin.meter(canvas, pad, pad, mr, h - pad, ends, needle, warn, 14f, mark)
+            val x = mr + 8f; val room = w - pad - x - if (flat) 8f else 0f
             // The name needs the whole width here, so the highest and lowest go beside the number, with arrows for words.
             val sides = if (editing || statsUnder || unsupported) emptyList() else listOfNotNull(highest?.let { "\u2191$it" }, lowest?.let { "\u2193$it" })
             val sideSize = sideSize(room)
-            val more = if (editing || statsUnder) LIMIT_LINE + 4f else 0f
+            val more = if (flat) LIMIT_LINE + 9f else if (editing || statsUnder) LIMIT_LINE + 4f else 0f
             val total = nameSize + 6f + minOf(wanted(full, h), numberMost) * 0.75f + more
-            val top = (h - total) / 2f
+            val top = (h - total) / 2f - if (flat) 1.7f else 0f
             drawName(canvas, x, top + nameSize * 0.85f, room, skin.muted)
             val under = top + nameSize + 6f; val tall = total - more - nameSize - 6f
             line(x, top + total - more)
+            if (flat) bar(canvas, x, x + room, top + total - more + 6f, 4f, f, hot)
             sides.forEachIndexed { i, t -> skin.text(canvas, t, w - pad - 2f, under + tall / 2f + (if (i == 0) -1f else 11.5f), sideSize, skin.fg, skin.ui600, Paint.Align.RIGHT) }
             if (editing) limitLine(canvas, x, top + total, room, Paint.Align.LEFT) else if (statsUnder) statsLine(canvas, x, top + total, room)
         } else if (oneLine(w)) {
@@ -693,6 +701,8 @@ internal class FullTile(
         const val UNIT_SMALL = 12f
         /** Mk II's level bar isn't drawn shorter than this. */
         const val LEAST_BAR = 24f
+        /** "↓60 ↑105". */
+        const val STATS_LINE = 11f
         /** "Limit 105 °C". */
         const val LIMIT_LINE = 13f
         /** How far the flash's red reaches past the sides of a reading that has no panel. */

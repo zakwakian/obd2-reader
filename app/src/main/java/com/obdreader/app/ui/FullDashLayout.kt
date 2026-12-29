@@ -346,10 +346,12 @@ class FullDashLayout(
     private fun grid(list: List<FullTile>, l: Float, t: Float, r: Float, b: Float, columns: Int, columnGap: Float = GAP) {
         val rows = (list.size + columns - 1) / columns
         val w = (r - l - columnGap * (columns - 1)) / columns
+        // In a low window the rows stand closer together.
+        val rowGap = if ((b - t - GAP * (rows - 1)) / rows < 62f) 6f else GAP
         // Upright there's more height than a reading needs.
-        val h = ((b - t - GAP * (rows - 1)) / rows).let { if (tall && kind != FullDash.Layout.ROUND) minOf(it, 120f) else it }
+        val h = ((b - t - rowGap * (rows - 1)) / rows).let { if (tall && kind != FullDash.Layout.ROUND) minOf(it, 120f) else it }
         list.forEachIndexed { i, v ->
-            val x = l + (i % columns) * (w + columnGap); val y = t + (i / columns) * (h + GAP)
+            val x = l + (i % columns) * (w + columnGap); val y = t + (i / columns) * (h + rowGap)
             put(v, x, y, x + w, y + h)
         }
     }
