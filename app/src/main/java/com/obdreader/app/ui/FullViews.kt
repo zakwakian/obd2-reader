@@ -281,7 +281,8 @@ internal class FullTile(
         if (skin.width(cased(s), MIN_NAME, skin.names) > nameRoom(w, h) && s.length <= 11) return true
         // Mk II's level bar shares the number's line.
         if (listed) return reading.widest.length <= 4 && w - 8f - statsRoom() - skin.width("${reading.widest} ${reading.unit}", numberFit(w, h)!!.first, skin.mono) - 10f <= LEAST_BAR
-        return reading.widest.length <= 4 && numberFit(w, h)!!.let { (fit, least) -> fit < least }
+        // A longer number ("-14.5") may be smaller than the others, but not too small to read.
+        return numberFit(w, h)!!.let { (fit, least) -> when (reading.widest.length) { in 0..4 -> fit < least; 5 -> fit < 14f; else -> false } }
     }
 
     /** The ink on Rally stage's orange block: another on it while it's red. */

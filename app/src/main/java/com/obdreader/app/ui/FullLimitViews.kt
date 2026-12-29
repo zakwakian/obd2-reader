@@ -223,7 +223,7 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
             keys.addView(line, LayoutParams(MATCH, 0, 1f).apply { if (keys.childCount > 0) topMargin = px(6f) })
         }
         fun key(s: String, spoken: Int? = null, tap: () -> Unit) = parts.button(s, 20f, spoken?.let { context.getString(it) }, parts.shape(parts.quiet)) { tap(); refresh() }
-        fun digit(d: Int) = key("$d") { p.digit(d) }.apply { if (d == 5) id = R.id.fullPad5 else if (d == 0) id = R.id.fullPad0 }
+        fun digit(d: Int) = key("$d") { p.digit(d) }.apply { when (d) { 0 -> id = R.id.fullPad0; 1 -> id = R.id.fullPad1; 5 -> id = R.id.fullPad5 } }
         for (r in 0..2) row(*(1..3).map { digit(r * 3 + it) to 1f }.toTypedArray())
         val last = mutableListOf<Pair<View, Float>>()
         if (p.hasMinus) last += key("\u2212", R.string.full_pad_minus) { p.minus() } to 1f

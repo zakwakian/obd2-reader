@@ -424,8 +424,8 @@ full_result() {   # $1 what was checked, $2 0 when it worked
   if [ "$2" = 0 ] && alive; then log "full screen, $1: OK"; else log "full screen, $1: FAILED"; FAIL=1; shot "2x-full-failed-$(echo "$1" | tr -c 'a-z\n' '-')"; fi
 }
 full_tap() { local XY; XY=$(full_center "$1"); [ -n "$XY" ] && adb shell input tap $XY; sleep 1; }
-# While choosing readings: a limit on the first one (coolant, which the demo car has well above 50 °C). On with
-# the switch, off again from the number pad, then 50 typed: it flashes red. The limit is left on, so every
+# While choosing readings: a limit on the first one (coolant, which the demo car has well above 150 °F, the units
+# of the emulator). On with the switch, off again from the number pad, then 150 typed: it flashes red. The limit is left on, so every
 # layout and style after this is seen with one reading over its limit.
 full_limits() {
   local OK
@@ -434,8 +434,8 @@ full_limits() {
   full_tap fullLimitNumber; shot 2f5-full-limit-pad
   adb logcat -c; full_tap fullPadNone; full_log "limit: 05 none"; full_result "no limit from the number pad" $?
   full_tap fullLimitSwitch; full_tap fullLimitNumber
-  adb logcat -c; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
-  full_log "limit: 05 50.0"; full_result "a limit typed" $?
+  adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
+  full_log "limit: 05 65.5"; full_result "a limit typed" $?
   full_log "over: 05"; full_result "over its limit" $?
   shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
 }
