@@ -2464,6 +2464,11 @@ fi
 # 30-second code check a quiet notification appears (its own low-importance channel: no sound or pop-up).
 if adb shell run-as $PKG ls > /dev/null 2>&1; then
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
+  # The app's first look at the codes after connecting is what the car already had, so that has to be done
+  # first: on a slow phone the new code could otherwise be in it, and then it's rightly not announced.
+  demo_on || connect_demo || log "new code while driving: no Demo car"
+  read_codes_until "[0-9] trouble codes" "before-new" || log "new code while driving: codes not read first"
+  scroll_top
   adb logcat -c
   adb shell am start -n $PKG/.HomeActivity --es demo_new_code P0300 > /dev/null 2>&1
   NC=no; for i in $(seq 1 25); do adb logcat -d -s OBD2Alerts:I | grep -q "new code P0300: quiet" && { NC=yes; break; }; sleep 2; done
