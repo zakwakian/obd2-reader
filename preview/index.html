@@ -4557,7 +4557,7 @@ document.querySelector(".statusbar").addEventListener("click", () => {
   const gR = smoother(v => { rp = v; draw(); }, 2), gS = smoother(v => { sp = v; draw(); }, 0.05);
   const r0 = rpmGauge.set, s0 = speedGauge.set;
   rpmGauge.set = v => { r0(v); gR(v); };
-  speedGauge.set = v => { s0(v); gS(v); };
+  speedGauge.set = v => { s0(v); gS(uVal("0D", v)); };   /* the car sends km/h; these three layouts draw your unit */
   function slot(k, v) {
     const d = slotsR.find(x => x[0] === k); if (!d) return; const [, , , dec, lo, hi, warn] = d;
     const txt = v == null ? naText() : v.toFixed(dec), hot = v != null && warn != null && v >= warn, f = v == null ? 0 : Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
@@ -5574,7 +5574,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     live = state === "connected";
     if (!live) { trail.length = 0; prevSpeed = null; accel = 0; draw(); return; }
     if (typeof sc !== "undefined" && sc.startedAt !== tripStart) { tripStart = sc.startedAt; resetPeaks(); }
-    const v = lastSpeed;
+    const v = lastSpeed != null && unitsMph ? lastSpeed / 0.621371 : lastSpeed;   /* lastSpeed is in your unit; g needs km/h */
     if (v != null && v !== prevSpeed) {
       if (prevSpeed != null) { const dt = Math.max(0.05, (t - prevAt) / 1000); accel += (1 - Math.exp(-dt / 0.6)) * ((v - prevSpeed) / 3.6 / dt - accel); }
       prevSpeed = v; prevAt = t;
