@@ -36,7 +36,7 @@ jobs:
   quick:
     needs: app
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -74,9 +74,44 @@ jobs:
               full_close || log "style $STYLE: FAILED (full screen didn't close)"
             else log "style $STYLE: FAILED (full screen didn't open)"; fi
           done 3< <(echo "$STYLES" | tr '|' '\n')
-          # The fade itself, with the phone's animations on.
+          # The number pad of the third reading (battery or boost: a point, a minus).
+          nth() { app_views "$OUT/views.txt"; python3 -c '
+          import re, sys
+          stack = []; hits = []
+          for line in open(sys.argv[1], encoding="utf-8", errors="ignore"):
+              m = re.search(r"^(\s*)\S+\{[^}]* (-?\d+),(-?\d+)-(-?\d+),(-?\d+)", line)
+              if not m: continue
+              depth = len(m.group(1)); x1, y1, x2, y2 = map(int, m.groups()[1:])
+              while stack and stack[-1][0] >= depth: stack.pop()
+              ox = sum(s[1] for s in stack); oy = sum(s[2] for s in stack); stack.append((depth, x1, y1))
+              if "app:id/fullTile" in line: hits.append((ox + (x1 + x2) // 2, oy + (y1 + y2) // 2))
+          n = int(sys.argv[2])
+          if len(hits) > n: print(*hits[n])' "$OUT/views.txt" "$1"; }
+          pictures() {   # $1 name: full screen, choosing, the list and pads of the first and another reading
+            if full_open; then
+              sleep 14; shot "6k-$1-full"; full_control fullChoose; shot "6k-$1-choosing"
+              full_tap fullTile; sleep 2; shot "6k-$1-list"; full_tap fullLimitNumber; shot "6k-$1-pad"
+              adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+              XY=$(nth $2); [ -n "$XY" ] && adb shell input tap $XY; sleep 2; full_tap fullLimitSwitch; shot "6k-$1-list$2"; full_tap fullLimitNumber; shot "6k-$1-pad$2"
+              full_close || log "pictures $1: FAILED (full screen didn't close)"
+            else log "pictures $1: FAILED (full screen didn't open)"; fi
+          }
+          # The fade itself, with the phone's animations on, in Rally stage by day and night too.
           adb shell settings put global animator_duration_scale 1; sleep 2
-          if full_open; then sleep 14; for n in 1 2 3 4 5 6; do shot "6j-fade-$n"; done; full_close; fi
+          for STYLE in "Rally stage" "Rally stage night" "Asphalt"; do
+            SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z')
+            disconnect_app; close_trip || true
+            open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
+            sleep 4; connect_demo; scroll_top; sleep 6
+            if full_open; then sleep 14; for n in 1 2 3 4 5 6 7 8; do shot "6j-$SLUG-$n"; done; full_close; fi
+          done
+          adb shell settings put global animator_duration_scale 0
+          N=2; [ "$API" = 33 ] && N=6; [ "$API" = 36 ] && N=3   # battery; boost in the layouts that show it there
+          pictures usual $N
+          # The same on a small phone, 360 by 640 dp.
+          adb shell wm size 720x1280; adb shell wm density 320; sleep 6; app_front; sleep 2; scroll_top; sleep 4
+          pictures small $N
+          adb shell wm size reset
           adb shell wm density reset
           adb logcat -d > "$OUT/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
@@ -89,7 +124,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Full screen steps on Android API ${{ matrix.api }}
-        timeout-minutes: 100
+        timeout-minutes: 140
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api }}
@@ -115,7 +150,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2|6[fghij]|11[ef]', n): continue
+              if not re.match(r'2|6[fghijk]|11[ef]', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY
