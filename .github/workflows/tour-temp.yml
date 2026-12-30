@@ -33,6 +33,7 @@ jobs:
           path: OBD2Reader.apk
 
   quick:
+    if: false   # running since 12:24 UTC on the same app code (dbb0fc7)
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -119,7 +120,6 @@ jobs:
 
   # The full tour, as after a release.
   tour:
-    if: false   # started once the search steps pass
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 358
