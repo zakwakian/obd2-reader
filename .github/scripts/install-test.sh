@@ -809,6 +809,14 @@ search_tour() {
   # The first Back can close only the keyboard.
   adb logcat -c; for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
   search_log "closed" 1 && [ "$(view_flag pageDiagnostics)" = V ]; search_result "Back closes it, on Diagnostics" $?
+  # The "New trouble code" notification is tapped while the search is open: the codes must show, not the search.
+  diag_top; adb logcat -c; tap_id searchButton; search_log "open"; sleep 2
+  adb shell am start -n $PKG/.HomeActivity --ez show_codes true > /dev/null 2>&1
+  search_log "closed" && [ "$(view_flag pageDiagnostics)" = V ]; search_result "makes way for a new trouble code" $?
+  # A long sideways drag over the results must not change the tab behind them.
+  diag_top; adb logcat -c; tap_id searchButton; search_log "open"; search_type temp; adb shell input swipe 950 1000 100 1000 200; sleep 2
+  ! search_log "closed" 1; search_result "a sideways drag leaves it open" $?
+  for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
   alive || { log "search: FAILED (app stopped)"; FAIL=1; }
 }
 full_tour

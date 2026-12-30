@@ -226,8 +226,8 @@ internal class SearchScreen(
             setPadding(dp(16f), dp(14f), dp(16f), dp(16f))
             addView(LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                addView(words(marked(e.name, q), 18f, 600, fg), LayoutParams(0, WRAP, 1f))
-                end(this, e, now, 15f, chevron = false)
+                addView(named(words(marked(e.name, q), 18f, 600, fg), now, 15f), LayoutParams(0, WRAP, 1f))
+                end(this, e, now, chevron = false)
             }, LayoutParams(MATCH, WRAP))
             addView(words(e.path, 13f, 400, muted).apply { setPadding(0, dp(2f), 0, 0) })
             if (e.help.isNotEmpty()) addView(words(if (SettingsSearch.marks(e.name, q).isEmpty()) marked(e.help, q) else e.help, 13f, 400, muted).apply {
@@ -237,8 +237,10 @@ internal class SearchScreen(
                 text = context.getString(if (e.id in SettingsSearch.PAGE || e.id == LOG) R.string.search_go else R.string.search_open, (e.parent ?: e).name)
                 // The whole panel is one button to a screen reader.
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                // Without its own space above and below, so the panel's edges are even.
+                insetTop = 0; insetBottom = 0; minHeight = dp(44f); minimumHeight = dp(44f)
                 setOnClickListener { onOpen(e) }
-            }, LayoutParams(MATCH, WRAP).apply { topMargin = dp(8f) })
+            }, LayoutParams(MATCH, WRAP).apply { topMargin = dp(12f) })
             asButton(this) { onOpen(e) }
         }
     }
@@ -253,18 +255,38 @@ internal class SearchScreen(
                 orientation = VERTICAL
                 if (more != null) addView(words(more, 13f, 400, muted))
                 else {
-                    addView(words(marked(e.name, q), 15f, 500, fg))
+                    addView(named(words(marked(e.name, q), 15f, 500, fg), now, 14f), LayoutParams(MATCH, WRAP))
                     if (under.isNotEmpty()) addView(words(if (e.parent == null) marked(under, q) else under, 13f, 400, muted).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(1f), 0, 0) })
                 }
             }, LayoutParams(0, WRAP, 1f))
-            end(this, e, now, 14f, chevron = true)
+            end(this, e, now, chevron = true)
             asButton(this) { onOpen(e) }
         }, LayoutParams(MATCH, WRAP))
         list.addView(View(context).apply { setBackgroundColor(line) }, LayoutParams(MATCH, 1))
     }
 
-    /** The end of a line: the setting's own switch, or its current value and an arrow. */
-    private fun end(row: LinearLayout, e: Entry, now: Now, size: Float, chevron: Boolean) {
+    /** A setting's name with its current value at the end of the line, or on a line of its own when both don't fit. */
+    private fun named(name: TextView, now: Now, size: Float): View =
+        if (now.on != null || now.value.isEmpty()) name else NameAndValue(context, name, words(now.value, size, 400, accentText), dp(12f))
+
+    private class NameAndValue(context: Context, private val name: TextView, private val value: TextView, private val gap: Int) : LinearLayout(context) {
+        init {
+            addView(name, LayoutParams(0, WRAP, 1f)); addView(value, LayoutParams(WRAP, WRAP))
+        }
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            name.measure(free, free); value.measure(free, free)
+            val beside = name.measuredWidth + gap + value.measuredWidth <= MeasureSpec.getSize(widthMeasureSpec)
+            orientation = if (beside) HORIZONTAL else VERTICAL
+            gravity = if (beside) Gravity.CENTER_VERTICAL else Gravity.START
+            (name.layoutParams as LayoutParams).apply { width = if (beside) 0 else MATCH; weight = if (beside) 1f else 0f }
+            (value.layoutParams as LayoutParams).marginStart = if (beside) gap else 0
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
+    /** The end of a line: the setting's own switch, or an arrow. */
+    private fun end(row: LinearLayout, e: Entry, now: Now, chevron: Boolean) {
         if (now.on != null) {
             row.addView(MaterialSwitch(context).apply {
                 isChecked = now.on; contentDescription = e.name; minHeight = dp(48f)
@@ -272,10 +294,6 @@ internal class SearchScreen(
             }, LayoutParams(WRAP, WRAP).apply { marginStart = dp(12f) })
             return
         }
-        if (now.value.isNotEmpty()) row.addView(words(now.value, size, 400, accentText).apply {
-            maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.END
-            maxWidth = ((this@SearchScreen.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) * 0.42f).toInt()
-        }, LayoutParams(WRAP, WRAP).apply { marginStart = dp(12f) })
         if (chevron) row.addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_chevron_right); imageTintList = ColorStateList.valueOf(muted)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

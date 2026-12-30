@@ -189,7 +189,7 @@ class SettingsSearchTest {
         assertEquals(listOf("readDtcButton", "helpRow", "unitsRow"), SettingsSearch.recent(saved))
         assertEquals(listOf("carRow"), SettingsSearch.recent("nothing,carRow,carRow,"))
         assertEquals(emptyList<String>(), SettingsSearch.recent(null))
-        // Which menus were opened last stays on this phone.
+        // Which menus were opened last isn't in the app's own backup file.
         assertFalse(BackupFile.isBackedUp(SettingsSearch.PREF_RECENT))
     }
 

@@ -64,7 +64,7 @@ internal fun MainActivity.setupDashboard() {
     listOf(R.id.stripesDash, R.id.stripesDiag, R.id.stripesGraphs).forEach { findViewById<LiveryStripesView>(it).visibility = if (livery) View.VISIBLE else View.GONE }
     if (livery) {
         findViewById<View>(R.id.topBar).setPadding(0, dp(92f).toInt(), 0, 0)
-        findViewById<View>(R.id.titleDiagRow).setPadding(0, dp(92f).toInt(), 0, 0)
+        findViewById<View>(R.id.titleDiagnostics).setPadding(0, dp(92f).toInt(), 0, 0)
         findViewById<View>(R.id.titleGraphs).setPadding(0, dp(92f).toInt(), 0, 0)
     }
     if (dash == DashLayout.COCKPIT) {

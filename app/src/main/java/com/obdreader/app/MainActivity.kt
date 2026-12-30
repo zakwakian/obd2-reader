@@ -957,6 +957,7 @@ open class MainActivity : AppCompatActivity() {
         }
         if (intent?.getBooleanExtra(com.obdreader.app.session.Alerts.EXTRA_SHOW_CODES, false) != true) return
         intent.removeExtra(com.obdreader.app.session.Alerts.EXTRA_SHOW_CODES)
+        closeSearch() // an open search would cover them
         findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_diagnostics
     }
 
@@ -1237,7 +1238,7 @@ open class MainActivity : AppCompatActivity() {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 swipeDownX = ev.rawX; swipeDownY = ev.rawY; swipeDownTime = ev.eventTime
-                swipeTracking = ::bottomNav.isInitialized && full == null; swiping = false
+                swipeTracking = ::bottomNav.isInitialized && full == null && search == null; swiping = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> { swipeTracking = false; swiping = false }
             MotionEvent.ACTION_MOVE -> if (swipeTracking && !swiping) {

@@ -54,10 +54,12 @@ jobs:
           search_tour
           # The search in one style of each look, upright; then sideways, and on a small phone with large text.
           pics() {   # $1 name
-            diag_top; adb logcat -c
+            tap_tab Graphs; sleep 3; shot "6s-$1-graphs"
+            diag_top; shot "6s-$1-diag"; adb logcat -c
             if tap_id searchButton && search_log "open"; then
-              sleep 2; shot "6s-$1-open"; search_type temp; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-temp"
+              sleep 2; shot "6s-$1-open"; search_type temp; shot "6s-$1-keys"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-temp"
               search_clear; search_type abs; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-abs"
+              search_clear; search_type compass; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-switch"
               adb logcat -c; for k in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
             else log "pictures $1: FAILED (the search didn't open)"; fi
           }
