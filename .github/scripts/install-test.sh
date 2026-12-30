@@ -709,7 +709,9 @@ drag_up_600() {
 }
 tap_record() {
   scroll_top
-  local XY; XY=$(view_center recordButton); [ -n "$XY" ] || return 1
+  # On a slow phone the view list can come back cut short, without the button in it: read it again.
+  local XY i; for i in 1 2 3 4 5; do XY=$(view_center recordButton); [ -n "$XY" ] && break; sleep 2; done
+  [ -n "$XY" ] || return 1
   set -- $XY
   if [ "$2" -gt 2000 ]; then drag_up_600; adb shell input tap $1 $(( $2 - 580 )); else adb shell input tap $1 $2; fi
 }
