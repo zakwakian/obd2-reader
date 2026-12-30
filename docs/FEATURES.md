@@ -161,6 +161,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 ## Settings, backup and updates
 
 - **Diagnostics sections:** Car and connection, Deeper checks, Display and readings, and Help and feedback, each opening and closing.
+- **Search in Diagnostics:** tap the magnifier beside the title to find any setting or check by its name, by a choice inside its menu, or by an everyday word such as psi, ABS or temp. Results appear from the second letter, with each one's current value or switch, and tapping one goes straight to it.
 - **Back up and restore:** settings, cars, history and recorded drives in one file you keep, to move to a new phone. Routes and VIN only if you choose.
 - **Updates from inside the app:** checks GitHub about once a day, shows what's new, and downloads and installs with one tap.
 - **New version notification:** a quiet notification when an update is out, even when the app isn't open. Never while connected to your car.

@@ -112,6 +112,8 @@ class SettingsSearchTest {
         assertEquals("Oil temp", best("oil"))
         assertTrue("Oil temp" in names("oil"))
         assertTrue("Clear history" in names("clear"))
+        // Readings with the word in their name come before ones it only describes.
+        names("temp").let { assertTrue(it.indexOf("Oil temp") in 0 until it.indexOf("Coolant")) }
     }
 
     @Test fun matchesTheStartOfWordsOnlyAndEveryWord() {
@@ -170,10 +172,10 @@ class SettingsSearchTest {
         val hit = SettingsSearch.find("steering", listOf(e)).single()
         assertTrue(hit.byHelp)
         val why = SettingsSearch.why(hit, "steering")
-        assertTrue(why, why.startsWith("…") && "steering" in why && why.length <= 64)
+        assertTrue(why, why.startsWith("…") && "steering" in why && why.length <= 92)
         assertEquals("", SettingsSearch.why(SettingsSearch.find("codes", listOf(e)).single(), "codes"))
         val start = SettingsSearch.why(SettingsSearch.find("reads", listOf(e)).single(), "reads")
-        assertTrue(start, start.startsWith("Reads codes") && start.endsWith("…"))
+        assertTrue(start, start.startsWith("Reads codes") && start.endsWith("…") && start.length <= 91)
         // Never fails, whatever is typed.
         for (q in listOf("\\", "[a", "a*b", "$1", "(", "°f", "İİ", "ﬁlter", "\uD83D\uDE97\uD83D\uDE97", "a".repeat(5000))) for (x in entries) {
             SettingsSearch.results(q, listOf(x))?.best?.let { SettingsSearch.why(it, q) }

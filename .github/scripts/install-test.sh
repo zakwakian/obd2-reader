@@ -754,6 +754,63 @@ close_trip() {
   for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 900 300; sleep 1; tap_text "Done" > /dev/null && return 0; done
   return 1
 }
+# ---------- The search over Diagnostics (2.8) ----------
+# What it did is read from its own log lines (tag OBD2Search): how many things it found, never what was typed.
+search_log() {   # waits up to $2 s (default 12) for a search log line matching $1 since the log was last cleared
+  local t=0
+  while :; do
+    adb logcat -d -s OBD2Search:I 2>/dev/null > "$OUT/search.txt"
+    grep -q "$1" "$OUT/search.txt" && return 0
+    [ $t -ge "${2:-12}" ] && return 1
+    sleep 1; t=$((t + 1))
+  done
+}
+search_found() { sed -n 's/.*found: \([0-9][0-9]*\).*/\1/p' "$OUT/search.txt" | tail -1; }
+search_type() { adb logcat -c; adb shell input text "$1"; sleep 2; }
+search_clear() { tap_id searchClear > /dev/null; tap_id searchBox > /dev/null; }
+# Whether the app is on the search ("yes"), from a fresh screen dump left in $OUT/ui-search.xml.
+search_dump() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-search.xml" 2>/dev/null; }
+search_result() { if [ "$2" = 0 ]; then log "search: $1"; else log "search: FAILED ($1; $(tail -2 "$OUT/search.txt" 2>/dev/null | sed 's/.*OBD2Search[^:]*: //' | tr '\n' ';'))"; FAIL=1; fi; }
+# Taps the switch on the best match: it has the setting's name as its label, and so does the text beside it.
+search_switch() {
+  search_dump
+  local b; b=$(grep -o '<node [^>]*checkable="true"[^>]*>' "$OUT/ui-search.xml" | grep "content-desc=\"$1\"" | head -1 | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b; [ $# = 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+# From the magnifier beside the title: nothing at one letter, results from the second, into a menu and
+# back with the results still there, a switch, something that lives on the page, no results, and Back.
+search_tour() {
+  local A B
+  diag_top; adb logcat -c
+  tap_id searchButton && search_log "open"; search_result "opened from the magnifier" $?
+  sleep 2; shot 12a-search
+  search_type t; adb logcat -d -s OBD2Search:I > "$OUT/search.txt" 2>/dev/null
+  ! grep -q "found: [0-9]" "$OUT/search.txt"; search_result "waits for the second letter" $?
+  search_type e; search_log "found: [0-9]"; A=$(search_found); [ "${A:-0}" -gt 5 ]; search_result "looks from the second letter (${A:-none} found)" $?
+  search_type mp; search_log "found: [0-9]"; B=$(search_found); [ "${B:-0}" -gt 0 ] && [ "$B" -lt "${A:-0}" ]; search_result "narrows down as more is typed (${B:-none} found)" $?
+  shot 12b-search-temp
+  adb logcat -c; tap_exact "Open Units" && search_log "to: unitsRow" && search_log "outlined in the menu"; search_result "opens Units with Temperature outlined" $?
+  shot 12c-search-units
+  adb shell input keyevent KEYCODE_BACK; sleep 3; search_dump
+  grep -q "Best match" "$OUT/ui-search.xml"; search_result "back from the menu to the results" $?
+  search_clear; search_type compass; sleep 1; adb logcat -c
+  search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: off"; A=$?
+  shot 12d-search-switch
+  search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: on"; B=$?
+  [ $A = 0 ] && [ $B = 0 ]; search_result "a switch works in the results, off and on again" $?
+  search_clear; search_type zzzz; search_log "found: 0"; sleep 1; search_dump; grep -q "Nothing found" "$OUT/ui-search.xml"; search_result "says when nothing is found" $?
+  shot 12e-search-none
+  search_clear; search_type adapter%slog; adb logcat -c
+  tap_exact "Go to Adapter log" && search_log "outlined on the page"; search_result "goes to Adapter log on the page" $?
+  shot 12f-search-on-page
+  diag_top; adb logcat -c; tap_id searchButton; sleep 2; search_dump
+  grep -q 'text="Recent"' "$OUT/ui-search.xml" && grep -q 'text="Adapter log"' "$OUT/ui-search.xml"; search_result "lists what was opened last" $?
+  shot 12g-search-recent
+  # The first Back can close only the keyboard.
+  adb logcat -c; for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
+  search_log "closed" 1 && [ "$(view_flag pageDiagnostics)" = V ]; search_result "Back closes it, on Diagnostics" $?
+  alive || { log "search: FAILED (app stopped)"; FAIL=1; }
+}
 full_tour
 # The five layouts, chosen with the preview. Twin dials is last, so the styles below are seen full
 # screen with it: every style draws those two dials itself.
@@ -2325,6 +2382,7 @@ if tap_scrolled "Units" && tap_contains "Miles (mph" && tap_contains "Fahrenheit
 else
   log "units: FAILED (couldn't change)"; FAIL=1
 fi
+search_tour
 adb shell dumpsys notification > "$OUT/notifications.txt" 2>/dev/null
 grep -q "mId='alerts'" "$OUT/notifications.txt" && log "alerts channel: created" || { log "alerts channel: FAILED (missing)"; FAIL=1; }
 alive && log "still running after tour: OK" || log "still running after tour: FAILED"

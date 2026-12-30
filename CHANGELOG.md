@@ -2,6 +2,11 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.8 (30 December 2026)
+- **Search in Diagnostics.** Tap the magnifier beside the title and start typing. From the second letter, a list of matching settings and checks appears and narrows down as you type. The best match is on top, with its current value or its switch.
+- **It looks inside the menus too.** Search for psi, oil temp, graphite or bluetooth, for example, and it finds the menu each one is in. Everyday words work as well as the names in the app, and so do small typing mistakes. Tap a result to go straight there, with the setting outlined for a moment.
+- **Quick picks and recent settings.** Before you type, the search offers the settings people ask for most, and the last three you opened from it.
+
 ## 2.7 (29 December 2026)
 - **Limits on the full screen dashboard.** Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.
 - **Lowest and highest.** Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.

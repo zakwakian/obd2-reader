@@ -30,6 +30,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.obdreader.app.R
@@ -72,6 +73,8 @@ internal class SearchScreen(
     private val muted = context.themeColor(R.attr.obdTextSecondary)
     private val accentText = context.themeColor(R.attr.obdAccentText)
     private val line = context.themeColor(R.attr.obdOutline)
+    /** Hairline and Rally stage have no accent colour to pick letters out with, so they're underlined there. */
+    private val underline = ColorUtils.calculateContrast(accentText or OPAQUE, fg or OPAQUE) < 1.3
 
     private val box = EditText(context)
     private val clear = icon(R.drawable.ic_close, R.string.search_clear) { query = ""; box.requestFocus(); onType() }
@@ -227,7 +230,7 @@ internal class SearchScreen(
                 end(this, e, now, 15f, chevron = false)
             }, LayoutParams(MATCH, WRAP))
             addView(words(e.path, 13f, 400, muted).apply { setPadding(0, dp(2f), 0, 0) })
-            if (e.help.isNotEmpty()) addView(words(if (hit.byHelp) marked(e.help, q) else e.help, 13f, 400, muted).apply {
+            if (e.help.isNotEmpty()) addView(words(if (SettingsSearch.marks(e.name, q).isEmpty()) marked(e.help, q) else e.help, 13f, 400, muted).apply {
                 maxLines = if (hit.byHelp) 4 else 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(2f), 0, 0)
             })
             if (now.on == null) addView(MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
@@ -251,7 +254,7 @@ internal class SearchScreen(
                 if (more != null) addView(words(more, 13f, 400, muted))
                 else {
                     addView(words(marked(e.name, q), 15f, 500, fg))
-                    if (under.isNotEmpty()) addView(words(if (e.parent == null) marked(under, q) else under, 13f, 400, muted).apply { setPadding(0, dp(1f), 0, 0) })
+                    if (under.isNotEmpty()) addView(words(if (e.parent == null) marked(under, q) else under, 13f, 400, muted).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(1f), 0, 0) })
                 }
             }, LayoutParams(0, WRAP, 1f))
             end(this, e, now, 14f, chevron = true)
@@ -315,17 +318,18 @@ internal class SearchScreen(
     private fun marked(text: String, q: String): CharSequence {
         val at = if (q.isEmpty()) emptyList() else SettingsSearch.marks(text, q)
         if (at.isEmpty()) return text
-        return SpannableString(text).apply { at.forEach { setSpan(Picked(context, accentText), it.first, it.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } }
+        return SpannableString(text).apply { at.forEach { setSpan(Picked(context, accentText, underline), it.first, it.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } }
     }
 
-    private class Picked(context: Context, private val ink: Int) : MetricAffectingSpan() {
+    private class Picked(context: Context, private val ink: Int, private val line: Boolean) : MetricAffectingSpan() {
         private val face = context.uiTypeface(600)
         override fun updateMeasureState(p: TextPaint) { p.typeface = face }
-        override fun updateDrawState(p: TextPaint) { p.typeface = face; p.color = ink }
+        override fun updateDrawState(p: TextPaint) { p.typeface = face; p.color = ink; p.isUnderlineText = line }
     }
 
     private companion object {
         const val MAX_CHARS = 60
+        const val OPAQUE = 0xFF000000.toInt()
         /** The adapter log opens on the page, not in a menu of its own. */
         const val LOG = "logCard"
     }

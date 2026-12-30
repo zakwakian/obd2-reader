@@ -176,7 +176,7 @@ object SettingsSearch {
         for (t in typed) when {
             starts(t, e.inName, loose) -> { score += 100 + (if (t == typed.first() && e.inName.first().startsWith(t)) 20 else 0) + (if (t in e.inName) 15 else 0); own = true; byHelp = false }
             // The everyday word itself ("abs") comes before a name that only starts like it ("Absolute engine load").
-            t.length >= WHOLE_CHARS && t in e.inWords -> { score += 115; own = true; byHelp = false }
+            t.length >= WHOLE_CHARS && t in e.inWords -> { score += 113; own = true; byHelp = false }
             starts(t, e.inWords, loose) -> { score += 60; own = true; byHelp = false }
             starts(t, e.inPath, loose) -> score += 5
             t.length >= HELP_CHARS && starts(t, e.inHelp, loose) -> { score += 20; own = true }
@@ -220,7 +220,7 @@ object SettingsSearch {
         if (help.isEmpty() || marks(hit.entry.name, query).isNotEmpty()) return ""
         val at = if (hit.byHelp) marks(help, query).firstOrNull()?.first ?: 0 else 0
         val from = if (at < 24) 0 else help.indexOf(' ', at - 18) + 1
-        return (if (from > 0) "…" else "") + cut(help.substring(from), 62)
+        return (if (from > 0) "…" else "") + cut(help.substring(from), 90)
     }
 
     private fun cut(s: String, max: Int): String = if (s.length <= max) s else s.take(max).substringBeforeLast(' ').trimEnd(',', '.', ':', ' ') + "…"
