@@ -234,6 +234,17 @@ internal fun MainActivity.downloadAndInstall(release: com.obdreader.app.obd.Upda
         }
     }
 }
+/** The topics in Help, in order: title and text. The search lists them too. */
+internal val HELP_TOPICS = listOf(
+    R.string.help_start_title to R.string.help_start_body,
+    R.string.help_adapters_title to R.string.help_adapters_body,
+    R.string.help_car_title to R.string.help_car_body,
+    R.string.help_auto_title to R.string.help_auto_body,
+    R.string.help_codes_title to R.string.help_codes_body,
+    R.string.help_battery_title to R.string.help_battery_body,
+    R.string.help_location_title to R.string.help_location_body,
+    R.string.help_safety_title to R.string.help_safety_body,
+)
 /** Setup help inside the app, so someone given just the APK can get going without the README. */
 internal fun MainActivity.showHelp() {
     val sheet = BottomSheetDialog(this)
@@ -248,17 +259,7 @@ internal fun MainActivity.showHelp() {
         setTextColor(themeColor(R.attr.obdTextPrimary))
         typeface = uiTypeface(600)
     })
-    val sections = listOf(
-        R.string.help_start_title to R.string.help_start_body,
-        R.string.help_adapters_title to R.string.help_adapters_body,
-        R.string.help_car_title to R.string.help_car_body,
-        R.string.help_auto_title to R.string.help_auto_body,
-        R.string.help_codes_title to R.string.help_codes_body,
-        R.string.help_battery_title to R.string.help_battery_body,
-        R.string.help_location_title to R.string.help_location_body,
-        R.string.help_safety_title to R.string.help_safety_body,
-    )
-    for ((title, body) in sections) {
+    for ((title, body) in HELP_TOPICS) {
         list.addView(TextView(this).apply {
             setText(title)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -282,4 +283,5 @@ internal fun MainActivity.showHelp() {
     sheet.setContentView(androidx.core.widget.NestedScrollView(this).apply { addView(list) })
     sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
     sheet.show()
+    sheetShown(sheet)
 }

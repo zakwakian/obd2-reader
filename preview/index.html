@@ -1308,6 +1308,26 @@ body:has(.phone.fs-on) .rotate-btn { visibility: hidden; }
 .dn-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; } .dn-seg svg { width: 18px; height: 18px; fill: currentColor; }
 /* Android Auto: Disconnect and Demo are icons, so their words are never cut short */
 .car-act.ic { padding: 0; width: max(26px, 5.2cqi); height: max(26px, 5.2cqi); display: inline-grid; place-items: center; } .car-act.ic svg { width: 60%; height: 60%; fill: currentColor; }
+/* ===== Search in Diagnostics (2.8): a screen of its own over the page ===== */
+mark.sr { background: none; color: var(--accent); font-weight: 700; }
+.sr-none { padding: 28px 8px; text-align: center; color: var(--fg-2); font-size: 14px; line-height: 1.45; } .sr-none b { display: block; color: var(--fg); font-size: 16px; font-weight: 600; margin-bottom: 4px; } .sr-none button { color: var(--accent); font-weight: 600; min-height: 44px; }
+.sr-ico { margin-right: -8px; } .sr-ico svg { fill: var(--fg); }
+.sr-screen { position: absolute; inset: 0; background: var(--base); z-index: 4; display: flex; flex-direction: column; color: var(--fg); padding-top: 34px; } .statusbar { z-index: 5; } .sr-screen[hidden] { display: none; }
+.sr-top { display: flex; align-items: center; height: 56px; border-bottom: 1px solid var(--line); padding: 0 6px; flex: none; } .sr-top button { width: 44px; height: 48px; display: grid; place-items: center; flex: none; } .sr-top button[hidden] { display: none; } .sr-top svg { width: 24px; height: 24px; fill: var(--fg); }
+.sr-top input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: inherit; font: 400 18px var(--ui); padding: 0 6px; caret-color: var(--accent); } .sr-top input::placeholder { color: var(--fg-2); opacity: 1; }
+.sr-body { flex: 1; overflow-y: auto; padding: 14px 16px 28px; scrollbar-width: none; }
+.sr-h { font-size: 14px; font-weight: 600; margin: 16px 0 2px; } .sr-h:first-child { margin-top: 0; }
+.sr-best { background: var(--panel); border-radius: var(--r); padding: 14px 16px 16px; box-shadow: inset 0 0 0 1px var(--line); margin-top: 8px; } .sr-best .t { display: flex; gap: 12px; align-items: baseline; font-size: 18px; font-weight: 600; } .sr-best .t span { flex: 1; } .sr-best .t em { font-style: normal; font-size: 15px; font-weight: 500; color: var(--accent); }
+/* a setting's name with its value at the end of the line, or on a line of its own when both don't fit */
+.sr-screen .nv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; } .sr-screen .nv > * { flex: 0 1 auto; }
+.sr-best p { font-size: 13px; color: var(--fg-2); margin: 2px 0 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .sr-best .go { margin-top: 12px; height: 44px; width: 100%; background: var(--accent); color: var(--on-accent); border-radius: max(var(--r), 4px); font-size: 15px; font-weight: 600; } .sr-best .t .switch { align-self: center; }
+.sr-l { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 7px 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; } .sr-l > span:first-child { flex: 1; min-width: 0; } .sr-l b { display: block; font-size: 15px; font-weight: 500; } .sr-l small { display: block; font-size: 13px; color: var(--fg-2); } .sr-l em { font-style: normal; font-size: 14px; color: var(--accent); } .sr-l svg { width: 20px; height: 20px; fill: var(--fg-2); flex: none; }
+/* the setting it leads to */
+@keyframes srglow { 0%, 60% { outline-color: var(--accent); } 100% { outline-color: transparent; } } .sr-glow { outline: 2px solid transparent; outline-offset: 4px; animation: srglow 2.4s ease-out both; border-radius: 6px; } @media (prefers-reduced-motion: reduce) { .sr-glow { animation-timing-function: step-end; } }
+.sr-top input::-webkit-search-cancel-button { display: none; } .sr-top input { appearance: none; border-radius: 0; }
+.phone[data-theme="pitlane"] :is(mark.sr, .sr-l em, .sr-best .t em) { color: var(--s2); }
+/* styles with no accent colour of their own to pick letters out with */
+.phone:is([data-layout="rally"], [data-layout="hairline"], [data-layout="retro"], [data-layout^="field"], [data-theme="apex"], [data-theme="british"]) mark.sr { text-decoration: underline; text-underline-offset: 2px; }
 </style>
 
 <p class="note"><b>Live preview of the Android app, its Android Auto screen, its home-screen widget and its picture-in-picture window.</b> Every button works. Connections run against the same simulated car as the app's demo mode, because a browser can't reach a real adapter.</p>
@@ -1472,7 +1492,7 @@ body:has(.phone.fs-on) .rotate-btn { visibility: hidden; }
         </button>
         <button class="setting" id="updatesRow">
           <div class="r"><span>App updates</span><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
-          <div class="h" id="updatesSub">Version 2.7 · checks for new versions once a day, and lets you know</div>
+          <div class="h" id="updatesSub">Version 2.8 · checks for new versions once a day, and lets you know</div>
           <span class="upd-check" id="updatesCheck" role="button" tabindex="0">Check for updates</span>
         </button>
       </div>
@@ -3875,7 +3895,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.7", "date": "29 December 2026", "text": "• Limits on the full screen dashboard. Give any reading a limit, and its whole tile flashes red while the reading is above it, every time, until it's back at or below. Tap the dash, then Choose readings, then a reading, and switch on Flash above. Set the number with − and +, or tap it to type one. A line on the tile's bar shows where the limit is. If your phone's animations are off, the tile stays red instead of flashing.\n• Lowest and highest. Every full screen reading now shows the highest and lowest it has been since the app connected. Reset, in Choose readings, starts them again and leaves your limits alone.\n• Each car has its own limits. A limit belongs to the reading, so it's the same in all five layouts, and it follows the units you choose. Backups include them.\n• Easier to read. In narrow full screen tiles the unit now sits beside the bar so the number can be bigger, very long numbers such as fuel rail pressure are written in thousands, and all the numbers in a layout are the same size. On narrow phones the lowest and highest move to a line under the reading."};
+const CHANGES = {"version": "2.8", "date": "30 December 2026", "text": "• Search in Diagnostics. Tap the magnifier beside the title and start typing. From the second letter, a list of matching settings and checks appears and narrows down as you type. The best match is on top, with its current value or its switch.\n• It looks inside the menus too. Search for psi, oil temp, graphite or bluetooth, for example, and it finds the menu each one is in. Everyday words work as well as the names in the app, and so do small typing mistakes. Tap a result to go straight there, with the setting outlined for a moment.\n• Quick picks and recent settings. Before you type, the search offers the settings people ask for most, and the last three you opened from it."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {
@@ -6214,4 +6234,146 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
 })();
 window.carReady = true;
 if (location.hash === "#car") showView(true);
+
+/* ===== Search in Diagnostics (2.8) =====
+   The app's own rules (obd/SettingsSearch.kt): starts at the 2nd character, matches the start of words, every word
+   typed must match; names first, then the choices inside each menu, everyday words for them, and the help text. */
+(function () {
+  const phone = $("phone"), page = $("pageDiag"), content = page.querySelector(".content"), list = content.querySelector(".list");
+  const I = { mag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"/></svg>', x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/></svg>', back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/></svg>', go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg>' };
+  const READ = "Coolant|Fuel level|Battery|Boost|Oil temp|Intake air|Ambient air|Engine load|Throttle body|Manifold pressure|MAF airflow|Timing advance|Gearbox temp|Fuel pressure|Fuel rail pressure|Fuel rate|Short-term fuel trim|Long-term fuel trim|O2 sensor voltage|O2 sensor lambda|Catalyst temp|Exhaust gas temp|Commanded EGR|Module voltage|Accelerator pedal|Ethanol|Actual torque|Gear ratio|AdBlue (DEF) dosing|Odometer|Total engine run time".split("|");
+  const RKW = { "Coolant": "temperature water engine temp", "Oil temp": "temperature", "Intake air": "temperature temp iat", "Ambient air": "temperature temp outside", "Battery": "voltage volts", "Gearbox temp": "transmission temperature cvt", "Boost": "turbo pressure", "Odometer": "mileage distance km", "Catalyst temp": "temperature converter", "Exhaust gas temp": "temperature egt", "MAF airflow": "mass air flow", "O2 sensor voltage": "oxygen", "O2 sensor lambda": "oxygen mixture", "Fuel rate": "economy consumption" };
+  const unit = i => () => ($("unitsSetting").textContent.split(", ")[i] || "");
+  const el = id => id === "log" ? list.querySelector(".setting.log") : $(id);
+  /* id, everyday words, what's inside: [name, everyday words, value] */
+  const IDX = [
+    ["carRow", "vehicle manufacturer brand choose change", [["Manufacturer", "make brand"], ["Year", ""], ["Model", ""], ["Engine", "size motor"]]],
+    ["log", "debug commands export history", []],
+    ["fasterRow", "speed refresh rate slow lag quick", []],
+    ["vinPrivacyRow", "privacy private number", [["Show it in full", "vin"], ["Hide the last 6 characters", "vin serial"], ["Hide it completely", "vin"]]],
+    ["protocolRow", "can bus connection connect", ["Automatic (recommended)", "ISO 15765-4 CAN (11-bit, 500 kbaud)", "SAE J1850 PWM", "ISO 9141-2", "ISO 14230-4 KWP (fast init)", "ISO 14230-4 KWP (5-baud init)", "SAE J1850 VPW", "ISO 15765-4 CAN (29-bit, 500 kbaud)", "ISO 15765-4 CAN (11-bit, 250 kbaud)"].map(n => [n, ""])],
+    ["reconnectRow", "auto connection bluetooth wifi", []],
+    ["repliesRow", "recording", [["Record car replies", "recording"], ["Saved recordings", ""], ["Open a recording file", ""]]],
+    ["routeRow", "gps location map track privacy trip", []],
+    ["marketRow", "country region imported", ["United States and Canada", "Europe and the UK", "Australia", "New Zealand", "Japan", "China", "India", "Somewhere else"].map(n => [n, ""])],
+    ["alertsRow", "warnings sound vibrate notifications beep overheating temperature oil battery low overcharging", []],
+    ["historyRow", "old past previous fault dtc", [["Clear history", "delete erase"]]],
+    ["modulesRow", "abs brakes gearbox transmission tcm fault dtc body", [["Search every address", ""]]],
+    ["clearedRow", "used buying reset", []],
+    ["customRow", "pid formula own", [["Add reading", "new"]]],
+    ["enhancedRow", "gearbox maker manufacturer temperature", [["Read module information", "part numbers software"]]],
+    ["evRow", "hybrid electric voltage charging", []],
+    ["readinessRow", "emissions smog inspection test", []],
+    ["scanRow", "supported sensors pids", []],
+    ["testsRow", "misfire oxygen emissions", []],
+    ["autoRow", "tiles screen", []],
+    ["appIconRow", "color logo launcher", ["Racing green", "App orange", "Racing red", "Hi-vis yellow", "Cobalt", "Graphite", "Electric", "Clean white"].map(n => [n, "icon colour"])],
+    ["compassRow", "heading direction north", []],
+    ["slotsRow", "tiles gauges sensors change", READ.map(n => [n, RKW[n] || ""])],
+    ["fullLayoutRow", "landscape sideways horizontal limits maximum minimum flash", [["Dial in the middle", ""], ["Wall of readings", ""], ["One big speed", ""], ["Round gauges", ""], ["Twin dials", ""]]],
+    ["pipRow", "floating window overlay pip", []],
+    ["unitsRow", "metric imperial", [["Speed and distance", "km/h mph miles kilometres kilometers", unit(0)], ["Temperature", "celsius fahrenheit °c °f degrees", unit(1)], ["Pressure (boost, manifold)", "psi kpa bar", unit(2)]]],
+    ["widgetRow", "home screen", []],
+    ["backupRow", "export import transfer copy", [["Restore", "import"], ["Routes of recorded drives", "gps location"], ["The VIN you typed in", ""]]],
+    ["updatesRow", "version upgrade download new", []],
+    ["helpRow", "guide how support", [["Getting connected", "start"], ["Adapter types", "bluetooth wi-fi wifi"], ["If it won't connect", "trouble"], ["Android Auto", ""], ["What codes it reads", "clear"], ["Battery status", "charging voltage"], ["Your location", "gps privacy"], ["Read-only", "clear codes safe"]]],
+    ["reportRow", "bug crash contact issue", []],
+    ["ideaRow", "feature request contact feedback", []],
+  ];
+  const E = [];
+  const secs = [...list.querySelectorAll(".grp-head")].map(h => ({ name: h.querySelector(".grp-title").textContent, head: h, box: h.nextElementSibling, rule: h.nextElementSibling.nextElementSibling }));
+  const secOf = r => secs.find(s => s.box === r.parentElement);
+  const nameOf = r => (r.querySelector(".r > span") || r.querySelector(".r > button")).textContent.trim();
+  for (const [id, kw, inner] of IDX) {
+    const r = el(id); if (!r) { console.log("missing row", id); continue; }
+    const s = secOf(r), name = nameOf(r), v = r.querySelector(".r span:nth-child(2)");
+    const row = { id, name, kw, path: s.name, sec: s, help: (r.querySelector(".h") || {}).textContent || "", row: r, sw: r.querySelector(".switch"), val: () => v ? v.textContent.trim() : "", inner: [] };
+    E.push(row);
+    inner.forEach(([n, k, val]) => { const e = { id, name: n, kw: k || "", path: s.name + " › " + name, sec: s, row: r, help: "", parent: row, val: val || (() => "") }; row.inner.push(e); E.push(e); });
+  }
+  /* On the page itself, above the sections */
+  const TOP = { name: "Codes, car and battery" };
+  [["Read codes", "trouble fault dtc check engine light", "readBtn", "On this page"], ["VIN", "chassis number vehicle identification", "vin", "Vehicle"], ["Enter your VIN", "type plate", "vinEnter", "Vehicle"], ["Battery check", "voltage health starting cranking", "batteryCard", "On this page"], ["Watch the battery while the car is off", "overnight drain voltage", "batteryWatch", "Battery check"]]
+    .forEach(([name, kw, at, path]) => E.push({ name, kw, path, sec: TOP, at, help: "", val: () => "", sw: at === "batteryWatch" ? $(at) : null, inner: [] }));
+
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), words = s => norm(s).split(/[\s·,()?›-]+/).filter(Boolean);
+  const near = (a, b) => { /* one letter wrong, missing or extra, or two swapped */ if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return a.length > b.length ? x.slice(1) === y : a.length < b.length ? x === y.slice(1) : x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); };
+  const starts = (t, ws, q) => ws.some(w => w.startsWith(t) || (q && t.length >= 5 && [-1, 0, 1].some(d => near(t, w.slice(0, t.length + d)))));
+  function find(q, loose) {
+    const ts = words(q), out = []; if (norm(q).replace(/\s/g, "").length < 2) return null;
+    for (const e of E) {
+      const n = words(e.name), k = words(e.kw), h = words(e.help), p = words(e.path); let s = 0, own = false, ok = true, byHelp = true;
+      for (const t of ts) {
+        if (starts(t, n, loose)) { s += 100 + (t === ts[0] && n[0].startsWith(t) ? 20 : 0) + (n.includes(t) ? 15 : 0); own = true; byHelp = false; }
+        else if (t.length > 2 && k.includes(t)) { s += 113; own = true; byHelp = false; }
+        else if (starts(t, k, loose)) { s += 60; own = true; byHelp = false; }
+        else if (starts(t, p, loose)) s += 5;
+        else if (t.length > 2 && starts(t, h, loose)) { s += 20; own = true; } else { ok = false; break; }
+      }
+      if (ok && own) out.push({ e, s: s + (e.parent ? 0 : 8), byHelp });
+    }
+    out.sort((a, b) => b.s - a.s);
+    if (!out.length && !loose) return find(q, true);
+    return out;
+  }
+  const esc2 = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function mark(s, q) { const ts = words(q).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); return ts.length ? s.split(new RegExp(`((?:^|(?<=[\\s(·›-]))(?:${ts.join("|")}))`, "i")).map((p, i) => i % 2 ? `<mark class="sr">${esc2(p)}</mark>` : esc2(p)).join("") : esc2(s); }
+  const start = h => h.length > 60 ? h.slice(0, 58).replace(/\s\S*$/, "") + "…" : h;
+  /* why it was found, when the word isn't in its name */
+  const why = h => h.e.help && !mark(h.e.name, q).includes("<mark") ? (h.byHelp ? mark(snip(h.e.help, q), q) : esc2(start(h.e.help))) : "";
+  const snip = (h, q) => { const t = words(q)[0], i = norm(h).search(new RegExp("(^|\\s)" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))); if (i < 0) return ""; const a = i < 24 ? 0 : h.indexOf(" ", i - 18) + 1; let b = h.slice(a, a + 62); if (a + 62 < h.length) b = b.replace(/\s\S*$/, "") + "…"; return (a ? "…" : "") + b; };
+
+  let q = "", hits = null, recent = [];
+  const ico = document.createElement("button"); ico.className = "icon-btn sr-ico"; ico.setAttribute("aria-label", "Search Diagnostics"); ico.innerHTML = I.mag; content.querySelector(".topbar").append(ico);
+  const scr = document.createElement("div"); scr.className = "sr-screen"; scr.hidden = true; scr.innerHTML = `<div class="sr-top"><button id="srBack" aria-label="Back">${I.back}</button><input id="srIn2" type="search" enterkeyhint="search" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search Diagnostics" aria-label="Search Diagnostics"><button id="srX2" aria-label="Clear search" hidden>${I.x}</button></div><div class="sr-body" id="srBody"></div>`;
+  phone.append(scr); const input = $("srIn2");
+
+  const right = e => e.sw ? `<button class="switch" role="switch" aria-checked="${e.sw.type === "checkbox" ? e.sw.checked : e.sw.getAttribute("aria-checked")}" aria-label="${esc2(e.name)}"><i></i></button>` : I.go;
+  const none = () => `<div class="sr-none"><b>Nothing found for “${esc2(q.trim())}”</b>Try a shorter or simpler word, like temp, codes or widget.<br><button data-clear>Clear search</button></div>`;
+  /* no more than 4 choices from one menu, then a line that says how many more */
+  function trim(hs) { const n = new Map(), out = []; for (const h of hs) { if (h.e.parent) { const c = (n.get(h.e.parent) || 0) + 1; n.set(h.e.parent, c); if (c > 4) continue; } out.push(h); } n.forEach((c, p) => { if (c > 4) out.push({ more: c - 4, e: p }); }); return out; }
+
+  const line = (h, sub) => `<div class="sr-l" role="button" tabindex="0" data-e="${E.indexOf(h.e)}"><span><span class="nv"><b>${mark(h.e.name, q)}</b>${!h.e.sw && h.e.val() ? `<em>${esc2(h.e.val())}</em>` : ""}</span>${sub ? `<small>${sub}</small>` : ""}</span>${right(h.e)}</div>`;
+  function draw() {
+    hits = find(q); $("srX2").hidden = !q; const b = $("srBody"); b.scrollTop = 0;
+    if (!hits) {
+      const L = (t, a) => a.length ? `<div class="sr-h">${t}</div>` + a.map(e => line({ e })).join("") : "";
+      b.innerHTML = L("Recent", recent.slice(0, 3)) + L("Quick picks", ["unitsRow", "slotsRow", "carRow", "alertsRow", "helpRow"].map(id => E.find(e => e.id === id && !e.parent)).filter(e => !recent.slice(0, 3).includes(e))); return;
+    }
+    if (!hits.length) { b.innerHTML = none(); return; }
+    const t = hits[0].e, rest = trim(hits.slice(1)), groups = [...new Set(rest.map(h => h.e.sec))];
+    b.innerHTML = `<div class="sr-h">Best match</div><div class="sr-best" data-e="${E.indexOf(t)}"><div class="t${t.sw ? "" : " nv"}"><span>${mark(t.name, q)}</span>${t.sw ? right(t) : t.val() ? `<em>${esc2(t.val())}</em>` : ""}</div><p>${esc2(t.path)}</p>${t.help ? `<p>${mark(t.name, q).includes("<mark") ? esc2(t.help) : mark(t.help, q)}</p>` : ""}${t.sw ? "" : `<button class="go" data-e="${E.indexOf(t)}">${t.at || t.id === "log" ? "Go to" : "Open"} ${esc2((t.parent || t).name)}</button>`}</div>` +
+      groups.map(s => `<div class="sr-h">${s.name}</div>` + rest.filter(h => h.e.sec === s).map(h => h.more ? `<div class="sr-l" role="button" tabindex="0" data-e="${E.indexOf(h.e)}"><span><small>${h.more} more in ${esc2(h.e.name)}</small></span>${I.go}</div>` : line(h, h.e.parent ? "in " + esc2(h.e.parent.name) : why(h))).join("")).join("");
+  }
+  /* a heading is outlined together with its choices */
+  function ring(h) {
+    let last = h; while (last.nextElementSibling && last.nextElementSibling.matches(".radio, label, button.row")) last = last.nextElementSibling;
+    const box = h.parentElement; if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    const r = document.createElement("div"); r.setAttribute("aria-hidden", "true"); r.style.cssText = `position:absolute;pointer-events:none;left:${h.offsetLeft}px;top:${h.offsetTop}px;width:${h.offsetWidth}px;height:${last.offsetTop + last.offsetHeight - h.offsetTop}px`;
+    box.append(r); glow(r); setTimeout(() => r.remove(), 2500);
+  }
+  function glow(x) { if (!x) return; x.classList.remove("sr-glow"); void x.offsetWidth; x.classList.add("sr-glow"); setTimeout(() => x.classList.remove("sr-glow"), 2500); }
+  function open(e, onSwitch) {
+    input.blur(); recent = [e.parent || e, ...recent.filter(r => r !== (e.parent || e))];
+    if (e.sw && onSwitch) { e.sw.click(); draw(); return; }
+    if (e.at || e.sw || e.id === "log") { /* it lives on the page itself: go to it */
+      const x = e.at ? (e.at === "vin" ? content.querySelector(".vin-decal") : e.at === "batteryWatch" ? $(e.at).closest("label") : $(e.at)) : e.row; close();
+      if (e.row && e.row.parentElement.hidden) e.sec.head.click();
+      x.scrollIntoView({ block: "center" }); glow(x); return;
+    }
+    e.row.click();
+    if (e.parent) setTimeout(() => { const o = $("overlay"); if (!o) return; const m = [...o.querySelectorAll("button, label, h3, b, .n, .lbl, .h, div, span")].filter(x => x.offsetParent && x.textContent.trim().startsWith(e.name)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; if (m) { const x = m.closest("button, .radio, label") || m; x.scrollIntoView({ block: "center" }); x.matches(".trip-h") ? ring(x) : glow(x); } }, 350);
+  }
+  function clear() { q = input.value = ""; draw(); }
+  function close() { clear(); input.blur(); scr.hidden = true; ico.focus({ preventScroll: true }); }
+  const press = ev => { const c = ev.target.closest("[data-clear]"); if (c) { clear(); input.focus(); return; } const b = ev.target.closest("[data-e]"); if (!b) return; ev.stopPropagation(); open(E[+b.dataset.e], !!ev.target.closest(".switch")); };
+  $("srBody").addEventListener("click", press); $("srBody").addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches(".sr-l")) press(ev); });
+  input.addEventListener("input", () => { q = input.value; draw(); });
+  scr.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.stopPropagation(); close(); } if (ev.key === "Enter" && ev.target === input) input.blur(); });
+  $("srBody").addEventListener("touchmove", () => input.blur(), { passive: true });
+  $("srX2").onclick = () => { clear(); input.focus(); };
+  $("srBack").onclick = close;
+  ico.onclick = () => { scr.hidden = false; clear(); input.focus(); };
+  phone.querySelector(".nav").addEventListener("click", () => { if (!scr.hidden) close(); }, true);
+})();
 </script>

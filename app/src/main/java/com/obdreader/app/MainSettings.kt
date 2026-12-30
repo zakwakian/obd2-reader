@@ -238,4 +238,5 @@ internal fun MainActivity.showIconPicker() {
     }
     sheet.setContentView(androidx.core.widget.NestedScrollView(this).apply { addView(body) })
     sheet.show()
+    sheetShown(sheet)
 }

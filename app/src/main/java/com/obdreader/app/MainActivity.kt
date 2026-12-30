@@ -626,6 +626,7 @@ open class MainActivity : AppCompatActivity() {
         }
         setupFullScreen()
         setupGroups()
+        findViewById<View>(R.id.searchButton).setOnClickListener { openSearch() }
         startSteps.mark("sections")
         setupGraphs()
         startSteps.mark("graphs")
@@ -713,6 +714,8 @@ open class MainActivity : AppCompatActivity() {
         showPage(bottomNav.selectedItemId)
         // Drawn again (a day or night style) while full screen: it carries on full screen.
         if (savedInstanceState?.getBoolean(STATE_FULL) == true) openFullScreen(again = true)
+        // The same for the search (new units redraw the screen too): what was typed is still there.
+        savedInstanceState?.getString(STATE_SEARCH)?.let { if (pageDiagnostics.visibility == View.VISIBLE) openSearch(again = it) }
         if (savedInstanceState == null) handleWidgetConnect(intent)
         drawCarTilesIfAsked(intent)
         carShowsIfAsked(intent)
@@ -768,6 +771,13 @@ open class MainActivity : AppCompatActivity() {
             }
         })
     }
+
+    /** The search over Diagnostics while it's open (MainSearch.kt). */
+    internal var search: OpenSearch? = null
+    /** The rows of Diagnostics with the name of the section each is in, in the order they're shown. */
+    internal var settingRows: List<Pair<String, View>> = emptyList()
+    /** The choice a search result leads to, until the sheet it's in opens. */
+    internal var findInSheet: String? = null
 
     /** The deeper-check sheet on screen, so a search can close it before showing its results. */
     internal var currentSheet: BottomSheetDialog? = null
@@ -947,6 +957,7 @@ open class MainActivity : AppCompatActivity() {
         }
         if (intent?.getBooleanExtra(com.obdreader.app.session.Alerts.EXTRA_SHOW_CODES, false) != true) return
         intent.removeExtra(com.obdreader.app.session.Alerts.EXTRA_SHOW_CODES)
+        closeSearch() // an open search would cover them
         findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_diagnostics
     }
 
@@ -995,6 +1006,7 @@ open class MainActivity : AppCompatActivity() {
             val v = pipView ?: buildPipView().also { pipView = it; root.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
             main.visibility = View.INVISIBLE
             fullInPictureInPicture(true)
+            searchInPictureInPicture(true)
             v.visibility = View.VISIBLE
             drawPip()
         } else {
@@ -1002,6 +1014,7 @@ open class MainActivity : AppCompatActivity() {
             pipView?.visibility = View.GONE
             if (full == null) main.visibility = View.VISIBLE
             fullInPictureInPicture(false)
+            searchInPictureInPicture(false)
         }
         updateCompassFeed()
     }
@@ -1225,7 +1238,7 @@ open class MainActivity : AppCompatActivity() {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 swipeDownX = ev.rawX; swipeDownY = ev.rawY; swipeDownTime = ev.eventTime
-                swipeTracking = ::bottomNav.isInitialized && full == null; swiping = false
+                swipeTracking = ::bottomNav.isInitialized && full == null && search == null; swiping = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> { swipeTracking = false; swiping = false }
             MotionEvent.ACTION_MOVE -> if (swipeTracking && !swiping) {
@@ -1365,6 +1378,7 @@ open class MainActivity : AppCompatActivity() {
     internal fun showPage(itemId: Int) {
         // Another tab was asked for from outside (a new-code notification): it shows on the normal screen.
         if (itemId != R.id.nav_dashboard) closeFullScreen()
+        if (itemId != R.id.nav_diagnostics) closeSearch()
         pageDashboard.visibility = if (itemId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         pageGraphs.visibility = if (itemId == R.id.nav_graphs) View.VISIBLE else View.GONE
         pageDiagnostics.visibility = if (itemId == R.id.nav_diagnostics) View.VISIBLE else View.GONE
@@ -1427,11 +1441,14 @@ open class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_FULL, full != null || fullAfterFloating)
+        search?.let { outState.putString(STATE_SEARCH, it.view.query) }
     }
 
     companion object {
         /** Whether the full screen dashboard was open, for a screen that's drawn again. */
         private const val STATE_FULL = "full_screen"
+        /** What was typed in the search, if it was open. */
+        private const val STATE_SEARCH = "search"
         /** The EV battery's charge while its sheet is open, kept across reopening (a gap of 10 minutes starts it again). */
         internal val evLog = EvBattery.ChargeLog()
         /** Recordings bigger than this (several hours of driving) are left out of the same-route comparison. */

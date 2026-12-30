@@ -709,7 +709,9 @@ drag_up_600() {
 }
 tap_record() {
   scroll_top
-  local XY; XY=$(view_center recordButton); [ -n "$XY" ] || return 1
+  # On a slow phone the view list can come back cut short, without the button in it: read it again.
+  local XY i; for i in 1 2 3 4 5; do XY=$(view_center recordButton); [ -n "$XY" ] && break; sleep 2; done
+  [ -n "$XY" ] || return 1
   set -- $XY
   if [ "$2" -gt 2000 ]; then drag_up_600; adb shell input tap $1 $(( $2 - 580 )); else adb shell input tap $1 $2; fi
 }
@@ -753,6 +755,71 @@ close_trip() {
   grep -q 'text="Your \(last \)\?drive"' "$OUT/ui.xml" || return 0
   for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 900 300; sleep 1; tap_text "Done" > /dev/null && return 0; done
   return 1
+}
+# ---------- The search over Diagnostics (2.8) ----------
+# What it did is read from its own log lines (tag OBD2Search): how many things it found, never what was typed.
+search_log() {   # waits up to $2 s (default 12) for a search log line matching $1 since the log was last cleared
+  local t=0
+  while :; do
+    adb logcat -d -s OBD2Search:I 2>/dev/null > "$OUT/search.txt"
+    grep -q "$1" "$OUT/search.txt" && return 0
+    [ $t -ge "${2:-12}" ] && return 1
+    sleep 1; t=$((t + 1))
+  done
+}
+search_found() { sed -n 's/.*found: \([0-9][0-9]*\).*/\1/p' "$OUT/search.txt" | tail -1; }
+search_type() { adb logcat -c; adb shell input text "$1"; sleep 2; }
+search_clear() { tap_id searchClear > /dev/null; tap_id searchBox > /dev/null; }
+# Whether the app is on the search ("yes"), from a fresh screen dump left in $OUT/ui-search.xml.
+search_dump() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-search.xml" 2>/dev/null; }
+search_result() { if [ "$2" = 0 ]; then log "search: $1"; else log "search: FAILED ($1; $(tail -2 "$OUT/search.txt" 2>/dev/null | sed 's/.*OBD2Search[^:]*: //' | tr '\n' ';'))"; FAIL=1; fi; }
+# Taps the switch on the best match: it has the setting's name as its label, and so does the text beside it.
+search_switch() {
+  search_dump
+  local b; b=$(grep -o '<node [^>]*checkable="true"[^>]*>' "$OUT/ui-search.xml" | grep "content-desc=\"$1\"" | head -1 | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b; [ $# = 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+# From the magnifier beside the title: nothing at one letter, results from the second, into a menu and
+# back with the results still there, a switch, something that lives on the page, no results, and Back.
+search_tour() {
+  local A B
+  diag_top; adb logcat -c
+  tap_id searchButton && search_log "open"; search_result "opened from the magnifier" $?
+  sleep 2; shot 19a-search
+  search_type t; adb logcat -d -s OBD2Search:I > "$OUT/search.txt" 2>/dev/null
+  ! grep -q "found: [0-9]" "$OUT/search.txt"; search_result "waits for the second letter" $?
+  search_type e; search_log "found: [0-9]"; A=$(search_found); [ "${A:-0}" -gt 5 ]; search_result "looks from the second letter (${A:-none} found)" $?
+  search_type mp; search_log "found: [0-9]"; B=$(search_found); [ "${B:-0}" -gt 0 ] && [ "$B" -lt "${A:-0}" ]; search_result "narrows down as more is typed (${B:-none} found)" $?
+  shot 19b-search-temp
+  adb logcat -c; tap_exact "Open Units" && search_log "to: unitsRow" && search_log "outlined in the menu"; search_result "opens Units with Temperature outlined" $?
+  shot 19c-search-units
+  adb shell input keyevent KEYCODE_BACK; sleep 3; search_dump
+  grep -q "Best match" "$OUT/ui-search.xml"; search_result "back from the menu to the results" $?
+  search_clear; search_type compass; sleep 1; adb logcat -c
+  search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: off"; A=$?
+  shot 19d-search-switch
+  search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: on"; B=$?
+  [ $A = 0 ] && [ $B = 0 ]; search_result "a switch works in the results, off and on again" $?
+  search_clear; search_type zzzz; search_log "found: 0"; sleep 1; search_dump; grep -q "Nothing found" "$OUT/ui-search.xml"; search_result "says when nothing is found" $?
+  shot 19e-search-none
+  search_clear; search_type adapter%slog; adb logcat -c
+  tap_exact "Go to Adapter log" && search_log "outlined on the page"; search_result "goes to Adapter log on the page" $?
+  shot 19f-search-on-page
+  diag_top; adb logcat -c; tap_id searchButton; sleep 2; search_dump
+  grep -q 'text="Recent"' "$OUT/ui-search.xml" && grep -q 'text="Adapter log"' "$OUT/ui-search.xml"; search_result "lists what was opened last" $?
+  shot 19g-search-recent
+  # The first Back can close only the keyboard.
+  adb logcat -c; for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
+  search_log "closed" 1 && [ "$(view_flag pageDiagnostics)" = V ]; search_result "Back closes it, on Diagnostics" $?
+  # The "New trouble code" notification is tapped while the search is open: the codes must show, not the search.
+  diag_top; adb logcat -c; tap_id searchButton; search_log "open"; sleep 2
+  adb shell am start -n $PKG/.HomeActivity --ez show_codes true > /dev/null 2>&1
+  search_log "closed" && [ "$(view_flag pageDiagnostics)" = V ]; search_result "makes way for a new trouble code" $?
+  # A long sideways drag over the results must not change the tab behind them.
+  diag_top; adb logcat -c; tap_id searchButton; search_log "open"; search_type temp; adb shell input swipe 950 1000 100 1000 200; sleep 2
+  ! search_log "closed" 1; search_result "a sideways drag leaves it open" $?
+  for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
+  alive || { log "search: FAILED (app stopped)"; FAIL=1; }
 }
 full_tour
 # The five layouts, chosen with the preview. Twin dials is last, so the styles below are seen full
@@ -1914,8 +1981,8 @@ fi
 # The phone's storage runs out while recording (debug builds pretend it does, about 10 seconds in): the
 # recording stops with a message, the rows so far are kept whole, and the app stays open.
 storage_full() {   # $1 the style it's in, $2 the picture's name
-  local SF F WHOLE
-  tap_tab Dashboard > /dev/null; sleep 1; close_trip || true; connect_demo; sleep 2; scroll_top
+  local SF F WHOLE WHY
+  tap_tab Dashboard > /dev/null; sleep 1; close_trip || true; WHY=; connect_demo || WHY=", no Demo car"; sleep 2; scroll_top
   adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full true > /dev/null 2>&1; sleep 2
   adb logcat -c; SF=no
   if record_set on; then
@@ -1923,7 +1990,7 @@ storage_full() {   # $1 the style it's in, $2 the picture's name
       adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-storage.xml" 2>/dev/null
       grep -q "Recording stopped" "$OUT/ui-storage.xml" && grep -q "storage is full" "$OUT/ui-storage.xml" && { SF=yes; break; }; sleep 1
     done
-  fi
+  else WHY="$WHY, not recording (demo $(view_flag demoButton), record $(view_center recordButton))"; fi
   shot "$2"
   F=$(adb logcat -d -s OBD2Record:W 2>/dev/null | grep -o "OBD2Reader_[0-9_-]*\.csv" | tail -1)
   if [ -n "$F" ]; then
@@ -1937,7 +2004,7 @@ sys.exit(0 if text.endswith('\n') and len(rows) > 20 and all(len(r) == len(rows[
 PY
     adb shell run-as $PKG rm -f "files/logs/$F"   # the video overlay below uses the newest drive
   else WHOLE=no; fi
-  if [ $SF = yes ] && [ $WHOLE = yes ]; then log "storage full while recording ($1): message shown, drive so far kept"; else log "storage full while recording ($1): FAILED (message: $SF, rows whole: $WHOLE)"; FAIL=1; fi
+  if [ $SF = yes ] && [ $WHOLE = yes ]; then log "storage full while recording ($1): message shown, drive so far kept"; else log "storage full while recording ($1): FAILED (message: $SF, rows whole: $WHOLE$WHY)"; FAIL=1; fi
   [ $SF = yes ] && { tap_text "OK" > /dev/null || adb shell input keyevent KEYCODE_BACK; }
   adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full false > /dev/null 2>&1; sleep 1
   tap_tab Dashboard > /dev/null; disconnect_app; sleep 2; close_trip || true
@@ -2325,6 +2392,7 @@ if tap_scrolled "Units" && tap_contains "Miles (mph" && tap_contains "Fahrenheit
 else
   log "units: FAILED (couldn't change)"; FAIL=1
 fi
+search_tour
 adb shell dumpsys notification > "$OUT/notifications.txt" 2>/dev/null
 grep -q "mId='alerts'" "$OUT/notifications.txt" && log "alerts channel: created" || { log "alerts channel: FAILED (missing)"; FAIL=1; }
 alive && log "still running after tour: OK" || log "still running after tour: FAILED"
