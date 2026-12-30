@@ -76,6 +76,7 @@ internal fun MainActivity.choiceSheet(title: String, build: (body: LinearLayout,
     sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
     sheet.behavior.skipCollapsed = true
     sheet.show()
+    sheetShown(sheet)
     return sheet
 }
 /** A panel inside a sheet: one step up from the sheet's own surface, so it stands out (the sheet itself is obdSurface). */

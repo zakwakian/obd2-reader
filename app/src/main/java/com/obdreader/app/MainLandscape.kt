@@ -109,7 +109,7 @@ internal fun MainActivity.applyOrientation() {
     if (dash == DashLayout.LIVERY) {
         listOf(R.id.stripesDash, R.id.stripesDiag, R.id.stripesGraphs).forEach { findViewById<LiveryStripesView>(it).compact = land }
         val top = dp(if (land) 60f else 92f).toInt()
-        listOf(R.id.topBar, R.id.titleDiagnostics, R.id.titleGraphs).forEach { findViewById<View>(it).setPadding(0, top, 0, 0) }
+        listOf(R.id.topBar, R.id.titleDiagRow, R.id.titleGraphs).forEach { findViewById<View>(it).setPadding(0, top, 0, 0) }
     }
     // Icons only on the tab bar sideways, so it's slimmer still.
     bottomNav.labelVisibilityMode = if (land) NavigationBarView.LABEL_VISIBILITY_UNLABELED else NavigationBarView.LABEL_VISIBILITY_LABELED

@@ -245,6 +245,7 @@ internal fun MainActivity.showCarPicker(firstRun: Boolean = false, prefill: Vehi
     sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
     sheet.behavior.skipCollapsed = true
     sheet.show()
+    sheetShown(sheet)
 }
 /**
  * A popup listing the readings and features that may not work with [car], each with why.

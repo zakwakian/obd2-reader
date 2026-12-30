@@ -65,6 +65,7 @@ internal fun MainActivity.setupGroups() {
     var at = parent.indexOfChild(findViewById<View>(R.id.carRow))
     val found = groups.flatMap { it.third }.associateWith { findViewById<View>(it) }
     found.values.filterNotNull().forEach { parent.removeView(it) }
+    val listed = mutableListOf<Pair<String, View>>()
     for ((key, title, ids) in groups) {
         // Each section's rows are in alphabetical order, by their names, except Your car, which
         // stays first in its section (choosing the car is the first thing to do).
@@ -72,6 +73,7 @@ internal fun MainActivity.setupGroups() {
         val rows = ids.mapNotNull { found[it] }
             .sortedWith(compareBy<View> { it.id != R.id.carRow }.then(compareBy(collator) { rowTitle(it).orEmpty() }))
         val names = rows.mapNotNull { rowTitle(it) }
+        rows.forEach { listed += title to it }
         // Closed to start with, except Car and connection until a car is chosen (that's the first thing to set).
         val open = prefs.getBoolean("group_$key", key == "car" && AppPrefs.savedCar(prefs) == null)
         val box = LinearLayout(this).apply {
@@ -113,6 +115,7 @@ internal fun MainActivity.setupGroups() {
         parent.addView(box, at++, lp(0))
         parent.addView(View(this).apply { setBackgroundColor(themeColor(R.attr.obdTextSecondary)); alpha = 0.2f }, at++, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = dp(12f).toInt() })
     }
+    settingRows = listed
 }
 /** The first line of a row (its name), for its section's summary. */
 internal fun MainActivity.rowTitle(row: View): String? {
@@ -328,6 +331,7 @@ internal fun MainActivity.infoSheet(title: String, fill: (heading: (String) -> U
     sheet.setContentView(androidx.core.widget.NestedScrollView(this).apply { addView(body) })
     currentSheet = sheet
     sheet.show()
+    sheetShown(sheet)
 }
 /** "Codes recently cleared?": the verdict, each counter (N/A where the car doesn't say) and what it means. */
 internal suspend fun MainActivity.showClearedCheck() {
