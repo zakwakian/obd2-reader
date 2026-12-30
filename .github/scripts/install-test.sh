@@ -1979,8 +1979,8 @@ fi
 # The phone's storage runs out while recording (debug builds pretend it does, about 10 seconds in): the
 # recording stops with a message, the rows so far are kept whole, and the app stays open.
 storage_full() {   # $1 the style it's in, $2 the picture's name
-  local SF F WHOLE
-  tap_tab Dashboard > /dev/null; sleep 1; close_trip || true; connect_demo; sleep 2; scroll_top
+  local SF F WHOLE WHY
+  tap_tab Dashboard > /dev/null; sleep 1; close_trip || true; WHY=; connect_demo || WHY=", no Demo car"; sleep 2; scroll_top
   adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full true > /dev/null 2>&1; sleep 2
   adb logcat -c; SF=no
   if record_set on; then
@@ -1988,7 +1988,7 @@ storage_full() {   # $1 the style it's in, $2 the picture's name
       adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-storage.xml" 2>/dev/null
       grep -q "Recording stopped" "$OUT/ui-storage.xml" && grep -q "storage is full" "$OUT/ui-storage.xml" && { SF=yes; break; }; sleep 1
     done
-  fi
+  else WHY="$WHY, not recording (demo $(view_flag demoButton), record $(view_center recordButton))"; fi
   shot "$2"
   F=$(adb logcat -d -s OBD2Record:W 2>/dev/null | grep -o "OBD2Reader_[0-9_-]*\.csv" | tail -1)
   if [ -n "$F" ]; then
@@ -2002,7 +2002,7 @@ sys.exit(0 if text.endswith('\n') and len(rows) > 20 and all(len(r) == len(rows[
 PY
     adb shell run-as $PKG rm -f "files/logs/$F"   # the video overlay below uses the newest drive
   else WHOLE=no; fi
-  if [ $SF = yes ] && [ $WHOLE = yes ]; then log "storage full while recording ($1): message shown, drive so far kept"; else log "storage full while recording ($1): FAILED (message: $SF, rows whole: $WHOLE)"; FAIL=1; fi
+  if [ $SF = yes ] && [ $WHOLE = yes ]; then log "storage full while recording ($1): message shown, drive so far kept"; else log "storage full while recording ($1): FAILED (message: $SF, rows whole: $WHOLE$WHY)"; FAIL=1; fi
   [ $SF = yes ] && { tap_text "OK" > /dev/null || adb shell input keyevent KEYCODE_BACK; }
   adb shell am start -n $PKG/.HomeActivity --ez demo_storage_full false > /dev/null 2>&1; sleep 1
   tap_tab Dashboard > /dev/null; disconnect_app; sleep 2; close_trip || true

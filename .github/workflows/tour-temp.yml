@@ -39,45 +39,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 33, 35, 36]
+        api: [29]
+        try: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tour-app
-      - name: Keep only the search steps
+      - name: Keep only the recording steps
         run: |
           python3 - <<'PY'
           s = 'API=$1\n' + open('.github/scripts/install-test.sh').read()
-          head = s[:s.index('\nfull_tour\n')] + '\nfull_tour\n'
-          open('quick.sh', 'w').write(head + """
-          search_tour
-          # The search in one style of each look, upright; then sideways, and on a small phone with large text.
-          pics() {   # $1 name
-            tap_tab Graphs; sleep 3; shot "6s-$1-graphs"
-            diag_top; shot "6s-$1-diag"; adb logcat -c
-            if tap_id searchButton && search_log "open"; then
-              sleep 2; shot "6s-$1-open"; search_type temp; shot "6s-$1-keys"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-temp"
-              search_clear; search_type abs; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-abs"
-              search_clear; search_type compass; adb shell input keyevent KEYCODE_BACK; sleep 2; shot "6s-$1-switch"
-              adb logcat -c; for k in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
-            else log "pictures $1: FAILED (the search didn't open)"; fi
-          }
-          STYLES="Pit lane|Race telemetry|Digital cockpit day|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit"
-          [ "$API" = 29 ] && STYLES="Hairline day"
-          while IFS= read -r STYLE <&3; do
-            tap_tab Dashboard; sleep 2; disconnect_app; close_trip || true; scroll_top
-            open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
-            sleep 4; pics "$(echo "$STYLE" | tr ' A-Z' '-a-z')"
-          done 3< <(echo "$STYLES" | tr '|' '\n')
-          adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5
-          pics sideways
-          adb shell settings put system user_rotation 0; sleep 4
-          adb shell wm size 720x1280; adb shell wm density 320; adb shell settings put system font_scale 1.3; sleep 6; app_front; sleep 2
-          pics small
-          adb shell settings put system font_scale 1.0; adb shell wm size reset; adb shell wm density reset
+          head = s[:s.index('\nfull_tour\n')]
+          block = s[s.index('# Route: allow location up front'):s.index('tap_tab Graphs; sleep 2\nXY=$(view_center_bottom savedLogsButton pageGraphs)')]
+          open('quick.sh', 'w').write(head + '\nconnect_demo\n' + block + """
+          for n in 2 3 4; do storage_full "Asphalt" 8a6-storage-full-$n; done
           adb logcat -d > "$OUT/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
+          cat "$OUT/result.txt"
           exit 0
           """.replace('\n          ', '\n'))
           PY
@@ -86,7 +65,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Search steps on Android API ${{ matrix.api }}
+      - name: Recording steps on Android 10
         timeout-minutes: 140
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -101,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: quick-api-${{ matrix.api }}
+          name: quick-api-${{ matrix.api }}-${{ matrix.try }}
           path: reports/
       # The new screens' pictures, small, in this log: it can be read where the artifact can't.
       - name: Pictures of the new screens
@@ -113,7 +92,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2|6s|19', n): continue
+              if not re.match(r'8a', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY
