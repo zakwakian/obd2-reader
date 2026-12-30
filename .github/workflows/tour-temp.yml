@@ -33,7 +33,6 @@ jobs:
           path: OBD2Reader.apk
 
   quick:
-    if: false   # running since 12:24 UTC on the same app code (dbb0fc7)
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -67,6 +66,7 @@ jobs:
           STYLES="Pit lane|Race telemetry|Digital cockpit day|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit"
           [ "$API" = 29 ] && STYLES="Hairline day"
           while IFS= read -r STYLE <&3; do
+            tap_tab Dashboard; sleep 2; disconnect_app; close_trip || true; scroll_top
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
             sleep 4; pics "$(echo "$STYLE" | tr ' A-Z' '-a-z')"
           done 3< <(echo "$STYLES" | tr '|' '\n')
@@ -120,6 +120,7 @@ jobs:
 
   # The full tour, as after a release.
   tour:
+    if: false   # running since 12:25 UTC on the same app code (run 52749480569)
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 358
