@@ -783,29 +783,29 @@ search_tour() {
   local A B
   diag_top; adb logcat -c
   tap_id searchButton && search_log "open"; search_result "opened from the magnifier" $?
-  sleep 2; shot 12a-search
+  sleep 2; shot 19a-search
   search_type t; adb logcat -d -s OBD2Search:I > "$OUT/search.txt" 2>/dev/null
   ! grep -q "found: [0-9]" "$OUT/search.txt"; search_result "waits for the second letter" $?
   search_type e; search_log "found: [0-9]"; A=$(search_found); [ "${A:-0}" -gt 5 ]; search_result "looks from the second letter (${A:-none} found)" $?
   search_type mp; search_log "found: [0-9]"; B=$(search_found); [ "${B:-0}" -gt 0 ] && [ "$B" -lt "${A:-0}" ]; search_result "narrows down as more is typed (${B:-none} found)" $?
-  shot 12b-search-temp
+  shot 19b-search-temp
   adb logcat -c; tap_exact "Open Units" && search_log "to: unitsRow" && search_log "outlined in the menu"; search_result "opens Units with Temperature outlined" $?
-  shot 12c-search-units
+  shot 19c-search-units
   adb shell input keyevent KEYCODE_BACK; sleep 3; search_dump
   grep -q "Best match" "$OUT/ui-search.xml"; search_result "back from the menu to the results" $?
   search_clear; search_type compass; sleep 1; adb logcat -c
   search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: off"; A=$?
-  shot 12d-search-switch
+  shot 19d-search-switch
   search_switch "Compass strip"; sleep 2; adb logcat -d -s OBD2Compass:I | grep -q "strip: on"; B=$?
   [ $A = 0 ] && [ $B = 0 ]; search_result "a switch works in the results, off and on again" $?
   search_clear; search_type zzzz; search_log "found: 0"; sleep 1; search_dump; grep -q "Nothing found" "$OUT/ui-search.xml"; search_result "says when nothing is found" $?
-  shot 12e-search-none
+  shot 19e-search-none
   search_clear; search_type adapter%slog; adb logcat -c
   tap_exact "Go to Adapter log" && search_log "outlined on the page"; search_result "goes to Adapter log on the page" $?
-  shot 12f-search-on-page
+  shot 19f-search-on-page
   diag_top; adb logcat -c; tap_id searchButton; sleep 2; search_dump
   grep -q 'text="Recent"' "$OUT/ui-search.xml" && grep -q 'text="Adapter log"' "$OUT/ui-search.xml"; search_result "lists what was opened last" $?
-  shot 12g-search-recent
+  shot 19g-search-recent
   # The first Back can close only the keyboard.
   adb logcat -c; for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
   search_log "closed" 1 && [ "$(view_flag pageDiagnostics)" = V ]; search_result "Back closes it, on Diagnostics" $?
