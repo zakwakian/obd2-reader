@@ -262,6 +262,10 @@ class RecordingTransport(private val inner: ObdTransport, private val recorder: 
         return raw
     }
 
+    /** Not recorded: the replies it drops belong to other requests. */
+    override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean =
+        inner.catchUp(command, timeoutMs, isItsAnswer)
+
     override fun close() = inner.close()
 }
 
@@ -275,6 +279,19 @@ class ReplayTransport(val recording: ReplyRecording.Recording, val label: String
     override val name: String get() = "Recording: $label"
 
     private val replies: Map<String, List<List<String>?>>
+    /**
+     * Each reading's own answers, taken out of the recorded replies to requests for several (see [combined]).
+     * Worked out when one is first needed, which is never on the screen's thread: a long recording takes a moment.
+     */
+    private val pieces: Map<String, List<List<String>?>> by lazy {
+        val parts = HashMap<String, MutableList<List<String>?>>()
+        val ctx = Context()
+        for (x in recording.exchanges) {
+            for ((pid, data) in split(x)) parts.getOrPut(ctx.key("01$pid")) { ArrayList() }.add(listOf("41$pid$data"))
+            ctx.track(x.command)
+        }
+        parts
+    }
     private val next = HashMap<String, Int>()
     private val context = Context()
     @Volatile private var open = false
@@ -340,16 +357,27 @@ class ReplayTransport(val recording: ReplyRecording.Recording, val label: String
         return list[i]
     }
 
+    /** The readings in a recorded reply to a request for several, each with its data in hex. */
+    private fun split(x: ReplyRecording.Exchange): Map<String, String> {
+        val c = ReplyRecording.normalize(x.command)
+        val lines = x.lines
+        if (lines == null || !c.startsWith("01") || c.length < 6 || c.length % 2 != 0) return emptyMap()
+        val lengths = c.substring(2).chunked(2).mapNotNull { Pids.byHex(it) }.associate { it.number to it.bytes }
+        return ElmParser.parseMultiPid(lines, lengths).entries.associate { (n, bytes) ->
+            String.format(Locale.US, "%02X", n) to bytes.joinToString("") { String.format(Locale.US, "%02X", it) }
+        }
+    }
+
     /**
-     * Several live readings in one request (01 0C 0D 05…) that the recording only has one at a time,
-     * as when it was made by another version of the app or on a car that answers one at a time:
-     * the reply is put together from each reading's own recorded reply.
+     * Several live readings in one request (01 0C 0D 05…) that the recording has one at a time or in
+     * other groups, as when it was made by another version of the app or on a car that answers one
+     * at a time: the reply is put together from each reading's own recorded answer.
      */
     private fun combined(c: String): List<String>? {
         if (!c.startsWith("01") || c.length < 6 || c.length % 2 != 0) return null
         val parts = c.substring(2).chunked(2).mapNotNull { pid ->
             val k = context.key("01$pid")
-            val one = replies[k]?.takeIf { it.isNotEmpty() }?.let { take(k, it) }
+            val one = (replies[k] ?: pieces[k])?.takeIf { it.isNotEmpty() }?.let { take(k, it) }
             one?.singleOrNull()?.replace(" ", "")?.takeIf { it.startsWith("41$pid") }?.substring(2)
         }
         return if (parts.isEmpty()) null else listOf("41" + parts.joinToString(""))

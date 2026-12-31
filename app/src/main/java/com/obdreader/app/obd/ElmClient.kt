@@ -5,6 +5,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Locale
 
 /**
@@ -14,6 +15,8 @@ import java.util.Locale
  */
 class ElmClient(
     private val transport: ObdTransport,
+    /** Told how long each command took, for the shared log. */
+    private val timing: LiveTiming? = null,
     private val logger: (String) -> Unit = {},
 ) {
     private val mutex = Mutex()
@@ -47,6 +50,8 @@ class ElmClient(
      * always runs (to point the adapter back at the engine computer), even when one fails.
      */
     suspend fun sequence(commands: List<Pair<String, Long>>, after: List<String> = emptyList()): List<List<String>> = mutex.withLock {
+        // Nothing is sent unless the adapter is known to be in step: half a sequence could ask the wrong module.
+        try { catchUp() } catch (e: AdapterTimeoutException) { return@withLock commands.map { emptyList() } }
         try {
             commands.map { (cmd, timeout) -> try { send(cmd, timeout) } catch (e: AdapterTimeoutException) { emptyList() } }
         } finally {
@@ -56,15 +61,24 @@ class ElmClient(
         }
     }
 
-    private suspend fun send(cmd: String, timeoutMs: Long): List<String> {
+    private suspend fun send(cmd: String, timeoutMs: Long, live: Boolean = false): List<String> {
         if (!ReadOnlyGuard.isAllowed(cmd)) {
             logger("= Blocked '$cmd': OBD2 Reader only reads from the car")
             throw ReadOnlyException(cmd)
         }
+        catchUp()
         return withContext(Dispatchers.IO) {
+            val sentAt = System.nanoTime()
+            fun tookMs() = (System.nanoTime() - sentAt) / 1_000_000
             val raw = try {
-                transport.exchange(cmd, timeoutMs)
+                transport.exchange(cmd, timeoutMs).also {
+                    timing?.asked(cmd, tookMs(), noReply = false)
+                    // The slowest of the recent ones, forgotten bit by bit.
+                    if (live) liveReplyMs = maxOf(tookMs(), liveReplyMs * 9 / 10)
+                }
             } catch (e: AdapterTimeoutException) {
+                if (live) replyOwed = true
+                timing?.asked(cmd, tookMs(), noReply = true)
                 logger("> $cmd  < (no reply)")
                 logger("= The adapter didn't reply in time")
                 throw e
@@ -75,6 +89,38 @@ class ElmClient(
             lines
         }
     }
+
+    /**
+     * After a live request that was given up on, its reply can still come, and mustn't be taken for the
+     * answer to the next command: engine speed would be read as trouble codes. So before anything else is
+     * sent, the adapter is asked something about itself whose answer is already known, and every reply
+     * before that answer is dropped. Without it, the command isn't sent. Call with [mutex] held.
+     */
+    private suspend fun catchUp() {
+        if (!replyOwed || known.isEmpty()) return
+        // Another question each time, so the late answer to the last one isn't taken for this one's.
+        if (catchUps >= known.size) throw IOException("The adapter stopped responding.")
+        val (question, answer) = known[catchUps]
+        // All of it noted in here, so a caller that's cancelled meanwhile (a closed sheet) can't skip it.
+        val inStep = withContext(Dispatchers.IO) {
+            catchUps++
+            val matched = try {
+                transport.catchUp(question, CATCH_UP_MS) { ElmParser.cleanLines(it, question) == answer }
+            } catch (e: AdapterTimeoutException) {
+                false
+            }
+            if (matched) { replyOwed = false; catchUps = 0 }
+            matched
+        }
+        if (!inStep) throw AdapterTimeoutException("No reply to '$question'")
+        logger("= A reply went missing, so the app checked it's back in step with the adapter")
+    }
+
+    /** Whether a live request was given up on and nothing since has shown the adapter is back in step. */
+    @Volatile private var replyOwed = false
+    @Volatile private var catchUps = 0
+    /** Questions the adapter answers about itself, with the answers it gave while connecting. */
+    @Volatile private var known: List<Pair<String, List<String>>> = emptyList()
 
     data class SessionInfo(
         /** "ELM327 v1.5 · ISO 9141-2" style status line. */
@@ -171,9 +217,13 @@ class ElmClient(
             )
         }
 
-        val code = command("ATDPN").firstOrNull().orEmpty()
+        val protocolAnswer = command("ATDPN")
+        val code = protocolAnswer.firstOrNull().orEmpty()
         isCan = ElmParser.isCanProtocol(code)
-        val described = ObdProtocols.byCode(code)?.name ?: command("ATDP").firstOrNull().orEmpty()
+        val inWords = command("ATDP")
+        val described = ObdProtocols.byCode(code)?.name ?: inWords.firstOrNull().orEmpty()
+        known = listOf("ATI" to ati, "ATDPN" to protocolAnswer, "ATDP" to inWords)
+            .filter { (_, answer) -> answer.isNotEmpty() && ElmParser.errorIn(answer) == null }.distinctBy { it.second }
         return SessionInfo(
             // The same protocol name the Diagnostics tab shows: "ELM327 v1.5 · ISO 15765-4 CAN (11-bit, 500 kbaud)".
             summary = listOf(version, described.trim()).filter { it.isNotBlank() }.joinToString(" · "),
@@ -295,25 +345,25 @@ class ElmClient(
      * reading is never lost to the count; at worst one request takes twice as long.
      */
     private suspend fun live(request: String, readings: (List<String>) -> Int): List<String> {
-        if (!isCan || countMisses >= MAX_COUNT_MISSES || !fasterLiveData()) return command(request)
+        if (!isCan || countMisses >= MAX_COUNT_MISSES || !fasterLiveData()) return ask(request)
         val known = learned[request]
         if (known == null) {
-            val lines = command(request)
+            val lines = ask(request)
             val frames = ElmParser.frameCount(lines)
             val found = readings(lines)
             // Only learnt from a full answer; a single hex digit can count up to 15 frames.
             if (found > 0) learned[request] = if (frames in 1..15) Learned(frames, found) else NOT_COUNTED
             return lines
         }
-        if (known === NOT_COUNTED) return command(request)
+        if (known === NOT_COUNTED) return ask(request)
         val counted = try {
-            command(request + Integer.toHexString(known.frames).uppercase(Locale.US))
+            ask(request + Integer.toHexString(known.frames).uppercase(Locale.US))
         } catch (e: AdapterTimeoutException) {
             emptyList()
         }
         val countedReadings = readings(counted)
         if (countedReadings >= known.readings) return counted
-        val normal = command(request)
+        val normal = ask(request)
         if (readings(normal) > countedReadings) {
             learned[request] = NOT_COUNTED
             countMisses++
@@ -322,12 +372,34 @@ class ElmClient(
         return normal
     }
 
+    /**
+     * One live request. On CAN the adapter answers within a few tenths of a second, even to say there's
+     * no data, so a reply that takes several times longer than the recent ones is given up on: waiting the
+     * usual three seconds for it would freeze every reading that long. The next command then makes sure
+     * the reply can't turn up in place of its own ([catchUp]).
+     */
+    private suspend fun ask(request: String): List<String> {
+        val quick = isCan && known.isNotEmpty()
+        val wait = if (quick) (liveReplyMs * 4).coerceIn(LIVE_WAIT_MS, LIVE_WAIT_MAX_MS) else LIVE_WAIT_MAX_MS
+        return mutex.withLock { send(request, wait, live = true) }
+    }
+
+    /** How long live replies have been taking. */
+    @Volatile private var liveReplyMs = 0L
+
     /** Asks the car whether it's awake (used while waiting for the ignition). */
     suspend fun probe(): Boolean = ElmParser.extractData(command("0100", 2000), "4100") != null
 
     companion object {
         /** The most PIDs a CAN car answers in one mode 01 request. */
         const val MAX_MULTI_PIDS = 6
+
+        /** The shortest a live request waits for its reply, on CAN, and the longest (always, on other cars). */
+        const val LIVE_WAIT_MS = 700L
+        const val LIVE_WAIT_MAX_MS = 3000L
+
+        /** How long the adapter has to show it's back in step, on top of the wait for a late reply. */
+        const val CATCH_UP_MS = 2000L
 
         /** After this many live requests come back short when counted, counting stops for the connection. */
         const val MAX_COUNT_MISSES = 3

@@ -72,6 +72,17 @@ abstract class StreamTransport : ObdTransport {
     }
 
     override fun exchange(command: String, timeoutMs: Long): String {
+        val r = send(command)
+        return r.replies.awaitReply(command, timeoutMs) { r.problem() }
+    }
+
+    override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean {
+        val r = send(command)
+        return r.replies.awaitAnswer(command, timeoutMs, { r.problem() }, isItsAnswer)
+    }
+
+    /** Sends [command], once anything left over has been dropped, and returns the reader its reply comes to. */
+    private fun send(command: String): Reader {
         val inp = input ?: throw IOException("Not connected")
         val out = output ?: throw IOException("Not connected")
         val r = readerFor(inp)
@@ -83,8 +94,7 @@ abstract class StreamTransport : ObdTransport {
 
         out.write((command + "\r").toByteArray(Charsets.US_ASCII))
         out.flush()
-
-        return r.replies.awaitReply(command, timeoutMs) { r.problem() }
+        return r
     }
 
     /**

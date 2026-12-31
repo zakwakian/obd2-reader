@@ -4,7 +4,7 @@ package com.obdreader.app.obd
  * Maker readings that can also be graphed or put in a Dashboard readout, not just seen under
  * Diagnostics → Enhanced diagnostics. They're offered only when the chosen car is one their
  * [EnhancedReadings] are tied to, and read only while they're on screen (graphed, or in a
- * readout), every [EVERY_MS]: each one means pointing the adapter at another module and back,
+ * readout), every [EVERY_MS] or a little less often: each one means pointing the adapter at another module and back,
  * which would slow every other reading down if it were asked every turn.
  */
 object MakerLive {
@@ -42,8 +42,15 @@ object MakerLive {
 
     val KEYS: Set<String> = ALL.map { it.key }.toSet()
 
-    /** How often a live maker reading on screen is asked for. Fluid temperature changes slowly. */
+    /** How often a live maker reading on screen is asked for, at most ([restMs]). Fluid temperature changes slowly. */
     const val EVERY_MS = 2_000L
+
+    /**
+     * How long to wait after a read that took [tookMs] before the next. Pointing the adapter at another
+     * module and back is about ten commands, half a second on a slow Bluetooth LE link, and nothing else
+     * is read meanwhile. So on a slow link it's asked less often, and never takes more than a tenth of the time.
+     */
+    fun restMs(tookMs: Long): Long = maxOf(EVERY_MS, tookMs * 9)
 
     /** A probe that finds none of a reading's numbers answering is tried this many times before it says N/A. */
     const val PROBES = 2

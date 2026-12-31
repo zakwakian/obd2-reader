@@ -11,6 +11,8 @@ import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
+import android.util.Log
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -47,6 +49,7 @@ class BleTransport(
     private val writeAck = Semaphore(0)
 
     private val replies = PromptBuffer()
+    private val linkPace = LinkPace()
 
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
@@ -135,9 +138,29 @@ class BleTransport(
             descriptorWritten.await(5, TimeUnit.SECONDS)
         }
         failure?.let { close(); throw IOException(it) }
+        // Asked again now the adapter is set up: many ask for a slower link of their own just after connecting.
+        g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
     }
 
     override fun exchange(command: String, timeoutMs: Long): String {
+        val sentAt = SystemClock.elapsedRealtime()
+        send(command)
+        val reply = replies.awaitReply(command, timeoutMs) { failure }
+        val t = SystemClock.elapsedRealtime()
+        if (linkPace.slowed(command, t - sentAt, t)) {
+            Log.i("OBD2Ble", "slow link (${t - sentAt} ms), asking for a fast one again")
+            gatt?.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
+        }
+        return reply
+    }
+
+    override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean {
+        send(command)
+        return replies.awaitAnswer(command, timeoutMs, { failure }, isItsAnswer)
+    }
+
+    /** Sends [command], once anything left over has been dropped. */
+    private fun send(command: String) {
         val g = gatt ?: throw IOException("Not connected")
         val c = writeChar ?: throw IOException("Not connected")
         failure?.let { throw IOException(it) }
@@ -155,8 +178,6 @@ class BleTransport(
             }
             failure?.let { throw IOException(it) }
         }
-
-        return replies.awaitReply(command, timeoutMs) { failure }
     }
 
     override fun close() {

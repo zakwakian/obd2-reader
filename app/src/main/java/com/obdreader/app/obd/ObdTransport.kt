@@ -14,6 +14,13 @@ interface ObdTransport {
     /** Sends [command] followed by CR and returns everything up to the '>' prompt. */
     fun exchange(command: String, timeoutMs: Long): String
 
+    /**
+     * Sends [command] and drops replies until one [isItsAnswer], so a late reply to an earlier command
+     * can't be taken for the answer to a later one. False if none came in [timeoutMs].
+     */
+    fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean =
+        try { isItsAnswer(exchange(command, timeoutMs)) } catch (e: AdapterTimeoutException) { false }
+
     fun close()
 }
 

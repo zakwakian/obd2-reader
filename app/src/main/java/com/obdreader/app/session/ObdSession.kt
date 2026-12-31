@@ -26,7 +26,9 @@ import com.obdreader.app.obd.ModuleScan
 import com.obdreader.app.obd.IgnitionOffException
 import com.obdreader.app.obd.IgnitionWait
 import com.obdreader.app.obd.IgnitionWatch
+import com.obdreader.app.obd.LivePlan
 import com.obdreader.app.obd.LiveReads
+import com.obdreader.app.obd.LiveTiming
 import com.obdreader.app.obd.ReconnectLoop
 import com.obdreader.app.obd.ObdException
 import com.obdreader.app.obd.ObdProtocols
@@ -45,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -162,6 +165,13 @@ object ObdSession {
     /** The decoded codes followed by the raw adapter conversation, as shown and shared. */
     fun fullLog(codes: List<String> = _codeLog.value, lines: List<String> = _log.value): List<String> =
         com.obdreader.app.obd.LogWindow.join(codes, lines)
+
+    /** How promptly live readings came through on the newest connection. */
+    @Volatile private var liveTiming: LiveTiming? = null
+    @Volatile private var severalAtOnce = false
+
+    /** One line on that for the shared adapter log, or null before any live data. */
+    fun liveTimingSummary(): String? = liveTiming?.summary(severalAtOnce)
 
     private val _samples = MutableSharedFlow<Sample>(extraBufferCapacity = 512)
     /** Every reading as it arrives, with its time. */
@@ -336,7 +346,9 @@ object ObdSession {
     private suspend fun runConnection(app: Context, t: ObdTransport, isDemo: Boolean, onConnected: () -> Unit) {
         val prefs = AppPrefs.of(app)
         transport = t
-        val c = ElmClient(t) { line -> appendLog(line) }
+        val timing = LiveTiming { SystemClock.elapsedRealtime() }
+        liveTiming = timing
+        val c = ElmClient(t, timing) { line -> appendLog(line) }
         c.fasterLiveData = { AppPrefs.fasterLiveData(prefs) }
         try {
             withContext(Dispatchers.IO) { t.open() }
@@ -388,7 +400,7 @@ object ObdSession {
         misses.clear()
         // Maker readings this car can graph or show in a readout (the transmission temperature, Gearbox temp).
         makerTries = com.obdreader.app.obd.MakerLive.forCar(carMake(appContext), carModel(appContext), carYear(appContext)).associate { (l, tries) -> l.key to tries }
-        makerFound.clear(); makerProbes.clear(); makerLastMs.clear()
+        makerFound.clear(); makerProbes.clear(); makerDueMs.clear()
         // One this car isn't known to have is never asked for: a tile still set to it says so.
         val makerMissing = com.obdreader.app.obd.MakerLive.KEYS - makerTries.keys
         customRoutes.clear()
@@ -417,6 +429,7 @@ object ObdSession {
             try {
                 pollLoop(c, pids, extras)
             } catch (e: IgnitionOffException) {
+                timing.pause()
                 // The adapter is still there; the car has gone to sleep. Read the battery from the
                 // adapter every second (that doesn't involve the car), ask the car every few seconds
                 // whether it's awake (at once if the voltage moves, as it does when the key turns),
@@ -623,12 +636,12 @@ object ObdSession {
 
     /**
      * Live maker readings ([com.obdreader.app.obd.MakerLive]) for this connection: the numbers to
-     * try for each, by key; the one that answered, once found; failed probes; when each was last asked.
+     * try for each, by key; the one that answered, once found; failed probes; when each is next due.
      */
     private var makerTries: Map<String, List<com.obdreader.app.obd.EnhancedReadings.Reading>> = emptyMap()
     private val makerFound = mutableMapOf<String, com.obdreader.app.obd.EnhancedReadings.Reading>()
     private val makerProbes = mutableMapOf<String, Int>()
-    private val makerLastMs = mutableMapOf<String, Long>()
+    private val makerDueMs = mutableMapOf<String, Long>()
     private val chargingWatch = ChargingStatus.Watch()
     private val batteryWatch = com.obdreader.app.obd.BatteryCheck.Watch()
 
@@ -1052,22 +1065,28 @@ object ObdSession {
      * Reads live data until the link drops (IOException) or the car goes quiet
      * ([IgnitionOffException]). On CAN cars it asks for up to six PIDs per request, which is
      * several times faster; if the car doesn't support that, it falls back to one at a time.
-     */
-    /**
+     *
      * Reads [pids] over and over until cancelled. [extras] (more standard readings the car lists)
      * aren't read every cycle: the ones in [focus] (graphed, or in a Dashboard readout) are, and the
-     * rest take turns, a request's worth on every slow turn, so they don't slow the Dashboard down.
+     * rest take turns ([LivePlan]), so they don't slow the Dashboard down. Every answer is shown as it
+     * comes, and the slower jobs (the code check, readings from other modules) run beside the live
+     * readings, one request in between two of theirs, so none of them holds the live ones up.
      */
-    private suspend fun pollLoop(c: ElmClient, pids: List<Pid>, extras: List<Pid> = emptyList()) {
+    private suspend fun pollLoop(c: ElmClient, pids: List<Pid>, extras: List<Pid> = emptyList()) = coroutineScope {
         val watch = IgnitionWatch()
         val reads = LiveReads(startMulti = c.isCan)
+        val plan = LivePlan(pids, extras)
         var cycle = 0
-        var nextExtra = 0
+        var nextVoltage = 0
         var timeouts = 0
         val rateWindow = ArrayDeque<Long>()
         // Trouble codes are checked shortly after connecting and then every 30 seconds, so a code
         // that appears mid-drive shows up (and can raise an alert) without tapping Read codes.
         var nextCodeCheck = SystemClock.elapsedRealtime() + FIRST_CODE_CHECK_MS
+        val now = { SystemClock.elapsedRealtime() }
+        // The slower jobs, one at a time. The adapter takes requests in the order they were asked, so
+        // while one of these runs, the live readings get every other turn.
+        var beside: Job? = null
 
         while (currentCoroutineContext().isActive) {
             val roundStart = SystemClock.elapsedRealtime()
@@ -1077,67 +1096,30 @@ object ObdSession {
             val focused = if (seen) focus else emptySet()
             // What the Android Auto tiles show. It's no focus: everything else keeps its pace.
             val onCar = viewers.values.flatten().toSet()
-            val slowTurn = cycle % 5 == 0
-            val extraTurn = if (focused.isNotEmpty()) cycle % 10 == 0 else slowTurn
-            val turnTaking = if (extras.isEmpty() || !extraTurn) emptyList() else {
-                val n = minOf(if (reads.multi) ElmClient.MAX_MULTI_PIDS else 1, extras.size)
-                (0 until n).map { extras[(nextExtra + it) % extras.size] }.also { nextExtra = (nextExtra + n) % extras.size }
-            }
+            // While a slower job runs, the live readings have only that to take turns with.
+            val busy = beside?.isActive == true
+            val voltageTurn = cycle >= nextVoltage && !busy
+            if (voltageTurn) nextVoltage = cycle + 5
             // A run being timed on a car that answers one reading at a time: the speed every round.
             val timing = timedRun
             val timedRound = if (timing != PollPace.TimedRun.OFF && !reads.multi) PollPace.timedRound(pids + extras, cycle) else null
-            val wanted = timedRound ?: pids.filter { p ->
-                when {
-                    focused.isNotEmpty() -> p.hex in focused || cycle % 10 == 0
-                    else -> p.fast || slowTurn
-                }
-            } + PollPace.extrasNow(extras, turnTaking, focused, onCar, everyRound = reads.multi || slowTurn)
-            var answered = 0
-            val now = { SystemClock.elapsedRealtime() }
+            val round = timedRound?.let { LivePlan.Round(it, emptyList()) } ?: plan.next(focused, onCar, reads.multi, busy)
             val values = mutableMapOf<String, Double?>()
+            var answered = 0
+            val show = { part: Map<String, Double?> -> answered += publish(part, now(), rateWindow) }
             try {
-                reads.read(c, wanted, values)
+                reads.read(c, round.live, values, show)
+                if (answered > 0) liveTiming?.reading()
+                severalAtOnce = reads.multi
+                reads.read(c, round.others, values, show)
                 timeouts = 0
             } catch (e: AdapterTimeoutException) {
                 if (++timeouts >= 5) throw IOException("The adapter stopped responding.")
             }
 
-            // Counted before missed replies are held back, so the ignition-off check sees every request.
-            val asked = values.size
-            // Maker readings on screen (Gearbox temp), every couple of seconds. They're
-            // left out of the ignition-off check, like the extra readings: a car may never answer them.
-            if (timedRound == null && timing != PollPace.TimedRun.RUNNING) values.putAll(readMakerLive(focused + onCar))
-            // Stand-in readings take the place of the dashboard reading they stand in for.
-            standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
-            // A reading the car didn't answer keeps its last value for a couple of tries (one missed
-            // reply is common); after that it's cleared, so the app says N/A instead of an old number.
-            for (k in values.keys.toList()) {
-                if (values[k] == null) {
-                    val n = (misses[k] ?: 0) + 1
-                    misses[k] = n
-                    if (n < MISSES_BEFORE_NA) values.remove(k)
-                } else {
-                    misses.remove(k)
-                }
-            }
-            // Outside air pressure is only kept for boost, which follows manifold pressure.
-            values.remove(Boost.BAROMETRIC.hex)?.let { lastBaro = it }
-            if ("0B" in values) values[Boost.KEY] = values["0B"]?.let { Boost.from(it, lastBaro) }
-            val t = now()
-            for ((k, v) in values) {
-                if (v != null) {
-                    answered++
-                    _samples.tryEmit(Sample(k, v, t))
-                    rateWindow.addLast(t)
-                }
-            }
-            while (rateWindow.isNotEmpty() && t - rateWindow.first() > 3000) rateWindow.removeFirst()
-            val rate = rateWindow.size / 3.0
-            if (values.isNotEmpty()) _state.update { it.copy(readings = it.readings + values, rate = rate) }
-
             // A cycle that only asked for extra readings doesn't count: a car can list one it then
             // never answers, and that mustn't look like the ignition going off.
-            if (wanted.any { it !in extras } && watch.cycle(answered, asked)) throw IgnitionOffException()
+            if ((round.live + round.others).any { it !in extras } && watch.cycle(answered, values.size)) throw IgnitionOffException()
 
             // Charging status from the latest voltage and engine speed (held steady by the watch).
             _state.value.let { st ->
@@ -1149,7 +1131,7 @@ object ObdSession {
             // so the dip while the engine starts is caught.
             val engineOff = (_state.value.readings["0C"] ?: 9999.0) < 300.0
             var voltNow: Double? = null
-            if (engineOff && !slowTurn) {
+            if (engineOff && !voltageTurn) {
                 voltNow = try { c.readVoltage() } catch (ignored: AdapterTimeoutException) { null }
                 voltNow?.let { v -> _state.update { it.copy(readings = it.readings + (VOLTAGE_KEY to v)) } }
             }
@@ -1163,22 +1145,22 @@ object ObdSession {
                 _state.update { it.copy(batteryCheck = result) }
             }
 
-            // The check can take seconds on older cars, so it waits for a timed run to finish (a minute at most).
-            if (SystemClock.elapsedRealtime() >= nextCodeCheck && timing != PollPace.TimedRun.RUNNING) {
-                nextCodeCheck = SystemClock.elapsedRealtime() + CODE_CHECK_MS
-                try {
-                    val before = _state.value.codes
-                    // Without an answer the codes shown stay as they were. Codes that seem to have gone are asked for twice.
-                    askCodes(c, retry = before != null && before.total > 0)?.let { read ->
-                        // Keep the freeze frame read earlier while its code is still stored.
-                        val codes = read.copy(freezeFrame = before?.freezeFrame?.takeIf { it.code in read.stored }, permanent = before?.permanent)
-                        _state.update { it.copy(codes = codes, codesReadAt = SystemClock.elapsedRealtime()) }
-                        recordHistory(codes, permanentRead = false)
+            // The code check can take seconds on older cars, so it waits for a timed run to finish (a minute
+            // at most), and so do the maker readings on screen (Gearbox temp). Those are left out of the
+            // ignition-off check, like the extra readings: a car may never answer them.
+            if (!busy && timing != PollPace.TimedRun.RUNNING) {
+                val makerShown = if (timedRound == null) makerDue(focused + onCar) else emptySet()
+                val codesDue = now() >= nextCodeCheck
+                if (codesDue) nextCodeCheck = now() + CODE_CHECK_MS
+                if (makerShown.isNotEmpty() || codesDue) beside = launch {
+                    if (makerShown.isNotEmpty()) publish(readMakerLive(makerShown), now(), rateWindow)
+                    if (codesDue) {
+                        checkCodes(c)
+                        liveTimingSummary()?.let { android.util.Log.i("OBD2Live", it) }
                     }
-                } catch (ignored: AdapterTimeoutException) {
                 }
             }
-            if (slowTurn) {
+            if (voltageTurn) {
                 try {
                     c.readVoltage()?.let { v ->
                         _state.update { it.copy(readings = it.readings + (VOLTAGE_KEY to v)) }
@@ -1197,21 +1179,77 @@ object ObdSession {
     }
 
     /**
-     * The live maker readings in [shown] (on the phone's screen or the car's) that are due ([com.obdreader.app.obd.MakerLive.EVERY_MS]),
-     * by key: the value, or null when the car didn't answer. Until one of a reading's numbers has
-     * answered, each turn tries them all, best known first, and after
+     * Shows [part], the readings from one answer (null for one the car didn't give), and passes them on
+     * to the graphs and the recorder. Returns how many had a value; [rateWindow] keeps their times.
+     */
+    private fun publish(part: Map<String, Double?>, t: Long, rateWindow: ArrayDeque<Long>): Int {
+        val values = part.toMutableMap()
+        // Stand-in readings take the place of the dashboard reading they stand in for.
+        standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
+        // A reading the car didn't answer keeps its last value for a couple of tries (one missed
+        // reply is common); after that it's cleared, so the app says N/A instead of an old number.
+        for (k in values.keys.toList()) {
+            if (values[k] == null) {
+                val n = (misses[k] ?: 0) + 1
+                misses[k] = n
+                if (n < MISSES_BEFORE_NA) values.remove(k)
+            } else {
+                misses.remove(k)
+            }
+        }
+        // Outside air pressure is only kept for boost, which follows manifold pressure.
+        values.remove(Boost.BAROMETRIC.hex)?.let { lastBaro = it }
+        if ("0B" in values) values[Boost.KEY] = values["0B"]?.let { Boost.from(it, lastBaro) }
+        var answered = 0
+        for ((k, v) in values) {
+            if (v != null) {
+                answered++
+                _samples.tryEmit(Sample(k, v, t))
+                rateWindow.addLast(t)
+            }
+        }
+        while (rateWindow.isNotEmpty() && t - rateWindow.first() > 3000) rateWindow.removeFirst()
+        val rate = rateWindow.size / 3.0
+        if (values.isNotEmpty()) _state.update { it.copy(readings = it.readings + values, rate = rate) }
+        return answered
+    }
+
+    /** The regular code check while connected. */
+    private suspend fun checkCodes(c: ElmClient) {
+        try {
+            val before = _state.value.codes
+            // Without an answer the codes shown stay as they were. Codes that seem to have gone are asked for twice.
+            askCodes(c, retry = before != null && before.total > 0)?.let { read ->
+                // Keep the freeze frame read earlier while its code is still stored.
+                val codes = read.copy(freezeFrame = before?.freezeFrame?.takeIf { it.code in read.stored }, permanent = before?.permanent)
+                _state.update { it.copy(codes = codes, codesReadAt = SystemClock.elapsedRealtime()) }
+                recordHistory(codes, permanentRead = false)
+            }
+        } catch (ignored: AdapterTimeoutException) {
+        }
+    }
+
+    /** The live maker readings in [shown] whose next read is due. */
+    private fun makerDue(shown: Set<String>): Set<String> {
+        val t = SystemClock.elapsedRealtime()
+        return makerTries.keys.filter { it in shown && it !in _state.value.unsupported && t >= (makerDueMs[it] ?: 0L) }.toSet()
+    }
+
+    /**
+     * The live maker readings [due] ([makerDue]), by key: the value, or null when the car didn't
+     * answer. Until one of a reading's numbers has answered, each turn tries them all, best known first, and after
      * [com.obdreader.app.obd.MakerLive.PROBES] tries with no answer the reading says N/A for the rest
      * of the connection. Each read points the adapter at the module and back, so nothing else changes.
      */
-    private suspend fun readMakerLive(shown: Set<String>): Map<String, Double?> {
-        if (makerTries.isEmpty() || shown.isEmpty()) return emptyMap()
+    private suspend fun readMakerLive(due: Set<String>): Map<String, Double?> {
         val out = mutableMapOf<String, Double?>()
         for ((k, tries) in makerTries) {
-            val t = SystemClock.elapsedRealtime()
-            if (k !in shown || k in _state.value.unsupported || t - (makerLastMs[k] ?: 0L) < com.obdreader.app.obd.MakerLive.EVERY_MS) continue
-            makerLastMs[k] = t
+            if (k !in due) continue
+            val started = SystemClock.elapsedRealtime()
             val found = makerFound[k]
             val answer = readEnhanced(if (found != null) listOf(found) else tries).entries.firstOrNull { it.value != null }
+            val t = SystemClock.elapsedRealtime()
+            makerDueMs[k] = t + com.obdreader.app.obd.MakerLive.restMs(t - started)
             if (answer != null) {
                 if (found == null) {
                     appendLog("= ${com.obdreader.app.obd.MakerLive.byKey(k)?.label}: answered at ${answer.key.header} ${answer.key.request}")
