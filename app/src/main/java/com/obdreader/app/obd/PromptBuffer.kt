@@ -73,6 +73,21 @@ class PromptBuffer(
         rx.setLength(0)
     }
 
+    /** Drops replies until one [isItsAnswer]; false if [command] got none in [timeoutMs]. */
+    fun awaitAnswer(command: String, timeoutMs: Long, failure: () -> String?, isItsAnswer: (String) -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            val reply = try {
+                awaitReply(command, deadline - System.currentTimeMillis(), failure)
+            } catch (e: AdapterTimeoutException) {
+                return false
+            }
+            if (isItsAnswer(reply)) return true
+            // An adapter that never stops sending can't keep this going past the time allowed.
+            if (System.currentTimeMillis() >= deadline) { replyIsLate(); return false }
+        }
+    }
+
     /** Waits up to [timeoutMs] for the reply to [command] and returns it without the prompt. */
     fun awaitReply(command: String, timeoutMs: Long, failure: () -> String?): String {
         val deadline = System.currentTimeMillis() + timeoutMs

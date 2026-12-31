@@ -262,6 +262,10 @@ class RecordingTransport(private val inner: ObdTransport, private val recorder: 
         return raw
     }
 
+    /** Not recorded: the replies it drops belong to other requests. */
+    override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean =
+        inner.catchUp(command, timeoutMs, isItsAnswer)
+
     override fun close() = inner.close()
 }
 

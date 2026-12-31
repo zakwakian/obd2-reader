@@ -143,13 +143,30 @@ class BleTransport(
     }
 
     override fun exchange(command: String, timeoutMs: Long): String {
+        val sentAt = SystemClock.elapsedRealtime()
+        send(command)
+        val reply = replies.awaitReply(command, timeoutMs) { failure }
+        val t = SystemClock.elapsedRealtime()
+        if (linkPace.slowed(command, t - sentAt, t)) {
+            Log.i("OBD2Ble", "slow link (${t - sentAt} ms), asking for a fast one again")
+            gatt?.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
+        }
+        return reply
+    }
+
+    override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean {
+        send(command)
+        return replies.awaitAnswer(command, timeoutMs, { failure }, isItsAnswer)
+    }
+
+    /** Sends [command], once anything left over has been dropped. */
+    private fun send(command: String) {
         val g = gatt ?: throw IOException("Not connected")
         val c = writeChar ?: throw IOException("Not connected")
         failure?.let { throw IOException(it) }
 
         replies.prepare { failure }
         writeAck.drainPermits()
-        val sentAt = SystemClock.elapsedRealtime()
 
         val bytes = (command + "\r").toByteArray(Charsets.US_ASCII)
         for (chunk in bytes.toList().chunked(MAX_CHUNK)) {
@@ -161,14 +178,6 @@ class BleTransport(
             }
             failure?.let { throw IOException(it) }
         }
-
-        val reply = replies.awaitReply(command, timeoutMs) { failure }
-        val t = SystemClock.elapsedRealtime()
-        if (linkPace.slowed(command, t - sentAt, t)) {
-            Log.i("OBD2Ble", "slow link (${t - sentAt} ms), asking for a fast one again")
-            g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
-        }
-        return reply
     }
 
     override fun close() {

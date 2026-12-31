@@ -2,6 +2,7 @@ package com.obdreader.app.obd
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -173,8 +174,111 @@ class LiveLagTest {
             val c = ElmClient(Quiet(code)).also { it.initialize() }
             repeat(2) { try { c.readPid(rpm) } catch (ignored: AdapterTimeoutException) {} }
         }
-        // After a lost reply the next one gets the usual wait.
-        assertEquals(listOf(700L, 3000L, 3000L, 3000L), waits)
+        assertEquals(listOf(700L, 700L, 3000L, 3000L), waits)
+    }
+
+    // ---------- A reply that comes after the app gave up on it ----------
+
+    /**
+     * An adapter on a link that delivers everything in order, through the app's own [PromptBuffer], and
+     * once holds back the reply to the live request [stallAt] (and whatever follows it) for [stallMs].
+     */
+    private class StallingLink(private val stallAt: String, private val stallMs: Long, private val lateReply: String) : ObdTransport {
+        override val name = "stalling"
+        private val replies = PromptBuffer()
+        private val link = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r).apply { isDaemon = true } }
+        private val demo = DemoTransport().also { it.open() }
+        @Volatile var stalls = false
+        val sent = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+        override fun open() {}
+        override fun close() { link.shutdownNow() }
+
+        private fun send(command: String) {
+            replies.prepare { null }
+            sent += command
+            val stall = stalls && command == stallAt
+            if (stall) stalls = false
+            val reply = when {
+                stall -> "$lateReply\r\r"
+                command == "03" -> "43010420\r\r"
+                else -> demo.exchange(command, 1000)
+            }
+            link.execute {
+                if (stall) Thread.sleep(stallMs)
+                replies.append("$reply>".toByteArray())
+            }
+        }
+
+        override fun exchange(command: String, timeoutMs: Long): String {
+            send(command)
+            return replies.awaitReply(command, timeoutMs) { null }
+        }
+
+        override fun catchUp(command: String, timeoutMs: Long, isItsAnswer: (String) -> Boolean): Boolean {
+            send(command)
+            return replies.awaitAnswer(command, timeoutMs, { null }, isItsAnswer)
+        }
+    }
+
+    /** What each command after the stalled one got, asking again while the adapter is still catching up. */
+    private suspend fun afterAStall(stallMs: Long, lateReply: String): Pair<DtcRead, List<String>> {
+        val link = StallingLink("010C0D", stallMs, lateReply)
+        val log = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val c = ElmClient(link) { log += it }
+        c.initialize()
+        val live = listOf(Pids.byHex("0C")!!, Pids.byHex("0D")!!)
+        assertEquals(2, c.readPids(live).size)
+        link.stalls = true
+        assertNull(try { c.readPids(live) } catch (e: AdapterTimeoutException) { null })
+        suspend fun <T> soon(ask: suspend () -> T): T {
+            repeat(3) { try { return ask() } catch (ignored: AdapterTimeoutException) {} }
+            return ask()
+        }
+        val codes = soon { c.readDtcs(pending = false) }
+        assertNotNull(soon { c.readReadiness() })
+        assertEquals(DtcRead.Outcome.ANSWERED, soon { c.readDtcs(pending = true) }.outcome)
+        assertEquals(2, soon { c.readPids(live) }.size)
+        link.close()
+        return codes to log.toList()
+    }
+
+    @Test fun aLateLiveReplyIsNeverReadAsTheNextAnswer() = runBlocking {
+        val checks = listOf(1_400L, 2_200L, 2_900L, 4_500L).flatMap { stall ->
+            // Read as a code answer these would be a false code, no codes at all, and the odometer unmasked in the log.
+            listOf("410C43010D32057B", "410C43000D32057B", "4142370EA60001E240").map { late ->
+                async(Dispatchers.IO) {
+                    val (codes, log) = afterAStall(stall, late)
+                    assertEquals("$stall ms, $late", listOf("P0420"), codes.codes)
+                    assertTrue(codes.complete)
+                    assertTrue("$stall ms: $log", log.none { late in it })
+                }
+            }
+        }
+        checks.forEach { it.await() }
+    }
+
+    @Test fun aSequenceIsntStartedOutOfStep() = runBlocking {
+        val link = StallingLink("010C", 5_000, "410C0FA0")
+        val c = ElmClient(link)
+        c.initialize()
+        link.stalls = true
+        assertNull(try { c.readPid(Pids.byHex("0C")!!) } catch (e: AdapterTimeoutException) { null })
+        link.sent.clear()
+        assertEquals(listOf(emptyList<String>(), emptyList()), c.sequence(listOf("ATSH 7E1" to 1000L, "221E1C" to 1000L), listOf("ATSH 7DF")))
+        assertEquals(listOf("ATI"), link.sent.toList())
+        link.close()
+    }
+
+    @Test fun anAdapterThatNeverStopsSendingIsGivenUpOn() {
+        val buffer = PromptBuffer()
+        repeat(20_000) { buffer.append("?>".toByteArray()) }
+        val started = System.currentTimeMillis()
+        val flood = Thread { while (!Thread.currentThread().isInterrupted) buffer.append("?>?>?>".toByteArray()) }.apply { isDaemon = true; start() }
+        val inStep = try { buffer.awaitAnswer("ATI", 300, { null }) { false } } catch (e: java.io.IOException) { false }
+        flood.interrupt()
+        assertFalse(inStep)
+        assertTrue(System.currentTimeMillis() - started < 5_000)
     }
 
     // ---------- Whose turn it is ----------
