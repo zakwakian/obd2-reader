@@ -1,157 +1,37 @@
 name: Test tour (temporary)
 
-# TEMPORARY, for the 2.8.1 PR: builds this branch, checks how promptly live data comes in on the demo car
-# and the engine picture before the first connection, then the full tour on four Android versions. Read-only: it releases nothing and pushes nothing. Remove before merging.
+# TEMPORARY, for the 2.8.1 PR: reads the finished Android 16 tour's report, to see why its Deeper checks
+# steps didn't find their rows. Read-only: it releases nothing and pushes nothing. Remove before merging.
 on:
   push:
     branches: [claude/project-thread-iyukj4]
     paths: [".github/workflows/tour-temp.yml"]
 
 permissions:
-  contents: read
+  actions: read
 
 jobs:
-  app:
+  look:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: "9.9.4"
-          cache-provider: basic
-      - name: Build the test app
-        run: |
-          gradle --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/*.apk OBD2Reader.apk
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: tour-app
-          path: OBD2Reader.apk
-
-  quick:
-    if: false   # done on Android 13 and 16 in run 52942255246
-    needs: app
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [33, 36]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: tour-app
-      - name: Keep only the steps to check
-        run: |
-          python3 - <<'PY'
-          s = 'API=$1\n' + open('.github/scripts/install-test.sh').read()
-          head = s[:s.index('\nfull_tour\n')]
-          pick = s[s.index('pick_style() {'):]; pick = pick[:pick.index('\n}\n') + 3]
-          open('quick.sh', 'w').write(head + '\n' + pick + """
-          for ST in "Pit lane" "Hairline day" "Asphalt"; do
-            adb shell am force-stop $PKG; sleep 2; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 6
-            pick_style "$ST" || log "$ST not picked"
-            tap_tab Diagnostics; sleep 3; shot "20a-not-checked-$(echo "$ST" | tr ' A-Z' '-a-z')"
-          done
-          tap_tab Dashboard; sleep 2; connect_demo && log "demo connected"
-          adb logcat -c; sleep 80
-          adb logcat -d -s OBD2Live:I | grep "Live data:" | tee -a "$OUT/result.txt"
-          tap_tab Graphs; adb logcat -c; sleep 40
-          adb logcat -d -s OBD2Live:I | grep "Live data:" | tee -a "$OUT/result.txt"
-          adb logcat -d > "$OUT/logcat.txt"
-          if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
-          cat "$OUT/result.txt"
-          exit 0
-          """.replace('\n          ', '\n'))
-          PY
-          bash -n quick.sh
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Steps to check
-        timeout-minutes: 140
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disk-size: 6000M
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash quick.sh ${{ matrix.api }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: quick-api-${{ matrix.api }}
-          path: reports/
-      # The new screens' pictures, small, in this log: it can be read where the artifact can't.
-      - name: Pictures of the new screens
-        if: always()
+      - name: What the Android 16 tour saw around Deeper checks
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           pip install --quiet --break-system-packages pillow
-          python3 - <<'PY'
-          import base64, glob, io, os, re
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18332653499/zip > a.zip
+          mkdir x; unzip -qo a.zip -d x
+          python3 -I - <<'PY'
+          import base64, glob, io, os, re, time
           from PIL import Image
-          for p in sorted(glob.glob('reports/api-*/*.png')):
-              n = os.path.basename(p)[:-4]
-              if not re.match(r'20a', n): continue
-              im = Image.open(p).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
-              print('PIC', n, base64.b64encode(b.getvalue()).decode())
-          PY
-
-  # The full tour, as after a release.
-  tour:
-    needs: app
-    runs-on: ubuntu-24.04
-    timeout-minutes: 358
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [29, 33, 35, 36]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: tour-app
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Tour on Android API ${{ matrix.api }}
-        timeout-minutes: 345
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disk-size: 6000M
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/install-test.sh ${{ matrix.api }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: tour-api-${{ matrix.api }}
-          path: reports/
-      # The new screens' pictures, small, in this log: it can be read where the artifact can't.
-      - name: Pictures of the new screens
-        if: always()
-        run: |
-          pip install --quiet --break-system-packages pillow
-          python3 - <<'PY'
-          import base64, glob, io, os, re
-          from PIL import Image
-          for p in sorted(glob.glob('reports/api-*/*.png')):
-              n = os.path.basename(p)[:-4]
-              if not re.match(r'4k|5-|13d', n): continue
-              im = Image.open(p).convert('RGB'); im.thumbnail((1200, 1200)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
-              print('PIC', n, base64.b64encode(b.getvalue()).decode())
+          fs = sorted((os.path.getmtime(p), p) for p in glob.glob('x/**/*', recursive=True) if os.path.isfile(p))
+          for t, p in fs: print('FILE', time.strftime('%H:%M:%S', time.gmtime(t)), os.path.getsize(p), p)
+          for t, p in fs:
+              if p.endswith('.xml'):
+                  x = open(p, encoding='utf-8', errors='ignore').read()
+                  print('HEADERS', os.path.basename(p), re.findall(r'content-desc="([^"]*, (?:expanded|collapsed))"[^>]*bounds="([^"]*)"', x))
+              if p.endswith('.png') and re.match(r'8|12|13|14|5a', os.path.basename(p)):
+                  im = Image.open(p).convert('RGB'); im.thumbnail((900, 900)); b = io.BytesIO(); im.save(b, 'JPEG', quality=60)
+                  print('PIC', os.path.basename(p)[:-4], base64.b64encode(b.getvalue()).decode())
           PY
