@@ -673,6 +673,9 @@ PY
 tap_scrolled() {
   # Up to 30 steps of 500px: Diagnostics is over 10,000px long, with Help at the bottom.
   for i in $(seq 1 30); do tap_text "$1" > /dev/null && return 0; adb shell input swipe 540 1500 540 1000 300; sleep 1; done
+  # Not found: an earlier tap may have landed on a section's heading and closed it (the app remembers
+  # that), so the next diag_top opens every section again.
+  GROUPS_OPEN=
   return 1
 }
 # Scrolls down from wherever the page is until a screen dump matches a pattern; the dump is left in $2.

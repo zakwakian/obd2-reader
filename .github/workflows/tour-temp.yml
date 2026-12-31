@@ -1,37 +1,59 @@
 name: Test tour (temporary)
 
-# TEMPORARY, for the 2.8.1 PR: reads the finished Android 16 tour's report, to see why its Deeper checks
-# steps didn't find their rows. Read-only: it releases nothing and pushes nothing. Remove before merging.
+# TEMPORARY, for the 2.8.1 PR: closes Deeper checks on purpose on Android 16, then runs the tour's own
+# Deeper checks steps, which must open it again and pass. Read-only: it releases nothing and pushes
+# nothing. Remove before merging.
 on:
   push:
     branches: [claude/project-thread-iyukj4]
     paths: [".github/workflows/tour-temp.yml"]
 
 permissions:
+  contents: read
   actions: read
 
 jobs:
-  look:
+  deeper:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 75
     steps:
-      - name: What the Android 16 tour saw around Deeper checks
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The same app the full tour used (app code ed8b03a).
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tour-app
+          run-id: 52944373039
+          github-token: ${{ github.token }}
+      - name: Keep only the steps to check
         run: |
-          pip install --quiet --break-system-packages pillow
-          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18332653499/zip > a.zip
-          mkdir x; unzip -qo a.zip -d x
           python3 - <<'PY'
-          import base64, glob, io, os, re, time
-          from PIL import Image
-          fs = sorted((os.path.getmtime(p), p) for p in glob.glob('x/**/*', recursive=True) if os.path.isfile(p))
-          for t, p in fs: print('FILE', time.strftime('%H:%M:%S', time.gmtime(t)), os.path.getsize(p), p)
-          for t, p in fs:
-              if p.endswith('.xml'):
-                  x = open(p, encoding='utf-8', errors='ignore').read()
-                  print('HEADERS', os.path.basename(p), re.findall(r'content-desc="([^"]*, (?:expanded|collapsed))"[^>]*bounds="([^"]*)"', x))
-              if p.endswith('.png') and re.match(r'8|12|13|14|5a', os.path.basename(p)):
-                  im = Image.open(p).convert('RGB'); im.thumbnail((900, 900)); b = io.BytesIO(); im.save(b, 'JPEG', quality=60)
-                  print('PIC', os.path.basename(p)[:-4], base64.b64encode(b.getvalue()).decode())
+          s = 'API=$1\n' + open('.github/scripts/install-test.sh').read()
+          head = s[:s.index('\nfull_tour\n')]
+          deep = s[s.index('# Car scan: lists what the car reports'):s.index('# App icon: choosing Cobalt')]
+          open('deep.sh', 'w').write(head + '\n' + """
+          tap_tab Dashboard; sleep 2; connect_demo && log "demo connected"
+          diag_top
+          tap_scrolled "Deeper checks, expanded" && log "Deeper checks: closed on purpose"
+          """.replace('\n          ', '\n') + deep + """
+          adb logcat -d -b crash > "$OUT/crash.txt"; grep -q "FATAL EXCEPTION" "$OUT/crash.txt" && { log "crashes: FOUND"; head -60 "$OUT/crash.txt"; } || log "crashes: none"
+          cat "$OUT/result.txt"
+          exit 0
+          """.replace('\n          ', '\n'))
           PY
+          bash -n deep.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Deeper checks on Android 16
+        timeout-minutes: 65
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash deep.sh 36
