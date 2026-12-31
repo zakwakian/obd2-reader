@@ -279,23 +279,31 @@ class ReplayTransport(val recording: ReplyRecording.Recording, val label: String
     override val name: String get() = "Recording: $label"
 
     private val replies: Map<String, List<List<String>?>>
-    /** Each reading's own answers, taken out of the recorded replies to requests for several (see [combined]). */
-    private val pieces: Map<String, List<List<String>?>>
+    /**
+     * Each reading's own answers, taken out of the recorded replies to requests for several (see [combined]).
+     * Worked out when one is first needed, which is never on the screen's thread: a long recording takes a moment.
+     */
+    private val pieces: Map<String, List<List<String>?>> by lazy {
+        val parts = HashMap<String, MutableList<List<String>?>>()
+        val ctx = Context()
+        for (x in recording.exchanges) {
+            for ((pid, data) in split(x)) parts.getOrPut(ctx.key("01$pid")) { ArrayList() }.add(listOf("41$pid$data"))
+            ctx.track(x.command)
+        }
+        parts
+    }
     private val next = HashMap<String, Int>()
     private val context = Context()
     @Volatile private var open = false
 
     init {
         val map = LinkedHashMap<String, MutableList<List<String>?>>()
-        val parts = HashMap<String, MutableList<List<String>?>>()
         val ctx = Context()
         for (x in recording.exchanges) {
             map.getOrPut(ctx.key(x.command)) { ArrayList() }.add(x.lines)
-            for ((pid, data) in split(x)) parts.getOrPut(ctx.key("01$pid")) { ArrayList() }.add(listOf("41$pid$data"))
             ctx.track(x.command)
         }
         replies = map
-        pieces = parts
     }
 
     /**
