@@ -14,9 +14,9 @@ import java.util.Locale
  */
 class ElmClient(
     private val transport: ObdTransport,
-    private val logger: (String) -> Unit = {},
     /** Told how long each command took, for the shared log. */
     private val timing: LiveTiming? = null,
+    private val logger: (String) -> Unit = {},
 ) {
     private val mutex = Mutex()
 

@@ -348,7 +348,7 @@ object ObdSession {
         transport = t
         val timing = LiveTiming { SystemClock.elapsedRealtime() }
         liveTiming = timing
-        val c = ElmClient(t, { line -> appendLog(line) }, timing)
+        val c = ElmClient(t, timing) { line -> appendLog(line) }
         c.fasterLiveData = { AppPrefs.fasterLiveData(prefs) }
         try {
             withContext(Dispatchers.IO) { t.open() }

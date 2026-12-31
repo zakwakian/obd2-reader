@@ -3,7 +3,7 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.8.1 (31 December 2026)
-- **Live data no longer lags behind the car.** At times the numbers could fall two or three seconds behind, most of all with Bluetooth LE adapters and on cars that answer one reading at a time. The engine speed, road speed and the other readings on screen had to wait while the app read the slower ones, such as temperatures and fuel level, and while it checked for trouble codes every 30 seconds. Now they carry on in between, and each number shows the moment the car sends it.
+- **Live data no longer lags behind the car.** At times the numbers could fall two or three seconds behind, most of all with Bluetooth LE adapters and on cars that answer one reading at a time. The engine speed, road speed and the other readings on screen had to wait while the app read the slower ones, such as temperatures and fuel level, and while it checked for trouble codes every 30 seconds. Now they carry on in between, and each number shows as soon as it arrives.
 - **A lost reply costs less.** If a reply from the adapter never arrives, the app now notices in about a second on newer cars that use CAN, not three. One lost reply also no longer makes it ask for readings one at a time for the rest of the drive, which slowed everything down.
 - **Bluetooth LE stays quick.** If the connection to the adapter slows down while you drive, the app asks your phone to speed it up again.
 - **Easier to trace.** The shared adapter log now starts with how often live data came in and the longest wait, so a lag that comes and goes can be tracked down.
