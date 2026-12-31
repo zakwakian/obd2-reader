@@ -1154,7 +1154,10 @@ object ObdSession {
                 if (codesDue) nextCodeCheck = now() + CODE_CHECK_MS
                 if (makerShown.isNotEmpty() || codesDue) beside = launch {
                     if (makerShown.isNotEmpty()) publish(readMakerLive(makerShown), now(), rateWindow)
-                    if (codesDue) checkCodes(c)
+                    if (codesDue) {
+                        checkCodes(c)
+                        liveTimingSummary()?.let { android.util.Log.i("OBD2Live", it) }
+                    }
                 }
             }
             if (voltageTurn) {
