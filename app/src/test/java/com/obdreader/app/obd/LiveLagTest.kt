@@ -270,6 +270,21 @@ class LiveLagTest {
         link.close()
     }
 
+    @Test fun closingASheetWhileCatchingUpDoesntAskTheSameQuestionAgain() = runBlocking {
+        val link = StallingLink("010C", 5_000, "410C0FA0")
+        val c = ElmClient(link)
+        c.initialize()
+        link.stalls = true
+        assertNull(try { c.readPid(Pids.byHex("0C")!!) } catch (e: AdapterTimeoutException) { null })
+        link.sent.clear()
+        val sheet = launch(Dispatchers.Default) { c.sequence(listOf("221E1C" to 1000L)) }
+        while ("ATI" !in link.sent) Thread.sleep(10)
+        sheet.cancel(); sheet.join()
+        try { c.readReadiness() } catch (ignored: AdapterTimeoutException) {}
+        assertEquals(listOf("ATI", "ATDPN"), link.sent.take(2))
+        link.close()
+    }
+
     @Test fun anAdapterThatNeverStopsSendingIsGivenUpOn() {
         val buffer = PromptBuffer()
         repeat(20_000) { buffer.append("?>".toByteArray()) }

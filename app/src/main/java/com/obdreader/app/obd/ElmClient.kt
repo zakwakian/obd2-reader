@@ -101,25 +101,24 @@ class ElmClient(
         // Another question each time, so the late answer to the last one isn't taken for this one's.
         if (catchUps >= known.size) throw IOException("The adapter stopped responding.")
         val (question, answer) = known[catchUps]
+        // All of it noted in here, so a caller that's cancelled meanwhile (a closed sheet) can't skip it.
         val inStep = withContext(Dispatchers.IO) {
-            try {
+            catchUps++
+            val matched = try {
                 transport.catchUp(question, CATCH_UP_MS) { ElmParser.cleanLines(it, question) == answer }
             } catch (e: AdapterTimeoutException) {
                 false
             }
+            if (matched) { replyOwed = false; catchUps = 0 }
+            matched
         }
-        if (!inStep) {
-            catchUps++
-            throw AdapterTimeoutException("No reply to '$question'")
-        }
+        if (!inStep) throw AdapterTimeoutException("No reply to '$question'")
         logger("= A reply went missing, so the app checked it's back in step with the adapter")
-        replyOwed = false
-        catchUps = 0
     }
 
     /** Whether a live request was given up on and nothing since has shown the adapter is back in step. */
-    private var replyOwed = false
-    private var catchUps = 0
+    @Volatile private var replyOwed = false
+    @Volatile private var catchUps = 0
     /** Questions the adapter answers about itself, with the answers it gave while connecting. */
     @Volatile private var known: List<Pair<String, List<String>>> = emptyList()
 

@@ -33,6 +33,7 @@ jobs:
           path: OBD2Reader.apk
 
   quick:
+    if: false   # done on Android 13 and 16 in run 52942255246
     needs: app
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -150,7 +151,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2|5-|6-|6f|11[ef]|19', n): continue
+              if not re.match(r'4k|5-|13d', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1200, 1200)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY
