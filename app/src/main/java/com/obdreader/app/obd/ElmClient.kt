@@ -15,6 +15,8 @@ import java.util.Locale
 class ElmClient(
     private val transport: ObdTransport,
     private val logger: (String) -> Unit = {},
+    /** Told how long each command took, for the shared log. */
+    private val timing: LiveTiming? = null,
 ) {
     private val mutex = Mutex()
 
@@ -62,9 +64,12 @@ class ElmClient(
             throw ReadOnlyException(cmd)
         }
         return withContext(Dispatchers.IO) {
+            val sentAt = System.nanoTime()
+            fun tookMs() = (System.nanoTime() - sentAt) / 1_000_000
             val raw = try {
-                transport.exchange(cmd, timeoutMs)
+                transport.exchange(cmd, timeoutMs).also { timing?.asked(cmd, tookMs(), noReply = false) }
             } catch (e: AdapterTimeoutException) {
+                timing?.asked(cmd, tookMs(), noReply = true)
                 logger("> $cmd  < (no reply)")
                 logger("= The adapter didn't reply in time")
                 throw e
@@ -295,25 +300,25 @@ class ElmClient(
      * reading is never lost to the count; at worst one request takes twice as long.
      */
     private suspend fun live(request: String, readings: (List<String>) -> Int): List<String> {
-        if (!isCan || countMisses >= MAX_COUNT_MISSES || !fasterLiveData()) return command(request)
+        if (!isCan || countMisses >= MAX_COUNT_MISSES || !fasterLiveData()) return ask(request)
         val known = learned[request]
         if (known == null) {
-            val lines = command(request)
+            val lines = ask(request)
             val frames = ElmParser.frameCount(lines)
             val found = readings(lines)
             // Only learnt from a full answer; a single hex digit can count up to 15 frames.
             if (found > 0) learned[request] = if (frames in 1..15) Learned(frames, found) else NOT_COUNTED
             return lines
         }
-        if (known === NOT_COUNTED) return command(request)
+        if (known === NOT_COUNTED) return ask(request)
         val counted = try {
-            command(request + Integer.toHexString(known.frames).uppercase(Locale.US))
+            ask(request + Integer.toHexString(known.frames).uppercase(Locale.US))
         } catch (e: AdapterTimeoutException) {
             emptyList()
         }
         val countedReadings = readings(counted)
         if (countedReadings >= known.readings) return counted
-        val normal = command(request)
+        val normal = ask(request)
         if (readings(normal) > countedReadings) {
             learned[request] = NOT_COUNTED
             countMisses++
@@ -322,12 +327,41 @@ class ElmClient(
         return normal
     }
 
+    /**
+     * One live request. On CAN the adapter answers within a few tenths of a second, even to say there's
+     * no data, so a reply that takes several times longer than the recent ones is lost: waiting the usual
+     * three seconds for it would freeze every reading that long. After a lost one the next gets the usual
+     * wait, so an adapter that is only slow for a moment isn't taken for one that has stopped.
+     */
+    private suspend fun ask(request: String): List<String> {
+        val wait = if (isCan && !liveReplyLost) (liveReplyMs * 4).coerceIn(LIVE_WAIT_MS, LIVE_WAIT_MAX_MS) else LIVE_WAIT_MAX_MS
+        val sentAt = System.nanoTime()
+        return try {
+            command(request, wait).also {
+                // The slowest of the recent ones, forgotten bit by bit.
+                liveReplyMs = maxOf((System.nanoTime() - sentAt) / 1_000_000, liveReplyMs * 9 / 10)
+                liveReplyLost = false
+            }
+        } catch (e: AdapterTimeoutException) {
+            liveReplyLost = true
+            throw e
+        }
+    }
+
+    /** How long live replies have been taking, and whether the last one never came (see [ask]). */
+    @Volatile private var liveReplyMs = 0L
+    @Volatile private var liveReplyLost = false
+
     /** Asks the car whether it's awake (used while waiting for the ignition). */
     suspend fun probe(): Boolean = ElmParser.extractData(command("0100", 2000), "4100") != null
 
     companion object {
         /** The most PIDs a CAN car answers in one mode 01 request. */
         const val MAX_MULTI_PIDS = 6
+
+        /** The shortest a live request waits for its reply, on CAN, and the longest (always, on other cars). */
+        const val LIVE_WAIT_MS = 700L
+        const val LIVE_WAIT_MAX_MS = 3000L
 
         /** After this many live requests come back short when counted, counting stops for the connection. */
         const val MAX_COUNT_MISSES = 3

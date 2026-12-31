@@ -394,6 +394,7 @@ object Exports {
             appendLine("OBD2 Reader adapter log, ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}")
             appendLine("State: ${s.title}. ${s.detail}")
             s.summary?.let { appendLine("Adapter and protocol: $it") }
+            ObdSession.liveTimingSummary()?.let { appendLine(it) }
             appendLine()
             lines.forEach { appendLine(it) }
         }
