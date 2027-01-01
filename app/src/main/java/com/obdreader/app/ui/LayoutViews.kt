@@ -170,7 +170,9 @@ class TraceView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 }
 
 /** The digital cockpit's centrepiece: one big speed in a glowing ring, engine speed on a fine outer arc. */
-class CockpitRingView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class CockpitRingView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     var rpmMax = 8000f
     var warnAt = 6500f
     private var speed: Float? = null
@@ -197,8 +199,9 @@ class CockpitRingView @JvmOverloads constructor(context: Context, attrs: Attribu
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
-        contentDescription = "Speed ${speed?.roundToInt() ?: "unknown"} ${if (speedUnit == "mph") "miles" else "kilometres"} an hour, engine ${rpm?.roundToInt() ?: "unknown"} rpm"
+        contentDescription = limitWords("Speed ${speed?.roundToInt() ?: "unknown"} ${if (speedUnit == "mph") "miles" else "kilometres"} an hour, engine ${rpm?.roundToInt() ?: "unknown"} rpm")
         invalidate()
     }
 
@@ -221,6 +224,7 @@ class CockpitRingView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun onDraw(canvas: Canvas) {
         val moving = smoothSpeed.step() or smoothRpm.step()
+        val flashing = speedMarks.begin() or rpmMarks.begin()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val scale = height / 230f
@@ -255,12 +259,16 @@ class CockpitRingView @JvmOverloads constructor(context: Context, attrs: Attribu
             canvas.drawArc(inner, a0, sweep * fs, false, arc)
             arc.shader = null
         }
-        canvas.drawText(speed?.roundToInt()?.toString() ?: "—", 130f, 138f, big)
+        val number = speed?.roundToInt()?.toString() ?: "—"
+        big.color = speedMarks.plate(canvas, number, 130f, 138f, big, fg, 0.08f)
+        canvas.drawText(number, 130f, 138f, big)
         canvas.drawText(speedUnit, 130f, 164f, small)
         top?.let { canvas.drawText("Top ${it.roundToInt()}", 130f, 184f, small) }
-        canvas.drawText(rpm?.let { String.format(Locale.US, "%,d rpm", ((it / 10f).roundToInt() * 10)) } ?: "— rpm", 130f, 212f, rpmText)
+        val revs = rpm?.let { String.format(Locale.US, "%,d rpm", ((it / 10f).roundToInt() * 10)) } ?: "— rpm"
+        rpmText.color = rpmMarks.plate(canvas, revs, 130f, 212f, rpmText, fg, ROOM)
+        canvas.drawText(revs, 130f, 212f, rpmText)
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 }
 

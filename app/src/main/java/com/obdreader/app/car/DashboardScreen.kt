@@ -17,6 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.obdreader.app.obd.Boost
 import com.obdreader.app.obd.CarReadings
 import com.obdreader.app.obd.DemoTransport
+import com.obdreader.app.obd.FullLimits
 import com.obdreader.app.obd.MakerLive
 import com.obdreader.app.obd.Pids
 import com.obdreader.app.obd.Units
@@ -40,12 +41,17 @@ import kotlin.math.roundToInt
  *   title stay the same. So there's one grid for every state (not connected, connecting,
  *   live, ignition off) with fixed tile titles; the live numbers are drawn into the tiles'
  *   images, and the status goes in the engine-speed tile's text.
+ * - Nothing on the car's screen may flash, so a tile over its limit turns red and stays red.
  * - The car throttles how often the screen redraws. Within that, the screen refreshes several
  *   times a second, and each reading glides between refreshes, like the phone's Dashboard.
  */
 class DashboardScreen(carContext: CarContext) : Screen(carContext) {
 
-    private class Tile(val key: String, val title: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?) {
+    /** One reading on the car's screen, in the units shown. */
+    internal class Tile(val key: String, val title: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?) {
+        /** A figure as it's written for this reading. */
+        fun text(v: Double): String = String.format(Locale.US, "%.${decimals}f", v).let { if (it.startsWith("-") && it.none { c -> c in '1'..'9' }) it.drop(1) else it }
+
         val smooth = SmoothValue(tauMs = 140f, settle = if (decimals > 0) 0.05f else 0.5f, maxStepMs = 300L, firstStepMs = REFRESH_MS)
     }
 
@@ -123,7 +129,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
      * One car screen as drawn: the template, and what's on it (each tile's picture and text, and the
      * buttons), to tell whether the next one looks any different.
      */
-    private class Frame(val template: Template, val pictures: List<android.graphics.Bitmap?>, val texts: List<String>) {
+    internal class Frame(val template: Template, val pictures: List<android.graphics.Bitmap?>, val texts: List<String>) {
         /** True when [other] would look exactly the same on the car's screen. */
         @androidx.annotation.WorkerThread
         fun looksLike(other: Frame?): Boolean {
@@ -176,16 +182,20 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
         val speedShown = shownAll[iSpeed].second
         val top = DriveScorer.topSpeed.value?.let { Units.speed(it).toFloat() }
         val checkEngine = s.codes?.status?.lightShown == true
+        val limits = AppPrefs.limits(AppPrefs.of(carContext)).mapValues { (k, v) -> FullLimits.shown(k, v) }
+        carTiles.limits = limits
         val drawn = mutableListOf<android.graphics.Bitmap?>()
         val texts = mutableListOf<String>()
         tiles.forEachIndexed { i, t ->
             val (raw, shown) = shownAll[i]
             val unsupported = t.key in s.unsupported
+            val over = s.isConnected && FullLimits.over(shown?.toDouble(), limits[t.key], t.decimals)
             val high = raw != null && t.warnAt != null && raw >= t.warnAt
             val sensor = CarReadings.sensor(t.key, s.relabels)
             val text = when {
                 i == iRpm && !s.isConnected -> statusLine(s)
                 unsupported -> "Not supported"
+                over -> "Over ${t.text(limits.getValue(t.key))} ${t.unit}".trim()
                 high -> "High"
                 // The demo's readings are made up, and its button has no words, so say so here.
                 i == iRpm && s.isDemo -> "Demo car"
@@ -197,7 +207,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 t.key == Boost.KEY && s.isConnected && Boost.KEY in s.standIns -> "${t.unit} (est.)"
                 // Which bank or sensor it is: the title only has room for what's measured.
                 sensor != null -> "$sensor · ${t.unit}"
-                else -> t.unit
+                // Its lowest and highest since the app connected.
+                else -> range(t, s) ?: t.unit
             }
             var picture: android.graphics.Bitmap? = null
             val image = if (!pictures) plainIcon else try {
@@ -210,7 +221,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                 // Never lose the car screen over a drawing problem: fall back to the plain tiles.
                 android.util.Log.w("OBD2Car", "tile: ${e.message}")
                 if (t.key == HEX_RPM) CarLivery.roundel(carContext, ((shown ?: 0f) / t.max).coerceIn(0f, 1f), shown?.let { String.format(Locale.US, "%,d", ((it / 10f).toInt() * 10)) } ?: "—")
-                else CarLivery.readingTile(carContext, if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${t.decimals}f", it) } ?: "—", shown?.let { ((it - t.min) / (t.max - t.min)).coerceIn(0f, 1f) }, high)
+                else CarLivery.readingTile(carContext, if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${t.decimals}f", it) } ?: "—", shown?.let { ((it - t.min) / (t.max - t.min)).coerceIn(0f, 1f) }, high || over)
             }
             drawn += picture
             texts += text
@@ -219,6 +230,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                     .setTitle(t.title) // fixed, so every update is a free refresh
                     .setText(if (pictures) text else inWords(t, i == iRpm, raw, text, s))
                     .setImage(image, GridItem.IMAGE_TYPE_LARGE)
+                    // A tap sets the reading's limit.
+                    .setOnClickListener { screenManager.push(LimitScreen(carContext, t)) }
                     .build(),
             )
         }
@@ -242,7 +255,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             engineSpeed -> String.format(Locale.US, "%,d", (raw / 10).toInt() * 10) // in tens, as it's drawn
             else -> String.format(Locale.US, "%.${t.decimals}f", raw)
         }
-        val note = if (text == "High" || text == "Demo car") " · $text" else ""
+        val note = if (text == "High" || text == "Demo car" || text.startsWith("Over ")) " · $text" else ""
         val sensor = CarReadings.sensor(t.key, s.relabels)?.let { " · $it" }.orEmpty()
         return "$number ${t.unit}".trim() + sensor + note
     }
@@ -283,6 +296,17 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     }
 
     companion object {
+        /** "Min 45, max 108", or null before there's been a reading. */
+        internal fun range(t: Tile, s: ObdSession.State): String? {
+            if (!s.isConnected) return null
+            val low = FullLimits.shown(t.key, DriveScorer.extremes.low(t.key)) ?: return null
+            val high = FullLimits.shown(t.key, DriveScorer.extremes.high(t.key)) ?: return null
+            return "Min ${t.text(low)}, max ${t.text(high)}"
+        }
+
+        /** The engine speed's tile, with the chosen car's dial and redline. */
+        internal fun rpmTile(context: Context): Tile = buildTiles(context, emptyList()).first { it.key == HEX_RPM }
+
         /** Speed and engine speed, then the four chosen readings (Diagnostics → Android Auto readings). */
         private fun buildTiles(context: Context, chosen: List<String>): List<Tile> {
             // In the chosen units (mph, °F, psi), like the phone.
@@ -318,6 +342,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             for (key in all) {
                 val t = buildTiles(context, listOf(key)).last()
                 check(t.key == key && t.max > t.min) { "tile $key" }
+                LimitScreen.check(context, t)
                 GridItem.Builder().setTitle(t.title).setText(t.unit).setImage(androidx.car.app.model.CarIcon.APP_ICON, GridItem.IMAGE_TYPE_LARGE).build()
             }
             return all.size

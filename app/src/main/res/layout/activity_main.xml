@@ -1340,6 +1340,48 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/limitsRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/archivo_medium" android:text="@string/limits" android:textColor="?attr/obdTextPrimary" android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/limitsSetting"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:gravity="end"
+                                android:maxLines="1"
+                                android:textColor="?attr/obdAccentText"
+                                android:textSize="14sp" />
+
+                            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="4dp" android:importantForAccessibility="no" android:src="@drawable/ic_chevron_right" app:tint="?attr/obdTextSecondary" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/limits_help"
+                            android:textColor="?attr/obdTextSecondary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/fullLayoutRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

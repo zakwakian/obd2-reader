@@ -77,7 +77,7 @@ private fun views(v: View): Sequence<View> = sequence {
 /** The rows' current values, on the right: their ids in the layout. */
 private val VALUES = setOf(
     R.id.carSetting, R.id.marketSetting, R.id.protocolSetting, R.id.slotsSetting, R.id.unitsSetting,
-    R.id.widgetSetting, R.id.autoSetting, R.id.appIconSetting, R.id.fullLayoutSetting,
+    R.id.widgetSetting, R.id.autoSetting, R.id.appIconSetting, R.id.fullLayoutSetting, R.id.limitsSetting,
 )
 
 /** A row's help text: what's written under its name. */

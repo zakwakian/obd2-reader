@@ -66,8 +66,9 @@ object SettingsSearch {
         "autoRow" to Row("tiles screen"),
         "appIconRow" to Row("color logo launcher"),
         "compassRow" to Row("heading direction north"),
+        "limitsRow" to Row("limit maximum minimum highest lowest flash red warning alert android auto"),
         "slotsRow" to Row("tiles gauges sensors change"),
-        "fullLayoutRow" to Row("landscape sideways horizontal limits maximum minimum flash", FullDash.Layout.values().map { Choice(it.title) }),
+        "fullLayoutRow" to Row("landscape sideways horizontal", FullDash.Layout.values().map { Choice(it.title) }),
         "pipRow" to Row("floating window overlay pip"),
         "unitsRow" to Row("metric imperial", listOf(
             Choice("Speed and distance", "km/h kmh kph mph miles kilometres kilometers"),

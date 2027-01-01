@@ -116,6 +116,7 @@ internal fun MainActivity.applyOrientation() {
     bottomNav.minimumHeight = dp(if (land) 44f else 56f).toInt()
     showFullButton()
     if (!land) fitFullButton() // sideways, once the title row has been laid out
+    applyLimits() // the lines with the lowest and highest show upright only
     layoutTiles(if (land) 2 else 1)
     fitHero()
 }

@@ -21,7 +21,9 @@ private fun View.dp(v: Float) = v * resources.displayMetrics.density
  * Each number sits on its own point inside the ticks and is centred on it both ways, so the
  * numbers stay evenly placed round the dial whatever their width.
  */
-class HairlineDialView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class HairlineDialView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     var rpmMax = 8000f
         set(v) { field = v; invalidate() }
     var warnAt = 6500f
@@ -59,8 +61,9 @@ class HairlineDialView @JvmOverloads constructor(context: Context, attrs: Attrib
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
-        contentDescription = "Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm"
+        contentDescription = limitWords("Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm")
         invalidate()
     }
 
@@ -71,6 +74,7 @@ class HairlineDialView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     override fun onDraw(canvas: Canvas) {
         val moving = smoothSpeed.step() or smoothRpm.step()
+        val flashing = speedMarks.begin() or rpmMarks.begin()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val u = height / H
@@ -108,14 +112,18 @@ class HairlineDialView @JvmOverloads constructor(context: Context, attrs: Attrib
         val s = speed?.roundToInt()?.toString() ?: "—"
         // Three digits (a car reports up to 255 km/h) shrink just enough to stay clear of the dial's
         // numbers either side, which sit about 104 from the centre at the speed's height.
-        big.textSize = 104f; big.color = fg
+        big.textSize = 104f
         while (big.measureText(s) > 2f * (nr - 22f) && big.textSize > 60f) big.textSize -= 2f
         val bm = big.fontMetrics
-        canvas.drawText(s, cx, cy - (bm.ascent + bm.descent) / 2f - 6f, big)
+        val base = cy - (bm.ascent + bm.descent) / 2f - 6f
+        big.color = speedMarks.plate(canvas, s, cx, base, big, fg, 0.1f)
+        canvas.drawText(s, cx, base, big)
         small.textSize = 14f; small.color = muted
         canvas.drawText(listOfNotNull(speedUnit, top?.let { "top ${it.roundToInt()}" }).joinToString(" · "), cx, cy + 52f, small)
-        rpmText.textSize = 15f; rpmText.color = if ((rpm ?: 0f) >= warnAt) red else fg
-        canvas.drawText(rpm?.let { String.format(java.util.Locale.US, "%,d rpm", ((it / 10f).roundToInt() * 10)) } ?: "— rpm", cx, cy + 112f, rpmText)
+        rpmText.textSize = 15f
+        val revs = rpm?.let { String.format(java.util.Locale.US, "%,d rpm", ((it / 10f).roundToInt() * 10)) } ?: "— rpm"
+        rpmText.color = rpmMarks.plate(canvas, revs, cx, cy + 112f, rpmText, if ((rpm ?: 0f) >= warnAt) red else fg, ROOM)
+        canvas.drawText(revs, cx, cy + 112f, rpmText)
 
         // The needle: a short orange line on the rim, over the ticks.
         val f = ((rpm ?: 0f) / rpmMax).coerceIn(0f, 1f)
@@ -124,7 +132,7 @@ class HairlineDialView @JvmOverloads constructor(context: Context, attrs: Attrib
         canvas.drawLine(cx + (r - 40f) * cos(a).toFloat(), cy - (r - 40f) * sin(a).toFloat(), cx + (r + 4f) * cos(a).toFloat(), cy - (r + 4f) * sin(a).toFloat(), line)
         line.color = track
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private companion object {

@@ -34,7 +34,9 @@ internal fun lcdGhost(cells: Int, decimals: Int): String {
  * that climbs from teal through amber to red at the redline, the speed in big glowing digits with
  * the unlit "88" showing faintly behind them, and the exact engine speed in amber beside it.
  */
-class RetroDashView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class RetroDashView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     var rpmMax = 8000f
         set(v) { field = v; invalidate() }
     var warnAt = 6500f
@@ -79,8 +81,9 @@ class RetroDashView @JvmOverloads constructor(context: Context, attrs: Attribute
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
-        contentDescription = "Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm"
+        contentDescription = limitWords("Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm")
         invalidate()
     }
 
@@ -91,6 +94,7 @@ class RetroDashView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     override fun onDraw(canvas: Canvas) {
         val moving = smoothSpeed.step() or smoothRpm.step()
+        val flashing = speedMarks.begin() or rpmMarks.begin()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val u = height / H
@@ -141,10 +145,11 @@ class RetroDashView @JvmOverloads constructor(context: Context, attrs: Attribute
         number.textSize = 74f
         while (number.measureText("8".repeat(cells)) > 196f && number.textSize > 40f) number.textSize -= 2f
         number.clearShadowLayer()
-        number.color = track
+        val ink = speedMarks.plate(canvas, lcdGhost(cells, 0), 18f, 202f, number, glow, tall = LCD_TALL)
+        number.color = speedMarks.track(track)
         canvas.drawText(lcdGhost(cells, 0), 18f, 202f, number)
-        number.color = glow
-        if (lit) number.setShadowLayer(12f, 0f, 0f, ColorUtils.setAlphaComponent(glow, 200))
+        number.color = ink
+        if (lit && speedMarks.level <= 0f) number.setShadowLayer(12f, 0f, 0f, ColorUtils.setAlphaComponent(glow, 200))
         canvas.drawText(lcdCells(s, cells), 18f, 202f, number)
 
         // Engine speed in amber on the right, on its own four LCD cells, with the drive's top speed under it.
@@ -155,21 +160,24 @@ class RetroDashView @JvmOverloads constructor(context: Context, attrs: Attribute
         number.textSize = 26f; number.textAlign = Paint.Align.RIGHT
         val hot = (rpm ?: 0f) >= warnAt
         number.clearShadowLayer()
-        number.color = track
+        val rInk = rpmMarks.plate(canvas, lcdGhost(rCells, 0), W - 16f, 186f, number, if (hot) red else amber, tall = LCD_TALL)
+        number.color = rpmMarks.track(track)
         canvas.drawText(lcdGhost(rCells, 0), W - 16f, 186f, number)
-        number.color = if (hot) red else amber
-        if (lit) number.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(if (hot) red else amber, 180))
+        number.color = rInk
+        if (lit && rpmMarks.level <= 0f) number.setShadowLayer(8f, 0f, 0f, ColorUtils.setAlphaComponent(if (hot) red else amber, 180))
         canvas.drawText(lcdCells(r, rCells), W - 16f, 186f, number)
         number.clearShadowLayer()
         top?.let { canvas.drawText("TOP ${it.roundToInt()}", W - 16f, 206f, label) }
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private companion object {
         const val W = 360f
         const val H = 222f
         const val BARS = 28
+        /** The LCD figures fill more of their text size than ordinary ones. */
+        const val LCD_TALL = 1.0f
     }
 }
 
@@ -182,17 +190,24 @@ class RetroChipView(
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
-) : View(context) {
+) : View(context), LimitReadout {
+    override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private val smooth = SmoothValue(tauMs = 110f, settle = if (decimals > 0) 0.01f else 0.05f)
-    private val glow = context.themeColor(R.attr.obdStripe1)
+    private val glow0 = context.themeColor(R.attr.obdStripe1)
+    private val glow get() = marks.ink(glow0)
     /** Glowing digits on the night look; the day look is an unlit LCD, with crisp digits and no glow. */
     private val lit = context.themeBool(R.attr.obdGlow)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
-    private val surface = context.themeColor(R.attr.obdSurface)
-    private val outline = context.themeColor(R.attr.obdOutline)
-    private val track = context.themeColor(R.attr.obdTrack)
-    private val red = context.themeColor(R.attr.obdDanger)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
+    private val surface0 = context.themeColor(R.attr.obdSurface)
+    private val surface get() = marks.ground(surface0)
+    private val outline0 = context.themeColor(R.attr.obdOutline)
+    private val outline get() = marks.ink(outline0)
+    private val track0 = context.themeColor(R.attr.obdTrack)
+    private val track get() = marks.track(track0)
+    private val red0 = context.themeColor(R.attr.obdDanger)
+    private val red get() = marks.ink(red0)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(600); letterSpacing = 0.2f; textSize = dp(9f) }
@@ -200,7 +215,8 @@ class RetroChipView(
     private val naPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.displayTypeface(); textSize = dp(22f) }
     /** Digit cells: enough for the largest reading (130 °C is three, 14.5 V is three with one after the point). */
     private val cells = maxOf(String.format(Locale.US, "%.${decimals}f", max).count { it != '.' }, 2)
-    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(11f); color = muted }
+    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(11f) }
+    private val rangePaint = LimitMarks.rangePaint(context)
     private val rect = RectF()
     private var unsupported = false
 
@@ -214,6 +230,7 @@ class RetroChipView(
 
     fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         contentDescription = "$name not reported by this car"
         invalidate()
     }
@@ -221,18 +238,21 @@ class RetroChipView(
     fun setValue(v: Double?) {
         unsupported = false
         value = v?.toFloat()
+        marks.note(v)
         smooth.set(value)
         if (!isShown) smooth.snap()
-        contentDescription = if (v == null) name else "$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit"
+        contentDescription = if (v == null) name else marks.spoken("$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit")
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(78f).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (marks.rangeLine) 78f + LimitMarks.LINE else 78f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
+        val flashing = marks.begin()
+        unitPaint.color = muted
         val w = width.toFloat(); val h = height.toFloat()
         rect.set(dp(0.5f), dp(0.5f), w - dp(0.5f), h - dp(0.5f))
         fill.color = surface; canvas.drawRoundRect(rect, dp(6f), dp(6f), fill)
@@ -264,14 +284,17 @@ class RetroChipView(
         }
         // Ten segments, lit to the reading.
         val segs = 10; val gap = dp(2f)
+        val y = h - dp(if (marks.rangeLine) 16f + LimitMarks.LINE else 16f)
         val sw = (w - 2 * pad - gap * (segs - 1)) / segs
         val f = v?.let { ((it - min) / (max - min)).coerceIn(0f, 1f) } ?: 0f
         val lit = (f * segs).roundToInt()
         for (i in 0 until segs) {
             fill.color = if (i < lit && !unsupported) c else track
             val x = pad + i * (sw + gap)
-            canvas.drawRect(x, h - dp(16f), x + sw, h - dp(10f), fill)
+            canvas.drawRect(x, y, x + sw, y + dp(6f), fill)
         }
-        keepAnimating(moving)
+        marks.tick(canvas, pad, w - pad, y, y + dp(6f), min.toDouble(), max.toDouble(), surface0, dp(1f))
+        if (marks.rangeLine) marks.drawRange(canvas, pad, h - dp(10f), w - 2 * pad, rangePaint, muted0, dp(12f))
+        keepAnimating(moving || flashing)
     }
 }
