@@ -53,7 +53,7 @@ class SettingsSearchTest {
 
     @Test fun everyRowInDiagnosticsIsKnown() {
         assertEquals(SettingsSearch.ROWS.keys, entries.filter { it.parent == null }.map { it.id }.toSet() - SettingsSearch.PAGE.keys)
-        assertEquals(32, SettingsSearch.ROWS.size)
+        assertEquals(33, SettingsSearch.ROWS.size)
         assertTrue(SettingsSearch.QUICK.all { it in SettingsSearch.ROWS })
         // Everything on the page itself is still in the layout, under the same names.
         val layout = file("src/main/res/layout/activity_main.xml")
