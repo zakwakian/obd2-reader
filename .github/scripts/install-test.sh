@@ -307,7 +307,12 @@ tap_tab() {
 disconnect_app() {
   for i in 1 2 3; do
     [ "$(view_flag demoButton)" = V ] && return 0
-    scroll_top; XY=$(view_center connectButton); [ -n "$XY" ] && adb shell input tap $XY; sleep 3
+    scroll_top; XY=$(view_center connectButton)
+    # Under the tab bar on a small phone: scrolled up into view first.
+    if [ -n "$XY" ] && [ "${XY#* }" -gt $(( $(sed -n 's/^Dashboard [0-9]* //p' "$OUT/tabs.txt" | head -1) - 150 )) ]; then
+      adb shell input swipe 540 1600 540 1000 400; sleep 2; XY=$(view_center connectButton)
+    fi
+    [ -n "$XY" ] && adb shell input tap $XY; sleep 3
   done
   [ "$(view_flag demoButton)" = V ]
 }
@@ -443,17 +448,24 @@ full_limits() {
 # red, the Limits list in Diagnostics has it, and No limit takes it away again (the full screen steps start without one).
 dash_limits() {
   local OK
-  adb logcat -c; full_tap dashReading; sleep 2; shot 2c1-limit-sheet; full_tap fullLimitSwitch; full_log "limit: 05 [0-9]"; full_result "upright, a limit switched on" $?
-  full_tap fullLimitNumber; sleep 1; adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2c2-limit-pad; full_tap fullPadSave
+  full_tap dashReading; sleep 2; shot 2c1-limit-sheet; adb shell input keyevent KEYCODE_BACK; sleep 1
+  # Set while disconnected: the sheet is a window of its own, which only a screen dump lists, and that needs a still screen.
+  disconnect_app; close_trip || true; scroll_top; full_tap dashReading; sleep 2
+  adb logcat -c; tap_id fullLimitSwitch; full_log "limit: 05 [0-9]"; full_result "upright, a limit switched on" $?
+  tap_id fullLimitNumber; sleep 1; adb logcat -c; tap_id fullPadNone; full_log "limit: 05 none"; full_result "upright, no limit from the number pad" $?
+  tap_id fullLimitSwitch; sleep 1; tap_id fullLimitNumber; sleep 1
+  adb logcat -c; tap_id fullPad1; tap_id fullPad5; tap_id fullPad0; shot 2c2-limit-pad; tap_id fullPadSave
   full_log "limit: 05 150"; full_result "upright, a limit typed" $?
-  full_log "dashboard over: 05"; full_result "upright, over its limit" $?
-  sleep 1; shot 2c3-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2c4-dashboard-over-limit
-  diag_top; OK=1; tap_scrolled "Limits" && { sleep 2; shot 2c5-limits-list; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens" && OK=0; adb shell input keyevent KEYCODE_BACK; sleep 1; }
+  sleep 1; shot 2c3-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb logcat -c; connect_demo; full_log "dashboard over: 05" 90; full_result "upright, over its limit" $?
+  scroll_top; sleep 1; shot 2c4-dashboard-over-limit
+  # The list in Diagnostics, where the screen is still: the same limit, switched off there.
+  diag_top; OK=1; tap_scrolled "Limits" && { sleep 2; shot 2c5-limits-list; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens" && OK=0; }
   full_result "the Limits list" $OK
+  tap_exact "Coolant"; sleep 2; shot 2c6-limit-from-list; adb logcat -c; tap_id fullLimitSwitch
+  full_log "limit: 05 none"; full_result "switched off from the list" $?
+  for OK in 1 2 3; do alive && adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens\|fullLimitSwitch" || break; adb shell input keyevent KEYCODE_BACK; sleep 2; done
   tap_tab Dashboard; sleep 2; scroll_top
-  adb logcat -c; full_tap dashReading; sleep 2; full_tap fullLimitNumber; sleep 1; full_tap fullPadNone
-  full_log "limit: 05 none"; full_result "upright, no limit" $?
-  adb shell input keyevent KEYCODE_BACK; sleep 2
 }
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.

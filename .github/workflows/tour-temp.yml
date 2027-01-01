@@ -67,7 +67,7 @@ jobs:
             35) STYLES="Asphalt|Pit lane|Race telemetry|Race telemetry day|Digital cockpit|Digital cockpit day|Cyberpunk|Cyberpunk day";;
             36) STYLES="Retro digital|Retro digital day|Rally stage|Rally stage night|Hairline|Hairline day|Atomic gauges|Field unit|Field unit Mk II";;
             33) adb shell wm density 480; adb shell settings put system font_scale 1.15; sleep 3
-                STYLES="Asphalt|Race telemetry|Digital cockpit|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit|Field unit Mk II";;
+                STYLES="Race telemetry|Digital cockpit|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit|Field unit Mk II|Asphalt";;
           esac
           while IFS= read -r STYLE <&3; do
             SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z'); [ "$API" = 33 ] && SLUG="small-$SLUG"

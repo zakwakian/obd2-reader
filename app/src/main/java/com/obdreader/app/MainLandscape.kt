@@ -110,6 +110,8 @@ internal fun MainActivity.applyOrientation() {
         listOf(R.id.stripesDash, R.id.stripesDiag, R.id.stripesGraphs).forEach { findViewById<LiveryStripesView>(it).compact = land }
         val top = dp(if (land) 60f else 92f).toInt()
         listOf(R.id.topBar, R.id.titleDiagnostics, R.id.titleGraphs).forEach { findViewById<View>(it).setPadding(0, top, 0, 0) }
+        // Upright the start lights sit in the gap under the disc, level with "0" and "8k", so Disconnect and Full screen stay in view.
+        startLights?.let { v -> v.layoutParams = (v.layoutParams as ViewGroup.MarginLayoutParams).apply { topMargin = dp(if (land) 2f else -26f).toInt() } }
     }
     // Icons only on the tab bar sideways, so it's slimmer still.
     bottomNav.labelVisibilityMode = if (land) NavigationBarView.LABEL_VISIBILITY_UNLABELED else NavigationBarView.LABEL_VISIBILITY_LABELED
