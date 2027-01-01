@@ -81,7 +81,7 @@ jobs:
           done 3< <(echo "$STYLES" | tr '|' '\\n')
           # The fade itself, with the phone's animations on, in the last style.
           adb shell settings put global animator_duration_scale 1; sleep 2
-          for n in 1 2 3 4; do shot "6m-$SLUG-$n"; done
+          for n in 1 2 3 4 5 6; do shot "6m-$SLUG-$n"; done
           adb shell settings put global animator_duration_scale 0
           if [ "$API" = 36 ]; then
             adb logcat -c; adb shell am start -W -n $PKG/.HomeActivity --ez car_tiles true > /dev/null 2>&1

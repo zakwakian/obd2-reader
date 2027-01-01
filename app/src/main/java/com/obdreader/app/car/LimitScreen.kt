@@ -84,19 +84,20 @@ class LimitScreen internal constructor(carContext: CarContext, private val tile:
     private fun redraw() { next = null; invalidate() }
 
     override fun onGetTemplate(): Template {
-        val frame = next ?: frame()
+        // The car must get a screen here, so without the memory to draw the pictures it has plain ones.
+        val frame = next ?: try { frame() } catch (e: OutOfMemoryError) { carTiles.reset(); frame(pictures = false) }
         next = null
         sent = frame
         return frame.template
     }
 
-    private fun frame(): DashboardScreen.Frame {
+    private fun frame(pictures: Boolean = true): DashboardScreen.Frame {
         val s = ObdSession.state.value
         val limit = limit()
-        val now = now(s)
+        val now = if (pictures) now(s) else null
         val words = limits.words(limit, DashboardScreen.range(tile, s))
         return DashboardScreen.Frame(
-            template(carContext, tile, words, limit?.let { tile.text(it) }, now ?: icon(carContext, R.drawable.ic_car_tile), does),
+            template(carContext, tile, words, limit?.let { tile.text(it) }, now ?: icon(carContext, R.drawable.ic_car_tile), does, pictures),
             listOfNotNull(carTiles.lastPicture.takeIf { now != null }), words + (if (now == null) "no picture" else ""),
         )
     }
@@ -139,7 +140,7 @@ class LimitScreen internal constructor(carContext: CarContext, private val tile:
                 tap,
                 minMax ?: "No reading yet",
                 if (limit != null) "On" else "Off",
-                "Min and max",
+                "Min and Max",
             )
         }
     }
@@ -153,10 +154,11 @@ class LimitScreen internal constructor(carContext: CarContext, private val tile:
 
         private fun icon(context: Context, @DrawableRes id: Int) = CarIcon.Builder(IconCompat.createWithResource(context, id)).setTint(CarColor.DEFAULT).build()
 
-        private fun template(context: Context, t: DashboardScreen.Tile, words: List<String>, limit: String?, now: CarIcon, does: Does): Template {
+        private fun template(context: Context, t: DashboardScreen.Tile, words: List<String>, limit: String?, now: CarIcon, does: Does, drawn: Boolean = true): Template {
+            val plain = icon(context, R.drawable.ic_car_tile)
             val pictures = listOf(
-                icon(context, R.drawable.ic_car_lower), CarLivery.figures(limit ?: "–"), icon(context, R.drawable.ic_car_raise),
-                now, CarLivery.switch(context, limit != null), icon(context, R.drawable.ic_car_reset),
+                icon(context, R.drawable.ic_car_lower), if (drawn) CarLivery.figures(limit ?: "–") else plain, icon(context, R.drawable.ic_car_raise),
+                now, if (drawn) CarLivery.switch(context, limit != null) else plain, icon(context, R.drawable.ic_car_reset),
             )
             val taps = listOf<(() -> Unit)?>({ does.move(false) }, null, { does.move(true) }, null, does.switch, does.reset)
             val items = ItemList.Builder()

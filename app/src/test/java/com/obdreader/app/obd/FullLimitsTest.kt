@@ -148,4 +148,11 @@ class FullLimitsTest {
         e.note("5C", 101.0); e.clear("05")
         assertNull(e.low("05")); assertEquals(101.0, e.high("5C")!!, 0.0)
     }
+
+    @Test fun aNewLimitIsKeptWhenTheListIsFull() {
+        val full = (1..100).associate { "X$it" to 1.0 }
+        val saved = FullLimits.decode(FullLimits.encode(FullLimits.with(full, "05", 105.0)))
+        assertEquals(105.0, saved["05"]!!, 0.0); assertEquals(100, saved.size)
+        assertEquals(emptyMap<String, Double>(), FullLimits.with(mapOf("05" to 105.0), "05", null))
+    }
 }

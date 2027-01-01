@@ -230,8 +230,8 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                     .setTitle(t.title) // fixed, so every update is a free refresh
                     .setText(if (pictures) text else inWords(t, i == iRpm, raw, text, s))
                     .setImage(image, GridItem.IMAGE_TYPE_LARGE)
-                    // A tap sets the reading's limit.
-                    .setOnClickListener { screenManager.push(LimitScreen(carContext, t)) }
+                    // A tap sets the reading's limit. A second quick tap doesn't open it twice: only a few new screens in a row are allowed.
+                    .setOnClickListener { if (screenManager.top === this) screenManager.push(LimitScreen(carContext, t)) }
                     .build(),
             )
         }
@@ -296,12 +296,12 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     }
 
     companion object {
-        /** "Min 45, max 108", or null before there's been a reading. */
+        /** "Min 45, Max 108", or null before there's been a reading. */
         internal fun range(t: Tile, s: ObdSession.State): String? {
             if (!s.isConnected) return null
             val low = FullLimits.shown(t.key, DriveScorer.extremes.low(t.key)) ?: return null
             val high = FullLimits.shown(t.key, DriveScorer.extremes.high(t.key)) ?: return null
-            return "Min ${t.text(low)}, max ${t.text(high)}"
+            return "Min ${t.text(low)}, Max ${t.text(high)}"
         }
 
         /** The engine speed's tile, with the chosen car's dial and redline. */

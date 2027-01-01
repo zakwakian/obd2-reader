@@ -249,6 +249,18 @@ class RetroChipView(
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (marks.rangeLine) 78f + LimitMarks.LINE else 78f).toInt())
     }
 
+    /** The digits, with a gap of its own for the decimal point: the font squeezes it between two of them, where it hardly shows. */
+    private fun drawLcd(canvas: Canvas, t: String, x: Float, y: Float) {
+        val at = t.indexOf('.')
+        if (at < 0) { canvas.drawText(t, x, y, number); return }
+        val gap = number.textSize * FullSkin.LCD_GAP; val end = x + number.measureText(t, 0, at)
+        canvas.drawText(t, 0, at, x, y, number)
+        canvas.drawText(".", end + gap * 0.45f, y, number)
+        canvas.drawText(t, at + 1, t.length, end + gap, y, number)
+    }
+
+    private fun lcdWidth(t: String) = number.measureText(t.replace(".", "")) + if ('.' in t) number.textSize * FullSkin.LCD_GAP else 0f
+
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
         val flashing = marks.begin()
@@ -272,15 +284,15 @@ class RetroChipView(
             val room = w - 2 * pad - unitPaint.measureText(unit) - dp(6f)
             number.textSize = dp(22f)
             val ghost = lcdGhost(n, decimals)
-            while (number.measureText(ghost) > room && number.textSize > dp(12f)) number.textSize -= dp(1f)
+            while (lcdWidth(ghost) > room && number.textSize > dp(12f)) number.textSize -= dp(1f)
             number.clearShadowLayer()
             number.color = track
-            canvas.drawText(ghost, pad, dp(50f), number)
+            drawLcd(canvas, ghost, pad, dp(50f))
             number.color = c
             if (lit) number.setShadowLayer(dp(5f), 0f, 0f, ColorUtils.setAlphaComponent(c, 170))
-            canvas.drawText(lcdCells(shown, n).let { if (shown == null && decimals > 0) it.dropLast(decimals) + "." + it.takeLast(decimals) else it }, pad, dp(50f), number)
+            drawLcd(canvas, lcdCells(shown, n).let { if (shown == null && decimals > 0) it.dropLast(decimals) + "." + it.takeLast(decimals) else it }, pad, dp(50f))
             number.clearShadowLayer()
-            canvas.drawText(unit, pad + number.measureText(ghost) + dp(6f), dp(50f), unitPaint)
+            canvas.drawText(unit, pad + lcdWidth(ghost) + dp(6f), dp(50f), unitPaint)
         }
         // Ten segments, lit to the reading.
         val segs = 10; val gap = dp(2f)

@@ -299,11 +299,11 @@ private fun MainActivity.showFullChoices(slot: Int) {
     })
 }
 
-/** "Now 91, min 24, max 98 °C": what helps to choose a limit, as far as it's known. */
+/** "Now 91, Min 24, Max 98 °C": what helps to choose a limit, as far as it's known. */
 internal fun MainActivity.limitFacts(r: FullReading): String {
     val s = ObdSession.state.value
     val now = if (s.isConnected) s.readings[r.key] else null
-    val parts = listOf("now" to now, "min" to DriveScorer.extremes.low(r.key), "max" to DriveScorer.extremes.high(r.key))
+    val parts = listOf("now" to now, "Min" to DriveScorer.extremes.low(r.key), "Max" to DriveScorer.extremes.high(r.key))
         .mapNotNull { (word, v) -> v?.let { "$word ${r.text(FullLimits.shown(r.key, it).toFloat())}" } }
     return if (parts.isEmpty()) getString(R.string.full_limit_no_reading) else (parts.joinToString(", ") + " " + r.unit).trimEnd().replaceFirstChar { it.uppercase() }
 }

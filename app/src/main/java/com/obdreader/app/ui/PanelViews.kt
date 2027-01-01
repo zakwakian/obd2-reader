@@ -277,6 +277,17 @@ class TowerRowView(
         invalidate()
     }
 
+    /** Hairline's red is a little wider than its row: nothing around the row may cut it off. */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (layout != DashLayout.HAIRLINE) return
+        var p = parent as? android.view.ViewGroup
+        while (p != null && p !is android.widget.ScrollView && p !is androidx.core.widget.NestedScrollView) {
+            p.clipChildren = false; p.clipToPadding = false
+            p = p.parent as? android.view.ViewGroup
+        }
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (layout == DashLayout.TELEMETRY) 74f else 58f).toInt())
     }

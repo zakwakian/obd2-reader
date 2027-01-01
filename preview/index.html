@@ -3947,7 +3947,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.9", "date": "1 January 2027", "text": "• Limits on the normal Dashboard. The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.\n• Limits in Android Auto. Over its limit a tile turns red and says so under its name. It stays red rather than flashing, as nothing on a car's screen may flash. The other tiles show their lowest and highest. Tap a tile to lower, raise or turn off its limit on the car's own screen.\n• One set of limits for every screen, saved with each car. A limit you set in one place works on the Dashboard, full screen and in Android Auto. Change cars and that car's own limits come back. Limits you've already set full screen carry over.\n• All your limits in one list. Diagnostics → Display and readings → Limits shows every reading with its limit, including the ones only your car's screen shows."};
+const CHANGES = {"version": "2.9", "date": "1 January 2027", "text": "• Limits on the normal Dashboard. The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.\n• Limits in Android Auto. Over its limit a tile turns red and says so under its name. It stays red rather than flashing, as nothing on a car's screen may flash. The other tiles show their lowest and highest. Tap a tile to lower, raise or turn off its limit on the car's own screen.\n• One set of limits for every screen, saved with each car. A limit you set in one place works on the Dashboard, full screen and in Android Auto. Change cars and that car's own limits come back. Limits you've already set full screen carry over.\n• All your limits in one list. Diagnostics → Display and readings → Limits shows every reading with its limit, including the ones only your car's screen shows.\n• Fixed: the decimal point in Retro digital's small readings hardly showed, so 14.1 could look like 141. \"Where your car was sold\" now shows its whole answer instead of cutting it short."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {
@@ -4597,7 +4597,7 @@ document.querySelector(".statusbar").addEventListener("click", () => {
     $("raRev").innerHTML = `<defs><clipPath id="raClip"><rect x="${W - 58}" y="0" width="58" height="${H}"/></clipPath><linearGradient id="raGrad" x1="0" x2="1"><stop offset="0" stop-color="#F2F0EA"/><stop offset="1" stop-color="var(--s1)"/></linearGradient></defs>
       <rect width="${W}" height="${H}" rx="8" fill="var(--board, #111)"/><g clip-path="url(#raClip)">${st}</g>
       <text x="${L}" y="26" font-size="11" fill="#A8A59C" style="font-weight:700;font-stretch:125%;letter-spacing:.14em">ENGINE</text>
-      <text x="${L - 2}" y="92" font-size="${t.length > 5 ? 60 : 66}" fill="${hot ? "var(--red)" : "#F2F0EA"}" style="font-family:var(--ui);font-stretch:125%;font-weight:850;font-style:italic;font-variant-numeric:tabular-nums">${t}<tspan font-size="13" fill="#A8A59C" style="font-stretch:100%;font-style:normal;font-weight:600" dx="6">rpm</tspan></text>
+      <text x="${L - 2}" y="92" font-size="${t.length > 5 ? 60 : 66}" fill="${hot ? "var(--red)" : "#F2F0EA"}" style="font-family:var(--ui);font-stretch:125%;font-weight:850;font-style:italic;font-variant-numeric:tabular-nums">${t}<tspan font-size="13" fill="#A8A59C" style="font-stretch:100%;font-style:normal;font-weight:600" dx="13">rpm</tspan></text>
       <rect x="${L}" y="108" width="${R - L}" height="14" fill="#2A2A2A"/>${f > 0 ? `<rect x="${L}" y="108" width="${((R - L) * f).toFixed(1)}" height="14" fill="url(#raGrad)"/>` : ""}
       <rect x="${(rx - 1.5).toFixed(1)}" y="104" width="3" height="22" fill="var(--s1)"/>
       <text x="${L}" y="138" font-size="10" fill="#A8A59C" style="font-weight:600">0</text><text x="${(L + R) / 2}" y="138" text-anchor="middle" font-size="10" fill="#A8A59C" style="font-weight:600">REDLINE ${fmtInt(warn)}</text><text x="${R}" y="138" text-anchor="end" font-size="10" fill="#A8A59C" style="font-weight:600">${Math.round(max / 1000)}k</text>`;
@@ -5949,7 +5949,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     const step = r => { let s = 10 ** -r.dec; for (;;) { if (s * 10 <= (r.max - r.min) / 80) s *= 10; else return s * 5 <= (r.max - r.min) / 80 ? s * 5 : s; } };
     const move = (r, v, up) => { const s = step(r), n = up ? Math.floor(v / s + 1e-6) + 1 : Math.ceil(v / s - 1e-6) - 1; return Math.max(r.min, Math.min(most(r), num(n * s, r.dec))); };
     const start = k => { const r = info(k), z = ends(k)[1], s = step(r), v = r.warn != null ? r.warn : z != null ? Math.min(r.max, z + (r.max - r.min) * .1) : r.min + (r.max - r.min) * .8; return Math.max(r.min, Math.min(r.max, num(Math.ceil(v / s - 1e-6) * s, r.dec))); };
-    const facts = () => { const r = info(key), v = value(key), [a, z] = ends(key), p = [["now", v], ["min", a], ["max", z]].filter(q => q[1] != null).map(q => `${q[0]} ${text(q[1], r.dec)}`); return p.length ? cap(p.join(", ") + " " + r.unit).trim() : "No reading yet"; };
+    const facts = () => { const r = info(key), v = value(key), [a, z] = ends(key), p = [["now", v], ["Min", a], ["Max", z]].filter(q => q[1] != null).map(q => `${q[0]} ${text(q[1], r.dec)}`); return p.length ? cap(p.join(", ") + " " + r.unit).trim() : "No reading yet"; };
     const DEL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22,3H7C6.31,3 5.77,3.35 5.41,3.88L0,12l5.41,8.11C5.77,20.64 6.31,21 7,21h15c1.1,0 2,-0.9 2,-2V5C24,3.9 23.1,3 22,3zM22,19H7.07L2.4,12l4.66,-7H22V19zM10.41,17L14,13.41 17.59,17 19,15.59 15.41,12 19,8.41 17.59,7 14,10.59 10.41,7 9,8.41 12.59,12 9,15.59z"/></svg>`;
     const BACK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/></svg>`;
     let host = null; const pick = () => host || fs.querySelector(".fs-pick");
@@ -6034,26 +6034,35 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     /* The main display: the number over its limit gets a red plate (the Classic roundel, its whole disc) */
     const HERO = { livery: "rpmGauge", cockpit: "cpRing", cyberpunk: "cyHud", retro: "rtDash", rally: "raRev", hairline: "hlDial", atomic: "wl-atomic", fieldunit: "wl-fieldunit", fieldunit2: "wl-fieldunit2" };
     const mains = lay => lay === "livery" || lay === "rally" ? ["0C"] : lay === "telemetry" ? [] : ["0D", "0C"];
-    function plates() {
-      requestAnimationFrame(plates);
+    // Again right after a display is redrawn, or its plate would be missing until the next frame.
+    const redrawn = new MutationObserver(() => plates()), seen = new Set();
+    function plates() { paint(); redrawn.takeRecords(); }
+    (function each() { requestAnimationFrame(each); plates(); })();
+    function paint() {
       const lay = phone.dataset.layout, sv = q(HERO[lay]), live1 = !phone.hidden && !q("pageDash").hidden && !document.querySelector("#fs.on");
       const on = k => live1 && LIM.over(k, value(k)), fl = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : (t => { const u = Math.min(1, Math.min(t, 1 - t) / .45); return u * u * (3 - 2 * u); })(performance.now() % 800 / 800);
       for (const [id, k] of [["teleRpm", "0C"], ["teleSpeed", "0D"]]) { const box = q(id).parentNode, o = lay === "telemetry" && on(k); box.style.background = o ? `rgba(196,22,28,${fl})` : ""; box.style.color = ""; [...box.children].forEach(c => c.style.color = o && fl > .6 ? "#fff" : ""); }
       if (!sv) return;
+      if (!seen.has(sv)) { seen.add(sv); redrawn.observe(sv, { childList: true, subtree: true }); }
       sv.querySelectorAll(".dl-plate").forEach(e => e.remove()); sv.querySelectorAll("[data-ink]").forEach(e => { e.style.fill = ""; e.removeAttribute("data-ink"); });
+      // Engine speed: the text nearest to it, and the unlit digits behind it.
+      const rev = list => {
+        const v = value("0C"), off = e => { const d = e.textContent.replace(/\D/g, ""); return d.length < 3 || /top|redline|×/i.test(e.textContent) ? 1e9 : Math.abs(d - v); };
+        const e = list.filter(e => off(e) < 1e9).sort((a, b) => off(a) - off(b))[0];
+        return e ? list.filter(o => o === e || ["x", "y", "font-size"].every(n => o.hasAttribute(n) && o.getAttribute(n) === e.getAttribute(n)) && o.parentNode === e.parentNode) : [];
+      };
       for (const k of mains(lay)) {
         if (!on(k)) continue;
         const all = [...sv.querySelectorAll("text")], size = e => parseFloat(e.getAttribute("font-size")) || parseFloat(getComputedStyle(e).fontSize), big = Math.max(...all.map(size));
-        const hit = k === "0D" || mains(lay).length === 1 ? all.filter(e => size(e) === big && /\d|[!-]/.test(e.textContent)) : all.filter(e => size(e) < big && /(^|\D)(\d{4,5}|\d{1,2},\d{3})($|\D)/.test(e.textContent)).slice(-2);
+        const hit = k === "0D" || mains(lay).length === 1 ? all.filter(e => size(e) === big && /\d|[!-]/.test(e.textContent)) : rev(all.filter(e => size(e) < big));
         if (!hit.length) continue;
-        const b = hit.map(e => e.getBBox()), x = Math.min(...b.map(r => r.x)), X = Math.max(...b.map(r => r.x + r.width)), y = Math.min(...b.map(r => r.y)), Y = Math.max(...b.map(r => r.y + r.height)), h = Y - y, p = h * .08;
+        const b = hit.map(e => e.getBBox()), x = Math.min(...b.map(r => r.x)), X = lay === "rally" ? x + hit[0].getSubStringLength(0, hit[0].firstChild.data.length) : Math.max(...b.map(r => r.x + r.width)), y = Math.min(...b.map(r => r.y)), Y = Math.max(...b.map(r => r.y + r.height)), h = Y - y, p = h * .08;
         const rect = document.createElementNS("http://www.w3.org/2000/svg", lay === "livery" ? "circle" : "rect"); rect.setAttribute("class", "dl-plate");
         if (lay === "livery") { rect.setAttribute("cx", 120); rect.setAttribute("cy", 120); rect.setAttribute("r", 80); } else { rect.setAttribute("x", x - p); rect.setAttribute("width", X - x + 2 * p); rect.setAttribute("y", y + h * .1); rect.setAttribute("height", h * .82); rect.setAttribute("rx", h * .1); }
         rect.setAttribute("fill", "#C4161C"); rect.setAttribute("opacity", fl.toFixed(2)); hit[0].parentNode.insertBefore(rect, hit[0]);
         if (fl > .6) (lay === "livery" ? all.filter(e => size(e) === big || /rpm/.test(e.textContent)) : hit).forEach(e => { if (!/var\(--track\)/.test(e.getAttribute("fill") || "")) { e.style.fill = "#fff"; e.dataset.ink = 1; } });
       }
     }
-    requestAnimationFrame(plates);
     /* The list: every reading and its limit, or only [only] (the ones on the dial that was tapped) */
     const say = k => { const L = LIM.limit(k); return L == null ? "No limit" : `${LIM.brief(k, L)} ${info(k).unit}`.trim(); };
     const shared = "The limit is saved with this car. It works on the Dashboard, full screen and in Android Auto, where the tile stays red without flashing.";
@@ -6110,9 +6119,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
         cell("limDown", round("-", "#E8EAED"), "Lower", `${st} ${r.unit} a tap`.replace("  ", " ")) +
         cell("", pic(`<text x="144" y="98" dy=".36em" text-anchor="middle" font-size="${num.length > 4 ? 78 : 112}" fill="${L == null ? "#9AA0A6" : "#fff"}" font-family="Roboto" font-weight="500">${num}</text>`), "Limit", L == null ? "Not set" : `${r.unit ? r.unit + " · " : ""}red above this`) +
         cell("limUp", round("+", "#E8EAED"), "Raise", `${st} ${r.unit} a tap`.replace("  ", " ")) +
-        cell("", now, "Now", over ? "Over the limit" : a == null ? "No reading yet" : `Min ${LIM.brief(k, a)}, max ${LIM.brief(k, z)}`, over ? " over" : "") +
+        cell("", now, "Now", over ? "Over the limit" : a == null ? "No reading yet" : `Min ${LIM.brief(k, a)}, Max ${LIM.brief(k, z)}`, over ? " over" : "") +
         cell("limSwitch", pic(`<rect x="64" y="50" width="160" height="92" rx="46" fill="${L == null ? "#3C4043" : acc}"/><circle cx="${L == null ? 110 : 178}" cy="96" r="34" fill="${L == null ? "#9AA0A6" : "#111"}"/>`), "On or off", L == null ? "Off" : "On") +
-        cell("limReset", pic(`<path d="M144 44a52 52 0 1 1 -49 34" fill="none" stroke="#E8EAED" stroke-width="12" stroke-linecap="round"/><path d="M140 20v50l-36 -25z" fill="#E8EAED"/>`), "Reset", "Min and max") + `</div>`;
+        cell("limReset", pic(`<path d="M144 44a52 52 0 1 1 -49 34" fill="none" stroke="#E8EAED" stroke-width="12" stroke-linecap="round"/><path d="M140 20v50l-36 -25z" fill="#E8EAED"/>`), "Reset", "Min and Max") + `</div>`;
     }
     const before = {};
     function act(a, k) {
@@ -6122,7 +6131,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
       else LIM.put(k, L == null ? before[k] ?? LIM.start(k) : LIM.move(k, a === "limUp"));
       tell();
     }
-    const words = k => { const [a, z] = LIM.ends(k); return a == null ? null : `Min ${LIM.brief(k, a)}, max ${LIM.brief(k, z)}`; };
+    const words = k => { const [a, z] = LIM.ends(k); return a == null ? null : `Min ${LIM.brief(k, a)}, Max ${LIM.brief(k, z)}`; };
     return { range: k => { const [a, z] = LIM.ends(k); return a == null ? "" : `\u2193${LIM.brief(k, a)}  \u2191${LIM.brief(k, z)}`; }, set: LIM.put, alarm, VARS, RED, mark, screen, act, words, open, limit: LIM.limit, over: LIM.over, pct: LIM.pct, brief: LIM.brief };
   })();
   window.DL = DL;

@@ -106,7 +106,7 @@ object AppPrefs {
 
     /** Sets [key]'s limit, in the units shown, or takes it away (null). */
     fun setLimit(prefs: SharedPreferences, key: String, shown: Double?) {
-        val limits = limits(prefs) - key + if (shown == null) emptyMap() else mapOf(key to com.obdreader.app.obd.FullLimits.saved(key, shown))
+        val limits = com.obdreader.app.obd.FullLimits.with(limits(prefs), key, shown)
         prefs.edit().apply {
             if (limits.isEmpty()) remove(com.obdreader.app.obd.FullLimits.PREF) else putString(com.obdreader.app.obd.FullLimits.PREF, com.obdreader.app.obd.FullLimits.encode(limits))
         }.apply()

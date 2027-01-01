@@ -39,6 +39,10 @@ object FullLimits {
         return round((shown - zero) / (shown(key, 1.0) - zero), 6)
     }
 
+    /** [limits] with [key]'s set to [shown], or without it (null). First in the list, so a full one drops an old limit, not this. */
+    fun with(limits: Map<String, Double>, key: String, shown: Double?): Map<String, Double> =
+        if (shown == null) limits - key else mapOf(key to saved(key, shown)) + (limits - key)
+
     /** Whether [value] is over [limit], as they're written: at "105" with a limit of 105 it isn't. */
     fun over(value: Double?, limit: Double?, decimals: Int): Boolean = value != null && limit != null && round(value, decimals) > round(limit, decimals)
 

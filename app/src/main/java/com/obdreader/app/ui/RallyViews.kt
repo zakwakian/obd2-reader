@@ -100,7 +100,7 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
         number.color = rpmMarks.plate(canvas, text, left - 2f, 92f, number, if (hot) red else paper, 0.1f)
         canvas.drawText(text, left - 2f, 92f, number)
         small.textSize = 13f; small.color = 0xFFA8A59C.toInt(); small.textAlign = Paint.Align.LEFT
-        canvas.drawText("rpm", left + number.measureText(text) + 6f, 92f, small)
+        canvas.drawText("rpm", left + number.measureText(text) + 12f, 92f, small)
 
         // The rev bar: paper white warming to orange, with the redline marked.
         val barTop = 108f; val barBottom = 122f
