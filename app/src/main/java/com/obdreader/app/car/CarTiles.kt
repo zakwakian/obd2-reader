@@ -294,7 +294,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
                 // Coolant over its limit, and speed, fuel and the gearbox under theirs.
                 val tiles = CarTiles(context) { night }.apply {
                     themeOverride = theme.id
-                    limits = mapOf("05" to 80.0, HEX_SPEED to 110.0, "2F" to 90.0, com.obdreader.app.obd.MakerLive.TRANS_TEMP to 120.0)
+                    limits = mapOf("05" to 60.0, HEX_SPEED to 110.0, "2F" to 90.0, com.obdreader.app.obd.MakerLive.TRANS_TEMP to 120.0)
                 }
                 val readings = listOf(
                     Reading(HEX_SPEED, "km/h", 0, 0f, 240f, null, 87f, false),
