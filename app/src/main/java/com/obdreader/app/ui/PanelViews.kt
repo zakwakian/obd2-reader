@@ -308,7 +308,7 @@ class TowerRowView(
             paint.color = outline
             canvas.drawRect(0f, h - dp(1f), w, h, paint)
             // Over its limit it does get one, a little wider than the words (within the picture, on the car's screen).
-            if (marks.level > 0f) { paint.color = ColorUtils.setAlphaComponent(LimitMarks.RED, (marks.level * 255f).roundToInt()); canvas.drawRoundRect(-dp(OUT), 0f, w + dp(OUT), h, dp(4f), dp(4f), paint) }
+            if (marks.level > 0f) { paint.color = ColorUtils.setAlphaComponent(LimitMarks.RED, (marks.level * 255f).roundToInt()); val o = if (marks.steady) 0f else dp(OUT); canvas.drawRoundRect(-o, 0f, w + o, h, dp(4f), dp(4f), paint) }
         }
         if (layout == DashLayout.COCKPIT || layout == DashLayout.CYBERPUNK || layout == DashLayout.RETRO || layout == DashLayout.ATOMIC || layout == DashLayout.FIELD || layout == DashLayout.FIELD2) {
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(1f); paint.color = outline
@@ -355,7 +355,8 @@ class TowerRowView(
             }
         }
         val x = tabW + dp(14f)
-        val right = if (layout == DashLayout.HAIRLINE) w else w - dp(14f)
+        // Hairline's number ends with its row; on the car's screen it keeps clear of the picture's edge, and of the red's.
+        val right = if (layout == DashLayout.HAIRLINE) (if (marks.steady) w - dp(OUT) else w) else w - dp(14f)
         val top = if (layout == DashLayout.TELEMETRY) dp(28f) else if (layout == DashLayout.HAIRLINE) h / 2f + dp(5f) else dp(30f)
         // Room for the label: the row less the unit and a typical number, and the lowest and highest where they fit beside it.
         val numberW = unitPaint.measureText(unit) + valuePaint.measureText("888.8") + dp(12f)

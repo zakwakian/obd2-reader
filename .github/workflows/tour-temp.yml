@@ -75,7 +75,7 @@ jobs:
             open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
             sleep 4; connect_demo; scroll_top; sleep 12; shot "6l-$SLUG"
             adb shell input swipe 540 1500 540 900 300; sleep 2; shot "6l-$SLUG-lower"; scroll_top
-            [ "$API" = 33 ] && { full_tap dashReading; sleep 2; shot "6l-$SLUG-sheet"; adb shell input keyevent KEYCODE_BACK; sleep 1; }
+            [ "$API" = 33 ] && [ -n "$(view_center dashReading)" ] && { full_tap dashReading; sleep 2; shot "6l-$SLUG-sheet"; adb shell input keyevent KEYCODE_BACK; sleep 1; }
             adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 7; shot "6l-$SLUG-side"
             adb shell settings put system user_rotation 0; sleep 4
           done 3< <(echo "$STYLES" | tr '|' '\\n')
@@ -83,6 +83,7 @@ jobs:
           adb shell settings put global animator_duration_scale 1; sleep 2
           for n in 1 2 3 4 5 6; do shot "6m-$SLUG-$n"; done
           adb shell settings put global animator_duration_scale 0
+          [ "$API" = 33 ] && { diag_top; tap_scrolled "Where your car was sold"; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 6o-sold; }
           if [ "$API" = 36 ]; then
             adb logcat -c; adb shell am start -W -n $PKG/.HomeActivity --ez car_tiles true > /dev/null 2>&1
             for i in $(seq 1 80); do adb logcat -d -s OBD2CarTiles:V | grep -q "drew\\|failed" && break; sleep 3; done
@@ -127,7 +128,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2c|6[lmn]', n): continue
+              if not re.match(r'2c|2x|6[lmno]', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY

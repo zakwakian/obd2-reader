@@ -308,11 +308,13 @@ disconnect_app() {
   for i in 1 2 3; do
     [ "$(view_flag demoButton)" = V ] && return 0
     scroll_top; XY=$(view_center connectButton)
-    # Under the tab bar on a small phone: scrolled up into view first.
-    if [ -n "$XY" ] && [ "${XY#* }" -gt $(( $(sed -n 's/^Dashboard [0-9]* //p' "$OUT/tabs.txt" | head -1) - 150 )) ]; then
-      adb shell input swipe 540 1600 540 1000 400; sleep 2; XY=$(view_center connectButton)
+    if [ -n "$XY" ]; then
+      # Partly under the tab bar (the racing styles): tapped where it shows.
+      BAR=$(( $(sed -n 's/^Dashboard [0-9]* //p' "$OUT/tabs.txt" | head -1) - 100 ))
+      [ "${XY#* }" -gt $BAR ] && [ "${XY#* }" -lt $(( BAR + 60 )) ] && XY="${XY% *} $BAR"
+      adb shell input tap $XY
     fi
-    [ -n "$XY" ] && adb shell input tap $XY; sleep 3
+    sleep 3
   done
   [ "$(view_flag demoButton)" = V ]
 }
