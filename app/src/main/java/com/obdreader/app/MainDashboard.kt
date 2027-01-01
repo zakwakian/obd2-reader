@@ -33,6 +33,7 @@ import com.obdreader.app.ui.LiveryStripesView
 import com.obdreader.app.ui.SmoothText
 import com.obdreader.app.ui.TowerRowView
 import com.obdreader.app.ui.VinDecalView
+import com.obdreader.app.ui.applyTitleFonts
 import com.obdreader.app.ui.dashLayout
 import com.obdreader.app.ui.panelBackground
 import com.obdreader.app.ui.themeColor
@@ -60,7 +61,7 @@ internal fun MainActivity.setupDashboard() {
         DashLayout.HAIRLINE -> R.id.layoutHairlineStub
         DashLayout.ATOMIC -> R.id.layoutAtomicStub
         DashLayout.FIELD, DashLayout.FIELD2 -> R.id.layoutFieldStub
-    }).inflate()
+    }).inflate().applyTitleFonts() // the rest of the screen got its heading font before this was built
     // Livery stripes run across the top of each page; the title sits below them.
     listOf(R.id.stripesDash, R.id.stripesDiag, R.id.stripesGraphs).forEach { findViewById<LiveryStripesView>(it).visibility = if (livery) View.VISIBLE else View.GONE }
     if (livery) {

@@ -260,7 +260,7 @@ class CockpitRingView @JvmOverloads constructor(context: Context, attrs: Attribu
             arc.shader = null
         }
         val number = speed?.roundToInt()?.toString() ?: "—"
-        big.color = speedMarks.plate(canvas, number, 130f, 138f, big, fg, 0.08f)
+        big.color = speedMarks.plate(canvas, number, 130f, 138f, big, fg, 0.05f, round = 0.3f)
         canvas.drawText(number, 130f, 138f, big)
         canvas.drawText(speedUnit, 130f, 164f, small)
         top?.let { canvas.drawText("Top ${it.roundToInt()}", 130f, 184f, small) }

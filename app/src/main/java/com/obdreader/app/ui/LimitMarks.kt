@@ -103,14 +103,14 @@ class LimitMarks(private val view: View, private val decimals: Int, private val 
     /**
      * For a number that's part of a bigger display: a red plate behind [text], which is about to be drawn
      * at [x], [y] with [paint]. Returns the colour to draw it in instead of [c]. [tall]: how high the figures
-     * stand, as a share of the text size.
+     * stand, and [round]: how round its corners are, both as a share of the text size.
      */
-    fun plate(canvas: Canvas, text: String, x: Float, y: Float, paint: Paint, c: Int, room: Float = 0.1f, tall: Float = 0.76f): Int {
+    fun plate(canvas: Canvas, text: String, x: Float, y: Float, paint: Paint, c: Int, room: Float = 0.1f, tall: Float = 0.76f, round: Float = 0.14f): Int {
         if (level <= 0f) return c
         val w = paint.measureText(text); val size = paint.textSize; val pad = size * room
         val left = when (paint.textAlign) { Paint.Align.CENTER -> x - w / 2f; Paint.Align.RIGHT -> x - w; else -> x }
         fill.color = ColorUtils.setAlphaComponent(RED, (level * 255f).roundToInt())
-        val r = size * 0.14f
+        val r = size * round
         // Small ones have room for the tail of "rpm"'s p.
         canvas.drawRoundRect(left - pad, y - size * (tall + 0.08f), left + w + pad, y + size * (if (room > 0.3f) 0.26f else 0.09f), r, r, fill)
         return ink(c)
