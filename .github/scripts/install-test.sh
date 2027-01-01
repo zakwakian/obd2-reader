@@ -1572,10 +1572,10 @@ scroll_top
 tap_tab Diagnostics && { tap_text "Read codes" || grep -q "P0133" "$OUT/ui.xml"; } && sleep 3 && shot 4-diagnostics && log "diagnostics: OK" || { log "diagnostics: FAILED"; FAIL=1; }
 # Freeze frame: the demo car stored one with P0133; it's shown on that code's card.
 FF=0
-for i in 1 2 3 4 5; do
+for i in 1 2 3 4 5 6 7 8; do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-freeze.xml"
   grep -q "freeze frame" "$OUT/ui-freeze.xml" && grep -q "Long-term fuel trim" "$OUT/ui-freeze.xml" && { FF=1; break; }
-  adb shell input swipe 540 1600 540 900 300; sleep 1
+  adb shell input swipe 540 1600 540 900 1500; sleep 1   # slow, so the page doesn't fly past it
 done
 shot 4c-freeze-frame
 [ $FF = 1 ] && log "freeze frame: shown with P0133" || { log "freeze frame: FAILED (not shown)"; FAIL=1; }
