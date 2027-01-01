@@ -721,10 +721,12 @@ find_scrolled() {
 # Record drive sits just below the bottom of the screen on the Dashboard, and the Dashboard
 # animates, so screen dumps of it fail. Scroll it up by a known 600px (a slow drag held still
 # before letting go, so it doesn't fling) and tap where the view tree puts the button.
-# A slow 600px pull down (held still before letting go, so it doesn't fling).
+# A slow 600px pull down (held still before letting go, so it doesn't fling). The first move is small:
+# on something that can be tapped, such as a reading, the page only takes the finger over after it, and
+# that whole first move is lost.
 drag_down_600() {
   if adb shell input motionevent DOWN 540 1100 > /dev/null 2>&1; then
-    for y in 1200 1300 1400 1500 1600 1700; do adb shell input motionevent MOVE 540 $y; done
+    for y in 1125 1200 1300 1400 1500 1600 1700; do adb shell input motionevent MOVE 540 $y; done
     sleep 1; adb shell input motionevent UP 540 1700
   else
     adb shell input swipe 540 1100 540 1700 2000
@@ -733,7 +735,7 @@ drag_down_600() {
 }
 drag_up_600() {
   if adb shell input motionevent DOWN 540 1700 > /dev/null 2>&1; then
-    for y in 1600 1500 1400 1300 1200 1100; do adb shell input motionevent MOVE 540 $y; done
+    for y in 1675 1600 1500 1400 1300 1200 1100; do adb shell input motionevent MOVE 540 $y; done
     sleep 1; adb shell input motionevent UP 540 1100
   else
     adb shell input swipe 540 1700 540 1100 2500
