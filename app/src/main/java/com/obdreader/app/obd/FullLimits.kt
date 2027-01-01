@@ -6,9 +6,9 @@ import kotlin.math.floor
 import kotlin.math.pow
 
 /**
- * The limits on the full screen dashboard: above its limit a reading flashes red, until it's at the
- * limit or below again. A limit belongs to the reading, so it's the same in every layout, and each
- * car keeps its own ([CarProfiles.KEYS]).
+ * The limits: above its limit a reading flashes red (on the car's own screen, where nothing may flash,
+ * it stays red), until it's at the limit or below again. A limit belongs to the reading, so it's the same
+ * on the Dashboard, full screen and in Android Auto, and each car keeps its own ([CarProfiles.KEYS]).
  *
  * They're saved in the car's own units (°C, km/h, kPa), like everything else, and shown in the units chosen.
  */
@@ -38,6 +38,10 @@ object FullLimits {
         val zero = shown(key, 0.0)
         return round((shown - zero) / (shown(key, 1.0) - zero), 6)
     }
+
+    /** [limits] with [key]'s set to [shown], or without it (null). First in the list, so a full one drops an old limit, not this. */
+    fun with(limits: Map<String, Double>, key: String, shown: Double?): Map<String, Double> =
+        if (shown == null) limits - key else mapOf(key to saved(key, shown)) + (limits - key)
 
     /** Whether [value] is over [limit], as they're written: at "105" with a limit of 105 it isn't. */
     fun over(value: Double?, limit: Double?, decimals: Int): Boolean = value != null && limit != null && round(value, decimals) > round(limit, decimals)
@@ -89,6 +93,8 @@ class Extremes {
     fun low(key: String): Double? = low[key]
     fun high(key: String): Double? = high[key]
     fun clear() { low.clear(); high.clear() }
+    /** Starts one reading afresh. */
+    fun clear(key: String) { low.remove(key); high.remove(key) }
 }
 
 /**

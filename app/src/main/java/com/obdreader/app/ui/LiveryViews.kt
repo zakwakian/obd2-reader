@@ -79,7 +79,10 @@ class LiveryStripesView @JvmOverloads constructor(context: Context, attrs: Attri
 }
 
 /** The race-number roundel: live RPM on the disc, with a flat segmented rev ring around it. */
-class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    /** The speed has a panel of its own in this style. */
+    override val speedMarks: LimitMarks? = null
+    override val rpmMarks = LimitMarks(this, 0)
 
     var max = 8000f
         set(value) { field = value; invalidate() }
@@ -106,11 +109,10 @@ class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER; typeface = context.displayTypeface(); textSize = 44f
-        color = context.themeColor(R.attr.obdRoundelInk); fontFeatureSettings = "tnum"
+        fontFeatureSettings = "tnum"
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER; typeface = context.uiTypeface(600); textSize = 13f
-        color = ColorUtils.setAlphaComponent(context.themeColor(R.attr.obdRoundelInk), 150)
     }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER; typeface = context.uiTypeface(600); textSize = 11f; color = muted
@@ -119,6 +121,7 @@ class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         textAlign = Paint.Align.CENTER; typeface = context.uiTypeface(600); textSize = 10.5f; color = 0xFF1A1100.toInt()
     }
     private val disc = context.themeColor(R.attr.obdRoundel)
+    private val discInk = context.themeColor(R.attr.obdRoundelInk)
     private val arcRect = RectF(12f, 12f, 228f, 228f)
     private val tag = Path().apply { moveTo(84f, 174f); lineTo(160f, 174f); lineTo(156f, 190f); lineTo(80f, 190f); close() }
 
@@ -129,7 +132,8 @@ class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     fun setValue(value: Float?) {
         target = value
         smooth.set(value)
-        contentDescription = value?.let { "Engine speed ${it.roundToInt()} rpm" } ?: "Engine speed"
+        rpmMarks.note(value?.toDouble())
+        contentDescription = value?.let { rpmMarks.spoken("Engine speed ${it.roundToInt()} rpm") } ?: "Engine speed"
         if (sweeping) return
         // Off screen (another tab, or the screen is off): jump straight to the value, so nothing
         // keeps redrawing a dial nobody can see.
@@ -213,7 +217,11 @@ class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSe
             canvas.drawCircle(120f + 88f * cos(a).toFloat(), 120f + 88f * sin(a).toFloat(), 1.6f, fill)
             k += 1000f
         }
-        fill.color = disc
+        // Over its limit the whole disc turns red.
+        val flashing = rpmMarks.begin()
+        fill.color = rpmMarks.ground(disc)
+        numPaint.color = rpmMarks.ink(discInk)
+        subPaint.color = ColorUtils.setAlphaComponent(numPaint.color, 150 + (rpmMarks.level * 80f).roundToInt())
         canvas.drawCircle(120f, 120f, 80f, fill)
         if (glow) {
             // A neon edge on the disc, in the number's colour.
@@ -235,7 +243,7 @@ class RoundelView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         canvas.drawText("0", 120f + 118f * cos(a0).toFloat(), 232f, edgePaint)
         canvas.drawText("${(max / 1000).roundToInt()}k", 120f + 118f * cos(a1).toFloat(), 232f, edgePaint)
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 }
 

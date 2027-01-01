@@ -135,6 +135,31 @@ object CarLivery {
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
     }
 
+    /** The limit in big figures, or a dash for none: white, for the car to tint in its own text colour. */
+    fun figures(text: String): CarIcon {
+        val w = 288
+        val h = 192
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD; textSize = 120f }
+        val tw = paint.measureText(text)
+        if (tw > w - 24f) paint.textSize *= (w - 24f) / tw
+        val fm = paint.fontMetrics
+        Canvas(bmp).drawText(text, w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, paint)
+        return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).setTint(CarColor.DEFAULT).build()
+    }
+
+    /** A switch, on or off, in the style's colour. */
+    fun switch(context: Context, on: Boolean): CarIcon {
+        val bmp = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = if (on) colours(context).accent else Color.parseColor("#80868B")
+        canvas.drawRoundRect(RectF(20f, 52f, 172f, 140f), 44f, 44f, paint)
+        paint.color = if (on) INK else Color.parseColor("#303134")
+        canvas.drawCircle(if (on) 128f else 64f, 96f, 33f, paint)
+        return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()
+    }
+
     /** A trouble code on a plate, like the phone's Diagnostics tab: amber when stored, outlined when pending. */
     fun plate(context: Context, code: String, stored: Boolean): CarIcon {
         val w = 288

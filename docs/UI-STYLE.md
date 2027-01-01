@@ -69,6 +69,11 @@ Spacing comes in steps of **4dp**: 4, 8, 12, 14 (tile padding), 16, 20, 24.
 - Buttons use `obdButtonRadius`. The themes make `?attr/materialButtonStyle` and `?attr/materialButtonOutlinedStyle` do this, so use those (or a plain `MaterialButton`), never `@style/Widget.Material3.Button…` directly, which brings back Material's pill.
 - The main screen's big actions are `SkewButton` (they lean with the theme's `obdSkew`).
 
+## 5b. Limits
+- A reading over its limit is red (`LimitMarks.RED`) in every style: the same red, with white text. It flashes on the phone, holds still with the phone's animations off, and is always solid in Android Auto.
+- New Dashboard views take their colours from `LimitMarks` (`ground`, `ink`, `track`) and draw the line with `tick`, and the lowest and highest with `drawRange`. A speed or engine speed number gets a `plate` behind it.
+- Limits are changed with `AppPrefs.setLimit`, whichever screen it's done on.
+
 ## 6. Sheets: use the shared helpers
 
 Build every settings or info sheet from the helpers in `MainActivity` so they match. Don't write a new local `heading()` or `line()` with different sizes.

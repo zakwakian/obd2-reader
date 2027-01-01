@@ -307,7 +307,14 @@ tap_tab() {
 disconnect_app() {
   for i in 1 2 3; do
     [ "$(view_flag demoButton)" = V ] && return 0
-    scroll_top; XY=$(view_center connectButton); [ -n "$XY" ] && adb shell input tap $XY; sleep 3
+    scroll_top; XY=$(view_center connectButton)
+    if [ -n "$XY" ]; then
+      # Partly under the tab bar (the racing styles): tapped where it shows.
+      BAR=$(( $(sed -n 's/^Dashboard [0-9]* //p' "$OUT/tabs.txt" | head -1) - 100 ))
+      [ "${XY#* }" -gt $BAR ] && [ "${XY#* }" -lt $(( BAR + 60 )) ] && XY="${XY% *} $BAR"
+      adb shell input tap $XY
+    fi
+    sleep 3
   done
   [ "$(view_flag demoButton)" = V ]
 }
@@ -436,8 +443,31 @@ full_limits() {
   full_tap fullLimitSwitch; full_tap fullLimitNumber
   adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
   full_log "limit: 05 150"; full_result "a limit typed" $?
-  full_log "over: 05"; full_result "over its limit" $?
+  full_log ": over: 05"; full_result "over its limit" $?
   shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
+}
+# Upright on the Dashboard: a tap on the first reading (coolant) opens its sheet, a limit of 150 typed there turns it
+# red, the Limits list in Diagnostics has it, and No limit takes it away again (the full screen steps start without one).
+dash_limits() {
+  local OK
+  full_tap dashReading; sleep 2; shot 2c1-limit-sheet; adb shell input keyevent KEYCODE_BACK; sleep 1
+  # Set while disconnected: the sheet is a window of its own, which only a screen dump lists, and that needs a still screen.
+  disconnect_app; close_trip || true; scroll_top; full_tap dashReading; sleep 2
+  adb logcat -c; tap_id fullLimitSwitch; full_log "limit: 05 [0-9]"; full_result "upright, a limit switched on" $?
+  tap_id fullLimitNumber; sleep 1; adb logcat -c; tap_id fullPadNone; full_log "limit: 05 none"; full_result "upright, no limit from the number pad" $?
+  tap_id fullLimitSwitch; sleep 1; tap_id fullLimitNumber; sleep 1
+  adb logcat -c; tap_id fullPad1; tap_id fullPad5; tap_id fullPad0; shot 2c2-limit-pad; tap_id fullPadSave
+  full_log "limit: 05 150"; full_result "upright, a limit typed" $?
+  sleep 1; shot 2c3-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb logcat -c; connect_demo; full_log "dashboard over: 05" 90; full_result "upright, over its limit" $?
+  scroll_top; sleep 1; shot 2c4-dashboard-over-limit
+  # The list in Diagnostics, where the screen is still: the same limit, switched off there.
+  diag_top; OK=1; tap_scrolled "Limits" && { sleep 2; shot 2c5-limits-list; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens" && OK=0; }
+  full_result "the Limits list" $OK
+  tap_exact "Coolant"; sleep 2; shot 2c6-limit-from-list; adb logcat -c; tap_id fullLimitSwitch
+  full_log "limit: 05 none"; full_result "switched off from the list" $?
+  for OK in 1 2 3; do alive && adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens\|fullLimitSwitch" || break; adb shell input keyevent KEYCODE_BACK; sleep 2; done
+  tap_tab Dashboard; sleep 2; scroll_top
 }
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
@@ -691,10 +721,12 @@ find_scrolled() {
 # Record drive sits just below the bottom of the screen on the Dashboard, and the Dashboard
 # animates, so screen dumps of it fail. Scroll it up by a known 600px (a slow drag held still
 # before letting go, so it doesn't fling) and tap where the view tree puts the button.
-# A slow 600px pull down (held still before letting go, so it doesn't fling).
+# A slow 600px pull down (held still before letting go, so it doesn't fling). The first move is small:
+# on something that can be tapped, such as a reading, the page only takes the finger over after it, and
+# that whole first move is lost.
 drag_down_600() {
   if adb shell input motionevent DOWN 540 1100 > /dev/null 2>&1; then
-    for y in 1200 1300 1400 1500 1600 1700; do adb shell input motionevent MOVE 540 $y; done
+    for y in 1125 1200 1300 1400 1500 1600 1700; do adb shell input motionevent MOVE 540 $y; done
     sleep 1; adb shell input motionevent UP 540 1700
   else
     adb shell input swipe 540 1100 540 1700 2000
@@ -703,7 +735,7 @@ drag_down_600() {
 }
 drag_up_600() {
   if adb shell input motionevent DOWN 540 1700 > /dev/null 2>&1; then
-    for y in 1600 1500 1400 1300 1200 1100; do adb shell input motionevent MOVE 540 $y; done
+    for y in 1675 1600 1500 1400 1300 1200 1100; do adb shell input motionevent MOVE 540 $y; done
     sleep 1; adb shell input motionevent UP 540 1100
   else
     adb shell input swipe 540 1700 540 1100 2500
@@ -824,6 +856,7 @@ search_tour() {
   for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
   alive || { log "search: FAILED (app stopped)"; FAIL=1; }
 }
+dash_limits
 full_tour
 # The five layouts, chosen with the preview. Twin dials is last, so the styles below are seen full
 # screen with it: every style draws those two dials itself.
@@ -1539,10 +1572,10 @@ scroll_top
 tap_tab Diagnostics && { tap_text "Read codes" || grep -q "P0133" "$OUT/ui.xml"; } && sleep 3 && shot 4-diagnostics && log "diagnostics: OK" || { log "diagnostics: FAILED"; FAIL=1; }
 # Freeze frame: the demo car stored one with P0133; it's shown on that code's card.
 FF=0
-for i in 1 2 3 4 5; do
+for i in 1 2 3 4 5 6 7 8; do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-freeze.xml"
   grep -q "freeze frame" "$OUT/ui-freeze.xml" && grep -q "Long-term fuel trim" "$OUT/ui-freeze.xml" && { FF=1; break; }
-  adb shell input swipe 540 1600 540 900 300; sleep 1
+  adb shell input swipe 540 1600 540 900 1500; sleep 1   # slow, so the page doesn't fly past it
 done
 shot 4c-freeze-frame
 [ $FF = 1 ] && log "freeze frame: shown with P0133" || { log "freeze frame: FAILED (not shown)"; FAIL=1; }

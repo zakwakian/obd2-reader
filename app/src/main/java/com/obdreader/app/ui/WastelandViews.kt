@@ -25,7 +25,7 @@ import kotlin.math.sin
 private fun View.dp(v: Float) = v * resources.displayMetrics.density
 
 /** One of the wasteland layouts' main displays: speed and engine speed, the drive's top speed. */
-interface WastelandDash {
+interface WastelandDash : LimitMain {
     var rpmMax: Float
     var warnAt: Float
     var speedUnit: String
@@ -36,7 +36,7 @@ interface WastelandDash {
 }
 
 /** A reading shown by a wasteland layout: a panel meter, or a line inside a Field unit's screen. */
-interface WastelandSlot {
+interface WastelandSlot : LimitReadout {
     /** Replaces the name (the battery's charging status, say). */
     var labelOverride: String?
     fun setValue(v: Double?)
@@ -67,6 +67,8 @@ private fun frac(v: Float?, min: Float, max: Float) = v?.let { ((it - min) / (ma
  * from teal to orange, with the redline hatched.
  */
 class AtomicDashView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), WastelandDash {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     override var rpmMax = 8000f
         set(v) { field = v; invalidate() }
     override var warnAt = 6500f
@@ -113,8 +115,9 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
-        contentDescription = "Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm"
+        contentDescription = limitWords("Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm")
         invalidate()
     }
 
@@ -125,6 +128,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
 
     override fun onDraw(canvas: Canvas) {
         val moving = smoothSpeed.step() or smoothRpm.step()
+        val flashing = speedMarks.begin() or rpmMarks.begin()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val u = height / H
@@ -134,7 +138,7 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         drawDial(canvas, speed)
         drawTube(canvas, rpm)
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private fun drawDial(canvas: Canvas, speed: Float?) {
@@ -200,10 +204,15 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         val left = cx - (3 * tw + 2 * gap) / 2f
         val y = CARD_H - 14f - th
         mono.textAlign = Paint.Align.CENTER; mono.textSize = 30f
+        // Over its limit: a red plate round the three tubes, which fill with red too.
+        if (speedMarks.level > 0f) {
+            fill.color = ColorUtils.setAlphaComponent(LimitMarks.RED, (speedMarks.level * 255f).roundToInt())
+            canvas.drawRoundRect(left - 7f, y - 6f, left + 3 * tw + 2 * gap + 7f, y + th + 6f, 12f, 12f, fill)
+        }
         for (i in 0 until 3) {
             val x = left + i * (tw + gap)
             tube(canvas, x, y, tw, th)
-            glowText(canvas, s[i].toString(), x + tw / 2f, y + th / 2f + 10.5f, NIXIE, NIXIE_GLOW)
+            glowText(canvas, s[i].toString(), x + tw / 2f, y + th / 2f + 10.5f, speedMarks.ink(NIXIE), if (speedMarks.level > 0f) speedMarks.ink(NIXIE) else NIXIE_GLOW)
         }
         // The drive's top speed, top left.
         top?.let {
@@ -253,8 +262,9 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
         val hot = rpm != null && rpm >= warnAt
         mono.textAlign = Paint.Align.RIGHT; mono.textSize = 24f
         val rpmText = rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"
-        if (lit) glowText(canvas, rpmText, W - 2f, y0 + 16f, if (hot) red else rpmInk, if (hot) red else NIXIE_GLOW)
-        else { mono.color = if (hot) red else rpmInk; canvas.drawText(rpmText, W - 2f, y0 + 16f, mono) }
+        val revs = rpmMarks.plate(canvas, rpmText, W - 2f, y0 + 16f, mono, if (hot) red else rpmInk, 0.08f)
+        if (lit && rpmMarks.level <= 0f) glowText(canvas, rpmText, W - 2f, y0 + 16f, revs, if (hot) red else NIXIE_GLOW)
+        else { mono.color = revs; canvas.drawText(rpmText, W - 2f, y0 + 16f, mono) }
 
         // The glass tube: dark inside, the redline hatched, filled to the engine speed.
         val t = y0 + 24f; val b = t + 26f
@@ -320,22 +330,29 @@ class AtomicMeterView(
     private val max: Float,
     private val warnAt: Float?,
 ) : View(context), WastelandSlot {
+    override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private var unsupported = false
     private val smooth = SmoothValue(tauMs = 160f, settle = if (decimals > 0) 0.01f else 0.05f)
-    private val surface = context.themeColor(R.attr.obdSurface)
-    private val outline = context.themeColor(R.attr.obdOutline)
+    private val surface0 = context.themeColor(R.attr.obdSurface)
+    private val surface get() = marks.ground(surface0)
+    private val outline0 = context.themeColor(R.attr.obdOutline)
+    private val outline get() = marks.ground(outline0)
     private val face = context.themeColor(R.attr.obdFace)
     private val faceInk = context.themeColor(R.attr.obdFaceInk)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
-    private val number = context.themeColor(R.attr.obdStripe1)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
+    private val number0 = context.themeColor(R.attr.obdStripe1)
+    private val number get() = marks.ink(number0)
     private val red = context.themeColor(R.attr.obdDanger)
-    private val redText = context.themeColor(R.attr.obdDangerText)
+    private val redText0 = context.themeColor(R.attr.obdDangerText)
+    private val redText get() = marks.ink(redText0)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.atomicTypeface(); textAlign = Paint.Align.CENTER; letterSpacing = 0.15f; textSize = dp(11f) }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.monoTypeface(); textAlign = Paint.Align.CENTER; textSize = dp(18f) }
     private val scale = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.atomicTypeface(); textSize = 10f }
+    private val rangePaint = LimitMarks.rangePaint(context, mono = true).apply { textAlign = Paint.Align.CENTER }
     private val rect = RectF()
     /** The ends of the scale: E and F for fuel, else the reading's range. */
     private val ends = if (unit == "%" && name.contains("fuel", ignoreCase = true)) "E" to "F"
@@ -370,6 +387,7 @@ class AtomicMeterView(
 
     override fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         contentDescription = "$name not reported by this car"
         invalidate()
     }
@@ -377,18 +395,20 @@ class AtomicMeterView(
     override fun setValue(v: Double?) {
         unsupported = false
         value = v?.toFloat()
+        marks.note(v)
         smooth.set(value)
         if (!isShown) smooth.snap()
-        contentDescription = if (v == null) name else "$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit"
+        contentDescription = if (v == null) name else marks.spoken("$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit")
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(122f).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (marks.rangeLine) 122f + LimitMarks.LINE else 122f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
+        val flashing = marks.begin()
         val w = width.toFloat(); val h = height.toFloat()
         // The meter's housing.
         rect.set(dp(1f), dp(1f), w - dp(1f), h - dp(1f))
@@ -419,6 +439,12 @@ class AtomicMeterView(
         scale.textAlign = Paint.Align.RIGHT; canvas.drawText(ends.second, 92f, 54f, scale)
         val v = value?.let { smooth.shown }
         val f = if (unsupported) 0f else frac(v, min, max)
+        // The limit: a short red line over the scale.
+        marks.at(min.toDouble(), max.toDouble())?.let {
+            val a = -50f + 100f * it
+            stroke.color = face; stroke.strokeWidth = 5f; canvas.drawLine(polX(cx, r + 2f, a), polY(cy, r + 2f, a), polX(cx, r - 9f, a), polY(cy, r - 9f, a), stroke)
+            stroke.color = LimitMarks.RED; stroke.strokeWidth = 3f; canvas.drawLine(polX(cx, r + 2f, a), polY(cy, r + 2f, a), polX(cx, r - 9f, a), polY(cy, r - 9f, a), stroke)
+        }
         // Not reported: no needle, so it never seems to point at a value (an empty tank, say).
         if (!unsupported) {
             stroke.color = red; stroke.strokeWidth = 2f
@@ -445,7 +471,8 @@ class AtomicMeterView(
         valuePaint.textSize = dp(18f)
         while (valuePaint.measureText(text) > w - dp(12f) && valuePaint.textSize > dp(11f)) valuePaint.textSize -= dp(1f)
         canvas.drawText(text, w / 2f, pad + faceH + dp(42f), valuePaint)
-        keepAnimating(moving)
+        if (marks.rangeLine) marks.drawRange(canvas, w / 2f, pad + faceH + dp(59f), w - dp(12f), rangePaint, muted0, dp(12f))
+        keepAnimating(moving || flashing)
     }
 }
 
@@ -461,6 +488,8 @@ class AtomicMeterView(
  * The readings are added with [addSlot], in the order they're shown.
  */
 class FieldScreenView(context: Context, private val mk2: Boolean) : View(context), WastelandDash {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     override var rpmMax = 8000f
         set(v) { field = v; invalidate() }
     override var warnAt = 6500f
@@ -492,17 +521,21 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
     private val mono = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.monoTypeface() }
     private val rect = RectF()
     private val path = Path()
-    private val H = if (mk2) 402f else 386f
+    /** Upright, each reading has a line with its lowest and highest: the screen grows to fit them. */
+    private val ranges get() = slots.any { it.marks.rangeLine }
+    private val H get() = (if (mk2) 402f else 386f) + if (!ranges) 0f else if (mk2) 4 * ROW_LINE else 16f
+    private val rangePaint = LimitMarks.rangePaint(context, mono = true)
     /** Sideways: the screen is wide ([cw] units across) and [WIDE_H] tall, see [onMeasure]. */
     private var wide = false
     private var cw = W
-    private var hh = H
+    private var hh = 0f
     private val dotted = android.graphics.DashPathEffect(floatArrayOf(2f, 4f), 0f)
 
     /** A reading on the screen. */
     private inner class Slot(
         val name: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
     ) : WastelandSlot {
+        override val marks = LimitMarks(this@FieldScreenView, decimals) { describe(); invalidate() }
         var value: Float? = null
         var unsupported = false
         val smooth = SmoothValue(tauMs = 120f, settle = if (decimals > 0) 0.01f else 0.05f)
@@ -511,11 +544,12 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         override fun setValue(v: Double?) {
             unsupported = false
             value = v?.toFloat()
+            marks.note(v)
             smooth.set(value)
             if (!isShown) smooth.snap()
             describe(); invalidate()
         }
-        override fun setUnsupported() { unsupported = true; describe(); invalidate() }
+        override fun setUnsupported() { unsupported = true; marks.note(null); describe(); invalidate() }
         fun shown() = value?.let { smooth.shown }
         fun hot() = shown()?.let { warnAt != null && it >= warnAt } ?: false
         /** OK or HIGH only for a reading with a warning level; one without can't be checked. */
@@ -529,7 +563,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         fun spoken() = when {
             unsupported -> "$name not reported by this car"
             value == null -> name
-            else -> "$name ${String.format(Locale.US, "%.${decimals}f", value)} $unit"
+            else -> marks.spoken("$name ${String.format(Locale.US, "%.${decimals}f", value)} $unit")
         }
     }
 
@@ -543,7 +577,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
     }
 
     private fun describe() {
-        contentDescription = (listOf("Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm") +
+        contentDescription = (listOf(limitWords("Speed ${speed?.roundToInt() ?: "unknown"} $speedUnit, engine ${rpm?.roundToInt() ?: "unknown"} rpm")) +
             slots.map { it.spoken() }).joinToString(". ")
     }
 
@@ -551,6 +585,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
         describe()
         invalidate()
@@ -567,7 +602,8 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
 
     override fun onDraw(canvas: Canvas) {
         var moving = smoothSpeed.step() or smoothRpm.step()
-        slots.forEach { moving = it.smooth.step() or moving }
+        val flashing = speedMarks.begin() or rpmMarks.begin()
+        slots.forEach { moving = it.smooth.step() or it.marks.begin() or moving }
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val u: Float
@@ -591,7 +627,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         drawGlass(canvas)
         canvas.restore()
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private fun glow(p: Paint, colour: Int = ink) {
@@ -647,14 +683,31 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         fill.shader = null
     }
 
+    /** The red behind a reading over its limit. */
+    private fun plate(canvas: Canvas, m: LimitMarks, l: Float, t: Float, r: Float, b: Float) {
+        if (m.level <= 0f) return
+        fill.clearShadowLayer()
+        fill.color = ColorUtils.setAlphaComponent(LimitMarks.RED, (m.level * 255f).roundToInt())
+        canvas.drawRoundRect(l, t, r, b, 5f, 5f, fill)
+    }
+
+    /** One of the dial's two numbers in [mono], glowing, or on a red plate while it's over its limit. */
+    private fun number(canvas: Canvas, m: LimitMarks, text: String, x: Float, y: Float, room: Float, c: Int = ink) {
+        mono.clearShadowLayer()
+        mono.color = m.plate(canvas, text, x, y, mono, c, room)
+        if (m.level <= 0f) glow(mono, c)
+        canvas.drawText(text, x, y, mono)
+        mono.clearShadowLayer()
+    }
+
     /** A row of [n] segments from [x] to [x2], lit to [f]. */
-    private fun segments(canvas: Canvas, x: Float, x2: Float, y: Float, h: Float, n: Int, f: Float, on: Int) {
+    private fun segments(canvas: Canvas, x: Float, x2: Float, y: Float, h: Float, n: Int, f: Float, on: Int, off: Int = faint) {
         val gap = 3f
         val sw = (x2 - x - gap * (n - 1)) / n
         val litCount = (f * n).roundToInt()
         for (i in 0 until n) {
-            fill.color = if (i < litCount) on else faint
-            if (i < litCount) glow(fill, on) else fill.clearShadowLayer()
+            fill.color = if (i < litCount) on else off
+            if (i < litCount && off == faint) glow(fill, on) else fill.clearShadowLayer()
             canvas.drawRect(x + i * (sw + gap), y, x + i * (sw + gap) + sw, y + h, fill)
         }
         fill.clearShadowLayer()
@@ -664,7 +717,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
 
     private fun drawRing(canvas: Canvas, speed: Float?, rpm: Float?) {
         val left = SCREEN + 12f; val right = cw - SCREEN - 12f
-        val areaTop = SCREEN + 12f; val areaH = if (wide) hh - 2 * SCREEN - 24f else 300f
+        val areaTop = SCREEN + 12f; val areaH = if (wide) hh - 2 * SCREEN - 24f else if (ranges) 316f else 300f
         val cx = cw / 2f; val cy = areaTop + areaH / 2f
         // The ring is drawn in a 200-unit box, 196 across. Sideways it fits the height, and keeps
         // 8 units clear of the corner readings' level bars (which end barW in from the sides).
@@ -705,16 +758,16 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         mono.textSize = 12f; mono.color = dim; mono.letterSpacing = 0.18f
         canvas.drawText(speedUnit.uppercase(Locale.US), cx, cy - 40f, mono)
         mono.letterSpacing = 0f
-        mono.textSize = 70f; mono.color = ink; glow(mono)
-        canvas.drawText(speed?.roundToInt()?.toString() ?: "--", cx, cy + 22f, mono)
+        mono.textSize = 70f
+        number(canvas, speedMarks, speed?.roundToInt()?.toString() ?: "--", cx, cy + 22f, 0.08f)
         val hot = rpm != null && rpm >= warnAt
         // Sideways the ring is smaller, so its 0 and top number come up under the engine speed:
         // the engine speed moves up and they move down, at least 4 units clear of each other.
         val rpmBase = if (wide) cy + 40f else cy + 48f
-        mono.textSize = 15f; mono.color = if (hot) red else ink; glow(mono, if (hot) red else ink)
+        mono.textSize = 15f
         val r = rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"
         mono.textAlign = Paint.Align.RIGHT
-        canvas.drawText(r, cx + 14f, rpmBase, mono)
+        number(canvas, rpmMarks, r, cx + 14f, rpmBase, ROOM, if (hot) red else ink)
         mono.clearShadowLayer(); mono.textAlign = Paint.Align.LEFT; mono.textSize = 12f; mono.color = dim
         canvas.drawText(" RPM", cx + 14f, rpmBase, mono)
         // The four readings in the corners.
@@ -722,7 +775,7 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
             val onLeft = i % 2 == 0
             val atTop = i < 2
             val x = if (onLeft) left else right
-            val y = if (atTop) areaTop + 2f else areaTop + areaH - 50f
+            val y = if (atTop) areaTop + 2f else areaTop + areaH - if (!wide && ranges) 66f else 50f
             corner(canvas, s, x, y, onLeft, barW)
         }
         // The drive's top speed in a box under the ring (sideways, in the ring's open bottom).
@@ -741,19 +794,22 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
     }
 
     private fun corner(canvas: Canvas, s: Slot, x: Float, y: Float, onLeft: Boolean, w: Float) {
-        val hot = s.hot()
+        val m = s.marks
+        plate(canvas, m, if (onLeft) x - 6f else x - w - 6f, y - 4f, if (onLeft) x + w + 6f else x + 6f, y + if (!wide && m.rangeLine) 68f else 54f)
+        // Over its own limit the red says so: HIGH and the warning colour would only fight it.
+        val hot = s.hot() && !m.over
         // The name, and HIGH after it in the danger colour when the reading is past its warning level:
         // on the amber screen the danger orange alone is too close to the normal ink to tell apart.
         mono.textAlign = Paint.Align.LEFT
-        mono.textSize = 12f; mono.color = dim; mono.letterSpacing = 0.08f; mono.clearShadowLayer()
+        mono.textSize = 12f; mono.color = m.ink(dim); mono.letterSpacing = 0.08f; mono.clearShadowLayer()
         val flag = if (hot) "  HIGH" else ""
         val flagW = if (hot) mono.measureText(flag) else 0f
-        val name = fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), w + 20f - flagW)
+        val name = fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), w + (if (m.over) 0f else 20f) - flagW)
         val nameX = if (onLeft) x else x - mono.measureText(name) - flagW
         canvas.drawText(name, nameX, y + 11f, mono)
         if (hot) { mono.color = red; canvas.drawText(flag, nameX + mono.measureText(name), y + 11f, mono) }
         mono.letterSpacing = 0f
-        val c = if (hot) red else ink
+        val c = if (hot) red else m.ink(ink)
         val value = s.text()
         val unit = if (s.unsupported) "" else " " + s.unit
         mono.textSize = 22f; mono.color = if (s.unsupported) dim else c
@@ -762,14 +818,19 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         val uw = mono.measureText(unit)
         val start = if (onLeft) x else x - vw - uw
         mono.textAlign = Paint.Align.LEFT
-        mono.textSize = 22f; if (!s.unsupported) glow(mono, c)
+        mono.textSize = 22f; if (!s.unsupported && m.level <= 0f) glow(mono, c)
         canvas.drawText(value, start, y + 36f, mono)
         mono.clearShadowLayer()
         mono.textSize = 14f
         canvas.drawText(unit, start + vw, y + 36f, mono)
         val f = if (s.unsupported) 0f else frac(s.shown(), s.min, s.max)
         val bx = if (onLeft) x else x - w
-        segments(canvas, bx, bx + w, y + 42f, 8f, 8, f, c)
+        segments(canvas, bx, bx + w, y + 42f, 8f, 8, f, c, m.track(faint))
+        m.tick(canvas, bx, bx + w, y + 42f, y + 50f, s.min.toDouble(), s.max.toDouble(), screen, 0.8f)
+        if (!wide && m.rangeLine) {
+            rangePaint.textAlign = if (onLeft) Paint.Align.LEFT else Paint.Align.RIGHT
+            m.drawRange(canvas, x, y + 64f, w, rangePaint, dim, 12f)
+        }
     }
 
     // ---------- Field unit Mk II: the needle dial and the readings list ----------
@@ -821,12 +882,11 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         fill.color = screenEdge; canvas.drawCircle(cx, cy, 6f, fill)
         stroke.color = ink; stroke.strokeWidth = 2f; canvas.drawCircle(cx, cy, 6f, stroke)
         // The speed under the hub, and its unit with the exact engine speed.
-        mono.textAlign = Paint.Align.CENTER; mono.textSize = 51f; mono.color = ink; glow(mono)
-        canvas.drawText(speed?.roundToInt()?.toString() ?: "--", cx, cy + 66f, mono)
-        mono.clearShadowLayer()
+        mono.textAlign = Paint.Align.CENTER; mono.textSize = 51f
+        number(canvas, speedMarks, speed?.roundToInt()?.toString() ?: "--", cx, cy + 66f, 0.08f)
         val hot = rpm != null && rpm >= warnAt
         mono.textSize = 13f; mono.letterSpacing = 0.14f; mono.color = if (hot) red else dim
-        canvas.drawText("${speedUnit.uppercase(Locale.US)} · ${rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"} RPM", cx, cy + 86f, mono)
+        unitAndRevs(canvas, rpm, cx, cy + 86f, if (hot) red else dim)
         mono.letterSpacing = 0f
         // The drive's top speed.
         var y = SCREEN + 12f + 228f
@@ -843,10 +903,12 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         val longest = shown.maxOfOrNull { mono.measureText((it.labelOverride ?: it.name).uppercase(Locale.getDefault())) } ?: 0f
         val nameSize = if (longest > 92f) maxOf(12f, floor(15f * 92f / longest * 2f) / 2f) else 15f
         for (s in shown) {
-            val hot2 = s.hot()
-            val c = if (hot2) red else ink
+            val m = s.marks
+            val hot2 = s.hot() && !m.over
+            val c = if (hot2) red else m.ink(ink)
+            plate(canvas, m, left - 6f, y, right + 6f, y + if (m.rangeLine) 24f + ROW_LINE - 2f else 22f)
             val name = (s.labelOverride ?: s.name).uppercase(Locale.getDefault())
-            mono.textSize = nameSize; mono.textAlign = Paint.Align.LEFT; mono.color = c; glow(mono, c)
+            mono.textSize = nameSize; mono.textAlign = Paint.Align.LEFT; mono.color = c; if (m.level <= 0f) glow(mono, c)
             canvas.drawText(fitText(mono, name, 92f), left, y + 16f, mono)
             mono.textSize = 15f
             mono.textAlign = Paint.Align.RIGHT
@@ -855,10 +917,18 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
             if (s.unsupported) mono.clearShadowLayer()
             canvas.drawText(value, right - 40f, y + 16f, mono)
             mono.clearShadowLayer()
-            mono.color = if (hot2) red else dim
-            canvas.drawText(s.status(), right, y + 16f, mono)
+            mono.color = if (hot2) red else m.ink(dim)
+            canvas.drawText(if (m.over) "HIGH" else s.status(), right, y + 16f, mono)
             val barL = left + 96f; val barR = right - 112f
-            if (barR > barL + 20f) segments(canvas, barL, barR, y + 6f, 8f, 14, if (s.unsupported) 0f else frac(s.shown(), s.min, s.max), c)
+            if (barR > barL + 20f) {
+                segments(canvas, barL, barR, y + 6f, 8f, 14, if (s.unsupported) 0f else frac(s.shown(), s.min, s.max), c, m.track(faint))
+                m.tick(canvas, barL, barR, y + 6f, y + 14f, s.min.toDouble(), s.max.toDouble(), screen, 0.8f)
+            }
+            if (m.rangeLine) {
+                rangePaint.textAlign = Paint.Align.RIGHT
+                m.drawRange(canvas, right - 40f, y + 31f, 150f, rangePaint, dim, 12f)
+                y += ROW_LINE
+            }
             y += 24f
         }
     }
@@ -915,12 +985,11 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         canvas.restore()
         fill.color = screenEdge; canvas.drawCircle(cx, cy, 5f, fill)
         stroke.color = ink; stroke.strokeWidth = 2f; canvas.drawCircle(cx, cy, 5f, stroke)
-        mono.textAlign = Paint.Align.CENTER; mono.textSize = 51f * g; mono.color = ink; glow(mono)
-        canvas.drawText(speed?.roundToInt()?.toString() ?: "--", cx, cy + 0.62f * r, mono)
-        mono.clearShadowLayer()
+        mono.textAlign = Paint.Align.CENTER; mono.textSize = 51f * g
+        number(canvas, speedMarks, speed?.roundToInt()?.toString() ?: "--", cx, cy + 0.62f * r, 0.08f)
         val hot = rpm != null && rpm >= warnAt
         mono.textSize = 13f; mono.letterSpacing = 0.1f; mono.color = if (hot) red else dim
-        canvas.drawText("${speedUnit.uppercase(Locale.US)} · ${rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"} RPM", cx, cy + 0.62f * r + 18f, mono)
+        unitAndRevs(canvas, rpm, cx, cy + 0.62f * r + 18f, if (hot) red else dim)
         mono.letterSpacing = 0f
 
         // The readings on the right half.
@@ -933,13 +1002,15 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         }
         y += 20f
         for (s in slots.take(4)) {
-            val hot2 = s.hot()
-            val c = if (hot2) red else ink
-            mono.textSize = 13f; mono.textAlign = Paint.Align.RIGHT; mono.color = if (hot2) red else dim
-            val status = s.status()
+            val m = s.marks
+            val hot2 = s.hot() && !m.over
+            val c = if (hot2) red else m.ink(ink)
+            plate(canvas, m, left - 6f, y - 1f, right + 6f, y + 35f)
+            mono.textSize = 13f; mono.textAlign = Paint.Align.RIGHT; mono.color = if (hot2) red else m.ink(dim)
+            val status = if (m.over) "HIGH" else s.status()
             canvas.drawText(status, right, y + 13f, mono)
             val statusW = if (status.isEmpty()) 0f else mono.measureText(status) + 8f
-            mono.textAlign = Paint.Align.LEFT; mono.color = c; glow(mono, c)
+            mono.textAlign = Paint.Align.LEFT; mono.color = c; if (m.level <= 0f) glow(mono, c)
             canvas.drawText(fitText(mono, (s.labelOverride ?: s.name).uppercase(Locale.getDefault()), w - statusW), left, y + 13f, mono)
             mono.textSize = 14f; mono.textAlign = Paint.Align.RIGHT
             val value = s.text() + if (s.unsupported) "" else " " + s.unit
@@ -948,12 +1019,29 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
             canvas.drawText(value, right, y + 31f, mono)
             mono.clearShadowLayer()
             val barR = right - mono.measureText(value) - 8f
-            if (barR > left + 24f) segments(canvas, left, barR, y + 23f, 8f, 10, if (s.unsupported) 0f else frac(s.shown(), s.min, s.max), c)
+            if (barR > left + 24f) {
+                segments(canvas, left, barR, y + 23f, 8f, 10, if (s.unsupported) 0f else frac(s.shown(), s.min, s.max), c, m.track(faint))
+                m.tick(canvas, left, barR, y + 23f, y + 31f, s.min.toDouble(), s.max.toDouble(), screen, 0.8f)
+            }
             y += 38f
         }
     }
 
+    /** "KM/H · 3240 RPM" in [mono]; over its limit, the engine speed on a red plate. */
+    private fun unitAndRevs(canvas: Canvas, rpm: Float?, cx: Float, y: Float, c: Int) {
+        val unit = "${speedUnit.uppercase(Locale.US)} · "
+        val revs = "${rpm?.let { ((it / 10f).roundToInt() * 10).toString() } ?: "----"} RPM"
+        val x = cx - mono.measureText(unit + revs) / 2f
+        mono.textAlign = Paint.Align.LEFT; mono.color = c
+        canvas.drawText(unit, x, y, mono)
+        val rx = x + mono.measureText(unit)
+        mono.color = rpmMarks.plate(canvas, revs, rx, y, mono, c, ROOM)
+        canvas.drawText(revs, rx, y, mono)
+    }
+
     private companion object {
+        /** The Mk II's extra height for a reading's line with the lowest and highest. */
+        const val ROW_LINE = 15f
         const val W = 360f
         const val WIDE_H = 230f
         const val WIDE_MIN_W = 340f

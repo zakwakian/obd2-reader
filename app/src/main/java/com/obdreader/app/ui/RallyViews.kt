@@ -19,7 +19,10 @@ private fun View.dp(v: Float) = v * resources.displayMetrics.density
  * The Rally stage layout's main display, like a rally co-driver's board: engine speed huge on a
  * black panel, a rev bar with the redline marked, and safety-orange hazard stripes down the edge.
  */
-class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    /** The speed has a block of its own in this style. */
+    override val speedMarks: LimitMarks? = null
+    override val rpmMarks = LimitMarks(this, 0)
     var max = 8000f
         set(v) { field = v; invalidate() }
     var warnAt = 6500f
@@ -52,8 +55,9 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
     fun setValue(v: Float?) {
         rpm = v
         smooth.set(v)
+        rpmMarks.note(v?.toDouble())
         if (!isShown) smooth.snap()
-        contentDescription = v?.let { "Engine speed ${it.roundToInt()} rpm" } ?: "Engine speed"
+        contentDescription = v?.let { rpmMarks.spoken("Engine speed ${it.roundToInt()} rpm") } ?: "Engine speed"
         invalidate()
     }
 
@@ -64,6 +68,7 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
+        val flashing = rpmMarks.begin()
         val v = rpm?.let { smooth.shown }
         val u = height / H
         canvas.save()
@@ -92,10 +97,10 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
         val text = v?.let { String.format(Locale.US, "%,d", ((it / 10f).roundToInt() * 10)) } ?: "—"
         number.textSize = 66f; number.textAlign = Paint.Align.LEFT
         while (number.measureText(text) > right - left - 40f && number.textSize > 30f) number.textSize -= 2f
-        number.color = if (hot) red else paper
+        number.color = rpmMarks.plate(canvas, text, left - 2f, 92f, number, if (hot) red else paper, 0.1f)
         canvas.drawText(text, left - 2f, 92f, number)
         small.textSize = 13f; small.color = 0xFFA8A59C.toInt(); small.textAlign = Paint.Align.LEFT
-        canvas.drawText("rpm", left + number.measureText(text) + 6f, 92f, small)
+        canvas.drawText("rpm", left + number.measureText(text) + 12f, 92f, small)
 
         // The rev bar: paper white warming to orange, with the redline marked.
         val barTop = 108f; val barBottom = 122f
@@ -115,7 +120,7 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
         small.textAlign = Paint.Align.RIGHT
         canvas.drawText("${(max / 1000f).roundToInt()}k", right, barBottom + 16f, small)
         canvas.restore()
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private companion object {
@@ -135,25 +140,33 @@ class RallyBlockView(
     private val decimals: Int,
     private val warnAt: Double?,
     private val style: Style,
-) : View(context) {
+) : View(context), LimitReadout {
+    override val marks = LimitMarks(this, decimals)
     enum class Style { OUTLINE, ORANGE, CELL }
 
     private var value: Double? = null
     private val smooth = SmoothValue(tauMs = 120f, settle = 0.4f * Math.pow(10.0, -decimals.toDouble()).toFloat())
     private var unsupported = false
-    private val ink = context.themeColor(R.attr.obdStripe2)
-    private val orange = context.themeColor(R.attr.obdStripe1)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
+    private val ink0 = context.themeColor(R.attr.obdStripe2)
+    private val ink get() = marks.ink(ink0)
+    private val orange0 = context.themeColor(R.attr.obdStripe1)
+    private val orange get() = marks.ground(orange0)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
     private val outline = context.themeColor(R.attr.obdOutline)
-    private val red = context.themeColor(R.attr.obdDanger)
-    private val paper = context.themeColor(R.attr.obdBg)
+    private val red0 = context.themeColor(R.attr.obdDanger)
+    private val red get() = marks.ink(red0)
+    private val paper0 = context.themeColor(R.attr.obdBg)
+    private val paper get() = marks.ground(paper0)
     /** Text on the orange block: black on both looks (the night look's ink is paper white, too faint on orange). */
-    private val onOrange = listOf(ink, paper).maxByOrNull { androidx.core.graphics.ColorUtils.calculateContrast(it, orange or 0xFF000000.toInt()) } ?: ink
+    private val onOrange0 = listOf(ink0, paper0).maxByOrNull { androidx.core.graphics.ColorUtils.calculateContrast(it, orange0 or 0xFF000000.toInt()) } ?: ink0
+    private val onOrange get() = marks.ink(onOrange0)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.titleTypeface(); letterSpacing = 0.12f; textSize = dp(10f) }
     private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.displayTypeface(); fontFeatureSettings = "tnum" }
     private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(600); textSize = dp(12f) }
+    private val rangePaint = LimitMarks.rangePaint(context)
     private val rect = RectF()
 
     /** Shown instead of the name (the battery's charging status, say). */
@@ -171,24 +184,27 @@ class RallyBlockView(
     fun setValue(v: Double?) {
         unsupported = false
         value = v
+        marks.note(v)
         smooth.set(v?.toFloat())
         if (!isShown) smooth.snap()
-        contentDescription = if (v == null) name else "$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit"
+        contentDescription = if (v == null) name else marks.spoken("$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit")
         invalidate()
     }
 
     fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         contentDescription = "$name not reported by this car"
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (style == Style.CELL) 62f else 104f).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (style != Style.CELL) 104f else if (marks.rangeLine) 62f + LimitMarks.LINE else 62f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
+        val flashing = marks.begin()
         val w = width.toFloat(); val h = height.toFloat()
         val hot = value != null && warnAt != null && value!! >= warnAt
         val pad = dp(if (style == Style.CELL) 8f else 12f)
@@ -203,7 +219,7 @@ class RallyBlockView(
             }
             Style.ORANGE -> {
                 rect.set(0f, 0f, w, h)
-                fill.color = if (hot) red else orange
+                fill.color = if (hot && !marks.over) red else orange
                 canvas.drawRoundRect(rect, dp(6f), dp(6f), fill)
             }
             Style.CELL -> {
@@ -216,7 +232,7 @@ class RallyBlockView(
             }
         }
         val textColour = if (style == Style.ORANGE) onOrange else if (hot) red else ink
-        label.color = if (style == Style.CELL) muted else ink
+        label.color = if (style == Style.CELL) muted else if (style == Style.ORANGE && marks.level > 0f) onOrange else ink
         canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad), pad, pad + dp(10f), label)
         val v = value?.let { smooth.shown.toDouble() }
         val t = if (unsupported) "N/A" else v?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
@@ -225,7 +241,7 @@ class RallyBlockView(
         val room = w - 2 * pad - (if (unsupported) 0f else unitPaint.measureText(unit) + dp(4f))
         while (number.measureText(t) > room && number.textSize > dp(14f)) number.textSize -= dp(1f)
         // A long number that had to shrink stays on the same line as its neighbours.
-        val baseline = if (style == Style.CELL) h - dp(12f) else pad + dp(10f) + dp(12f) + dp(46f) * 0.8f
+        val baseline = if (style == Style.CELL) h - dp(if (marks.rangeLine) 12f + LimitMarks.LINE else 12f) else pad + dp(10f) + dp(12f) + dp(46f) * 0.8f
         canvas.drawText(t, pad, baseline, number)
         unitPaint.color = textColour
         if (!unsupported) canvas.drawText(unit, pad + number.measureText(t) + dp(4f), baseline, unitPaint)
@@ -233,6 +249,8 @@ class RallyBlockView(
             unitPaint.color = if (style == Style.ORANGE) onOrange else muted
             canvas.drawText(it, pad, h - pad, unitPaint)
         }
-        keepAnimating(moving)
+        // In the note's place, or on a line of its own in the strip.
+        if (marks.rangeLine && note == null) marks.drawRange(canvas, pad, h - if (style == Style.CELL) dp(11f) else pad, w - 2 * pad, rangePaint, if (style == Style.ORANGE) onOrange0 else muted0, dp(12f))
+        keepAnimating(moving || flashing)
     }
 }

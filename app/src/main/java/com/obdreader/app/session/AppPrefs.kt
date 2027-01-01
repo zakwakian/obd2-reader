@@ -101,6 +101,17 @@ object AppPrefs {
 
     /** The chosen units, or until one is chosen, what the phone's country uses. */
     fun mph(prefs: SharedPreferences): Boolean = prefs.getBoolean(UNITS_MPH, com.obdreader.app.obd.Units.defaultMph(phoneCountry()))
+    /** The chosen car's limits, in the car's own units: one set for the Dashboard, full screen and Android Auto. */
+    fun limits(prefs: SharedPreferences): Map<String, Double> = com.obdreader.app.obd.FullLimits.decode(prefs.getString(com.obdreader.app.obd.FullLimits.PREF, null))
+
+    /** Sets [key]'s limit, in the units shown, or takes it away (null). */
+    fun setLimit(prefs: SharedPreferences, key: String, shown: Double?) {
+        val limits = com.obdreader.app.obd.FullLimits.with(limits(prefs), key, shown)
+        prefs.edit().apply {
+            if (limits.isEmpty()) remove(com.obdreader.app.obd.FullLimits.PREF) else putString(com.obdreader.app.obd.FullLimits.PREF, com.obdreader.app.obd.FullLimits.encode(limits))
+        }.apply()
+    }
+
     fun fahrenheit(prefs: SharedPreferences): Boolean = prefs.getBoolean(UNITS_FAHRENHEIT, com.obdreader.app.obd.Units.defaultFahrenheit(phoneCountry()))
     fun pressure(prefs: SharedPreferences): com.obdreader.app.obd.Units.Pressure =
         prefs.getString(UNITS_PRESSURE, null)?.let { com.obdreader.app.obd.Units.Pressure.from(it) } ?: com.obdreader.app.obd.Units.defaultPressure(phoneCountry())

@@ -170,6 +170,12 @@ open class MainActivity : AppCompatActivity() {
     internal var teleSpeedText: SmoothText? = null
     /** The two telemetry readouts under the trace, by reading. */
     internal val teleTexts = mutableMapOf<String, SmoothText>()
+    /** The limits of the readings written as ordinary text (Race telemetry, Digital cockpit). */
+    internal val limitPanels = mutableMapOf<String, com.obdreader.app.ui.LimitPanel>()
+    /** The readings over their limits when last checked, for the log. */
+    internal var dashOver: Set<String> = emptySet()
+    /** A limit set on the car's screen shows here straight away. */
+    private val limitsChanged = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == null || key == com.obdreader.app.obd.FullLimits.PREF) applyLimits() }
     internal val teleLabels = mutableMapOf<String, String>()
     internal val glassUnits = mutableMapOf<String, TextView>()
     internal var lastStandIns: Map<String, String> = emptyMap()
@@ -625,6 +631,7 @@ open class MainActivity : AppCompatActivity() {
             setOnClickListener { showSlotPicker(slots.toMutableList()) }
         }
         setupFullScreen()
+        setupLimits()
         setupGroups()
         findViewById<View>(R.id.searchButton).setOnClickListener { openSearch() }
         startSteps.mark("sections")
@@ -1024,6 +1031,7 @@ open class MainActivity : AppCompatActivity() {
         if (isInPictureInPictureMode) com.obdreader.app.session.AppClose.keepConnectionUntil = System.currentTimeMillis() + 5_000
         // Off screen (the floating window counts as on screen until it's closed): live data eases off.
         ObdSession.watching(watcher, false)
+        prefs.unregisterOnSharedPreferenceChangeListener(limitsChanged)
         updateCompassFeed(onScreen = false)
         super.onStop()
     }
@@ -1033,6 +1041,9 @@ open class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        applyLimits()
+        findViewById<View>(R.id.root).post { wakeLimits() } // once the screen shows again
+        prefs.registerOnSharedPreferenceChangeListener(limitsChanged)
         ObdSession.watching(watcher, true)
         updateCompassFeed(onScreen = true)
     }
@@ -1123,7 +1134,9 @@ open class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
+                showRange(key, value)
             }
+            noteDashOver()
             if (s.readings[GForce.FORWARD_KEY] != lastReadings[GForce.FORWARD_KEY] || s.readings[GForce.SIDE_KEY] != lastReadings[GForce.SIDE_KEY]) {
                 gMeter?.set(s.readings[GForce.FORWARD_KEY], s.readings[GForce.SIDE_KEY])
             }

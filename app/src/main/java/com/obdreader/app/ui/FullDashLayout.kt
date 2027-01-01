@@ -164,6 +164,8 @@ class FullDashLayout(
     fun setUnsupported(key: String) = tiles.forEach { if (it.reading.key == key) it.setUnsupported() }
     /** Above [limit] the reading flashes red. In the units shown; null for no limit. */
     fun setLimit(key: String, limit: Double?) = tiles.forEach { if (it.reading.key == key) it.limit = limit?.toFloat() }
+    /** Starts the red again after the app was away: a fade stops while it can't be seen. */
+    fun wake() = tiles.forEach { it.invalidate() }
     /** The lowest and highest the reading has been. */
     fun setRange(key: String, low: Double?, high: Double?) = tiles.forEach { if (it.reading.key == key) it.setRange(low, high) }
     /** The readings above their limits now. */

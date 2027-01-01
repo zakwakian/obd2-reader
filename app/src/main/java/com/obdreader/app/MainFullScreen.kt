@@ -33,7 +33,6 @@ import com.obdreader.app.session.ObdSession
 import com.obdreader.app.session.PhoneMotion
 import com.obdreader.app.ui.FullDashLayout
 import com.obdreader.app.ui.FullLayoutCard
-import com.obdreader.app.ui.FullLimit
 import com.obdreader.app.ui.FullPreviewView
 import com.obdreader.app.ui.FullReading
 import com.obdreader.app.ui.FullScale
@@ -119,10 +118,10 @@ internal fun MainActivity.fullKeys(kind: FullDash.Layout): List<String> {
 }
 
 /** Every reading that can go full screen: engine speed and speed too, for a second look at them in figures. */
-private fun MainActivity.fullChoices(): List<MainActivity.Readout> =
+internal fun MainActivity.fullChoices(): List<MainActivity.Readout> =
     listOf(readout(RPM_KEY), readout(SPEED_KEY)) + readoutChoices
 
-private fun MainActivity.fullReading(key: String): FullReading {
+internal fun MainActivity.fullReading(key: String): FullReading {
     val r = readout(key)
     // Engine speed goes by the chosen car's redline, like the dials.
     if (key == RPM_KEY) return FullReading(key, r.label, r.unit, r.decimals, 0f, rpmMax, redline)
@@ -133,12 +132,9 @@ private fun MainActivity.fullDash(kind: FullDash.Layout, keys: List<String>): Fu
     FullDashLayout(this, kind, keys.map { fullReading(it) }, FullScale(rpmMax, redline, Units.speedUnit)).apply {
         clock = clockNow()
         setHeading(HeadingFeed.reading.value)
-        val limits = fullLimits()
+        val limits = AppPrefs.limits(prefs)
         keys.forEach { setLimit(it, FullLimits.shown(it, limits[it])) }
     }
-
-/** The chosen car's limits, in the car's own units. */
-private fun MainActivity.fullLimits(): Map<String, Double> = FullLimits.decode(prefs.getString(FullLimits.PREF, null))
 
 /** The time as the phone writes it, without am or pm. */
 @SuppressLint("SimpleDateFormat")
@@ -186,11 +182,7 @@ internal fun MainActivity.openFullScreen(again: Boolean = false) {
         showFullReadings(fullKeys(kind), again = true)
     }
     view.onLimit = { key, shown ->
-        val limits = fullLimits() - key + if (shown == null) emptyMap() else mapOf(key to FullLimits.saved(key, shown))
-        prefs.edit().apply { if (limits.isEmpty()) remove(FullLimits.PREF) else putString(FullLimits.PREF, FullLimits.encode(limits)) }.apply()
-        view.dash.setLimit(key, shown)
-        android.util.Log.i("OBD2Full", "limit: $key ${shown ?: "none"}")
-        noteOver(open)
+        saveLimit(key, shown)
     }
     view.onPick = { slot -> showFullChoices(slot) }
     view.onChosen = { slot, key ->
@@ -301,26 +293,23 @@ private fun MainActivity.showFullChoices(slot: Int) {
     val now = open.keys[slot]
     val unconfirmed = makerUnconfirmed
     val reading = fullReading(now)
-    val limit = FullLimit(reading, FullLimits.shown(now, fullLimits()[now]), suggested = {
-        val min = reading.min.toDouble(); val max = reading.max.toDouble()
-        FullLimits.suggested(min, max, reading.warn?.toDouble(), FullLimits.shown(now, DriveScorer.extremes.high(now)), FullLimits.step(min, max, reading.decimals), reading.decimals)
-    }, facts = { limitFacts(reading) })
+    val limit = limitOf(reading) { limitFacts(reading) }
     open.view.openList(slot, getString(R.string.full_change, reading.label), limit, fullChoices().map { r ->
         FullScreenView.Choice(r.key, if (r.key in unconfirmed) unconfirmedLabel(r.label) else r.label, fullValue(r.key), r.key == now, r.key != now && r.key in open.keys)
     })
 }
 
-/** "Now 91, min 24, max 98 °C": what helps to choose a limit, as far as it's known. */
-private fun MainActivity.limitFacts(r: FullReading): String {
+/** "Now 91, Min 24, Max 98 °C": what helps to choose a limit, as far as it's known. */
+internal fun MainActivity.limitFacts(r: FullReading): String {
     val s = ObdSession.state.value
     val now = if (s.isConnected) s.readings[r.key] else null
-    val parts = listOf("now" to now, "min" to DriveScorer.extremes.low(r.key), "max" to DriveScorer.extremes.high(r.key))
+    val parts = listOf("now" to now, "Min" to DriveScorer.extremes.low(r.key), "Max" to DriveScorer.extremes.high(r.key))
         .mapNotNull { (word, v) -> v?.let { "$word ${r.text(FullLimits.shown(r.key, it).toFloat())}" } }
     return if (parts.isEmpty()) getString(R.string.full_limit_no_reading) else (parts.joinToString(", ") + " " + r.unit).trimEnd().replaceFirstChar { it.uppercase() }
 }
 
 /** Logs which readings are over their limits when that changes (the install test follows it). */
-private fun noteOver(open: FullScreen) {
+internal fun noteOver(open: FullScreen) {
     val over = open.view.dash.over
     if (over == open.over) return
     open.over = over
@@ -328,7 +317,7 @@ private fun noteOver(open: FullScreen) {
 }
 
 /** "91 °C", or a dash while there's no reading. */
-private fun MainActivity.fullValue(key: String): String {
+internal fun MainActivity.fullValue(key: String): String {
     val s = ObdSession.state.value
     val r = fullReading(key)
     val v = if (s.isConnected) FullLimits.shown(key, s.readings[key]) else null

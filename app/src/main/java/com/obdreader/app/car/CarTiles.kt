@@ -16,6 +16,8 @@ import com.obdreader.app.ui.CyberChipView
 import com.obdreader.app.ui.CyberHudView
 import com.obdreader.app.ui.DashLayout
 import com.obdreader.app.ui.DecalView
+import com.obdreader.app.ui.LimitMain
+import com.obdreader.app.ui.LimitReadout
 import com.obdreader.app.ui.PlateView
 import com.obdreader.app.ui.RoundelView
 import com.obdreader.app.ui.ShiftLightsView
@@ -52,6 +54,17 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         val key: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
         val value: Float?, val unsupported: Boolean,
     )
+
+    /** The limits, in the units shown, by reading: over its limit a tile is red, and stays red (nothing may flash on the car's screen). */
+    var limits: Map<String, Double> = emptyMap()
+
+    private fun mark(v: View, key: String) {
+        (v as? LimitReadout)?.marks?.let { it.steady = true; it.limit = limits[key] }
+        (v as? LimitMain)?.let { m ->
+            m.speedMarks?.let { it.steady = true; it.limit = limits[HEX_SPEED] }
+            m.rpmMarks?.let { it.steady = true; it.limit = limits[HEX_RPM] }
+        }
+    }
 
     private var themeId: String? = null
     private var night: Boolean? = null
@@ -227,8 +240,11 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         measure(v, width - 2 * pad)
         val bmp = Bitmap.createBitmap((v.width + 2 * pad).toInt().coerceAtLeast(1), (v.height + 2 * pad).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
+        views.entries.firstOrNull { it.value === v }?.let { mark(v, it.key) }
         if (backed) {
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = context().themeColor(R.attr.obdBg) }
+            // Over its limit the whole card is red, not only the row on it.
+            val over = (v as? LimitReadout)?.marks?.over == true
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (over) com.obdreader.app.ui.LimitMarks.RED else context().themeColor(R.attr.obdBg) }
             canvas.drawRoundRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), dp(16f), dp(16f), paint)
             canvas.translate(pad, pad)
         }
@@ -251,6 +267,7 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         val src = android.graphics.Rect(x0.toInt(), 0, (x0 + 5 * w + 4 * gap).toInt().coerceAtMost(strip.width), strip.height)
         val lh = strip.height * width / src.width()
         measure(row, width)
+        views.entries.firstOrNull { it.value === row }?.let { mark(row, it.key) }
         val space = dp(6f)
         val bmp = Bitmap.createBitmap(width.toInt(), (lh + space + row.height).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -276,7 +293,11 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
             val out = mutableListOf<java.io.File>()
             for (theme in AppThemes.ALL) for (night in listOf(true, false)) {
                 if (!night && !theme.light) continue
-                val tiles = CarTiles(context) { night }.apply { themeOverride = theme.id }
+                // Coolant over its limit, and speed, fuel and the gearbox under theirs.
+                val tiles = CarTiles(context) { night }.apply {
+                    themeOverride = theme.id
+                    limits = mapOf("05" to 60.0, HEX_SPEED to 110.0, "2F" to 90.0, com.obdreader.app.obd.MakerLive.TRANS_TEMP to 120.0)
+                }
                 val readings = listOf(
                     Reading(HEX_SPEED, "km/h", 0, 0f, 240f, null, 87f, false),
                     Reading(HEX_RPM, "rpm", 0, 0f, 7000f, 6500f, 3240f, false),

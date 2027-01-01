@@ -34,7 +34,7 @@ internal class FullLimit(
     var value: Double?,
     /** Where it starts when it's turned on. */
     val suggested: () -> Double,
-    /** "Now 91, min 24, max 98 °C", as it is at the moment. */
+    /** "Now 91, Min 24, Max 98 °C", as it is at the moment. */
     val facts: () -> String,
 ) {
     private val min = reading.min.toDouble()

@@ -28,10 +28,12 @@ import com.obdreader.app.ui.CyberChipView
 import com.obdreader.app.ui.DashLayout
 import com.obdreader.app.ui.DecalView
 import com.obdreader.app.ui.FitTextView
+import com.obdreader.app.ui.LimitPanel
 import com.obdreader.app.ui.LiveryStripesView
 import com.obdreader.app.ui.SmoothText
 import com.obdreader.app.ui.TowerRowView
 import com.obdreader.app.ui.VinDecalView
+import com.obdreader.app.ui.applyTitleFonts
 import com.obdreader.app.ui.dashLayout
 import com.obdreader.app.ui.panelBackground
 import com.obdreader.app.ui.themeColor
@@ -59,7 +61,7 @@ internal fun MainActivity.setupDashboard() {
         DashLayout.HAIRLINE -> R.id.layoutHairlineStub
         DashLayout.ATOMIC -> R.id.layoutAtomicStub
         DashLayout.FIELD, DashLayout.FIELD2 -> R.id.layoutFieldStub
-    }).inflate()
+    }).inflate().applyTitleFonts() // the rest of the screen got its heading font before this was built
     // Livery stripes run across the top of each page; the title sits below them.
     listOf(R.id.stripesDash, R.id.stripesDiag, R.id.stripesGraphs).forEach { findViewById<LiveryStripesView>(it).visibility = if (livery) View.VISIBLE else View.GONE }
     if (livery) {
@@ -115,6 +117,7 @@ internal fun MainActivity.setupDashboard() {
         DashLayout.FIELD, DashLayout.FIELD2 -> buildField()
     }
     bigKeys = slots.toSet() + wasteSlots.keys
+    // (Limits are added once the list below is built, in setupLimits.)
 
     // The live-data list: everything except the readings the dashboard already shows big.
     val shownBig = setOf(RPM_KEY, SPEED_KEY, slots[0], slots[1])
@@ -167,6 +170,18 @@ private fun MainActivity.buildTelemetry() {
     val blank = getString(R.string.dash)
     teleRpmText = SmoothText(teleRpm, blank, settle = 2f) { String.format(Locale.US, "%,d", ((it / 10f).roundToInt() * 10)) }
     teleSpeedText = SmoothText(teleSpeed, blank) { it.roundToInt().toString() }
+    // Speed and engine speed turn red over their limits, each on its own side of the line.
+    fun panel(key: String, number: TextView) {
+        val box = number.parent as ViewGroup
+        val face = GradientDrawable().apply { cornerRadius = dp(6f) }
+        box.background = face
+        // As tall as each other, when a longer unit makes one of them taller.
+        box.layoutParams = box.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+        box.setPaddingRelative(box.paddingStart, dp(4f).toInt(), dp(8f).toInt(), dp(4f).toInt())
+        limitPanels[key] = LimitPanel(box, face, null, (0 until box.childCount).mapNotNull { box.getChildAt(it) as? TextView }, 0)
+    }
+    panel(RPM_KEY, teleRpm)
+    panel(SPEED_KEY, teleSpeed)
     // The two readouts under the trace: the first two chosen readings.
     listOf(teleCoolant to slots[0], teleFuel to slots[1]).forEach { (view, key) ->
         val r = readout(key)
@@ -181,8 +196,20 @@ private fun MainActivity.buildTelemetry() {
     findViewById<View>(R.id.teleRpmBar).setBackgroundColor(Channels.RPM)
     findViewById<View>(R.id.teleSpeedBar).setBackgroundColor(Channels.SPEED)
     findViewById<View>(R.id.telePanel).background = panelBackground()
-    teleCoolant.background = panelBackground()
-    teleFuel.background = panelBackground()
+    // Each on a panel, with its lowest and highest under it.
+    listOf(teleCoolant to slots[0], teleFuel to slots[1]).forEach { (view, key) ->
+        val row = view.parent as ViewGroup
+        val at = row.indexOfChild(view)
+        val lp = view.layoutParams
+        row.removeView(view)
+        val face = panelBackground()
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = face; val p = dp(12f).toInt(); setPadding(p, p, p, p) }
+        view.setPadding(0, 0, 0, 0)
+        box.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val range = rangeText().also { box.addView(it) }
+        row.addView(box, at, lp)
+        limitPanels[key] = LimitPanel(box, face, themeColor(R.attr.obdSurface), listOf(view), readout(key).decimals, range)
+    }
     findViewById<TextView>(R.id.teleLegend).text = SpannableStringBuilder().apply {
         fun key(label: String, colour: Int) {
             val start = length
@@ -194,15 +221,22 @@ private fun MainActivity.buildTelemetry() {
     }
     teleSpeedUnit = findViewById<TextView>(R.id.teleSpeedUnit).apply { text = Units.speedUnit }
 }
+/** The line with a reading's lowest and highest, in the styles that write their readouts as ordinary text. */
+private fun MainActivity.rangeText() = TextView(this).apply {
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setTextColor(themeColor(R.attr.obdTextSecondary)); typeface = uiTypeface(500); fontFeatureSettings = "tnum"
+    maxLines = 1; androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 12, 1, TypedValue.COMPLEX_UNIT_SP)
+    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2f).toInt() }
+}
 /** Digital cockpit: the glowing ring and glass panels for the three chosen readings. */
 private fun MainActivity.buildCockpit() {
     cockpitRing = findViewById<CockpitRingView>(R.id.cockpitRing).apply { speedMax = Units.speed(240.0).toFloat(); speedUnit = Units.speedUnit }
     val row = findViewById<LinearLayout>(R.id.glassRow)
     slots.map { readout(it) }.forEachIndexed { i, r ->
         val key = r.key; val label = r.label; val unit = r.unit
+        val face = panelBackground(stroke = true)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = panelBackground(stroke = true)
+            background = face
             setPadding(dp(12f).toInt(), dp(12f).toInt(), dp(12f).toInt(), dp(10f).toInt())
         }
         box.addView(TextView(this).apply {
@@ -223,6 +257,8 @@ private fun MainActivity.buildCockpit() {
             setPadding(dp(4f).toInt(), 0, 0, 0)
         })
         box.addView(line)
+        val range = rangeText().also { box.addView(it) }
+        limitPanels[key] = LimitPanel(box, face, themeColor(R.attr.obdSurface), listOf(glassLabels.getValue(key), value, glassUnits.getValue(key)), r.decimals, range)
         // Match the row's height, so a two-line label (the battery's status) keeps the panels even.
         row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
             if (i > 0) marginStart = dp(8f).toInt()
@@ -340,6 +376,7 @@ internal fun MainActivity.setRpm(value: Float?) {
     rallyRev?.setValue(value)
     hairlineDial?.set(lastSpeed, value)
     wasteDash?.set(lastSpeed, value)
+    limitPanels[RPM_KEY]?.note(value?.toDouble())
     if (ObdSession.state.value.isConnected) {
         trace?.push(value, lastSpeed, ObdSession.state.value.readings[THROTTLE_KEY]?.toFloat())
         cyberHud?.push(value)
@@ -357,6 +394,7 @@ internal fun MainActivity.setSpeed(value: Float?) {
     rallyBlocks[SPEED_KEY]?.setValue(value?.toDouble())
     hairlineDial?.set(value, lastRpm)
     wasteDash?.set(value, lastRpm)
+    limitPanels[SPEED_KEY]?.note(value?.toDouble())
 }
 /** G-force: while the phone learns how it sits in its mount, the readings say so instead of a blank. */
 internal fun MainActivity.showMotionStatus(status: com.obdreader.app.session.PhoneMotion.Status) {
@@ -410,6 +448,7 @@ internal fun MainActivity.showNoReading(key: String) {
     glass[key]?.showText("N/A")
     glassUnits[key]?.visibility = View.GONE
     teleTexts[key]?.showText("${teleLabels[key].orEmpty()}N/A")
+    limitPanels[key]?.note(null)
 }
 internal fun MainActivity.setBigReading(key: String, reading: Double?) {
     // The odometer shows in thousands in the readouts (see Readout.inThousands).
@@ -423,4 +462,5 @@ internal fun MainActivity.setBigReading(key: String, reading: Double?) {
     hairlineRows[key]?.setValue(value)
     wasteSlots[key]?.setValue(value)
     teleTexts[key]?.set(value?.toFloat())
+    limitPanels[key]?.note(value)
 }

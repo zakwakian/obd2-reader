@@ -53,24 +53,33 @@ class DecalView(
     private val warnAbove: Double?,
     private val decimals: Int,
     private val wide: Boolean,
-) : View(context) {
+) : View(context), LimitReadout {
+
+    override val marks = LimitMarks(this, decimals)
 
     private var value: Double? = null
     private val smooth = SmoothValue(tauMs = 120f, settle = 0.4f * Math.pow(10.0, -decimals.toDouble()).toFloat())
     private val skew = context.skewDegrees()
     private val radius = context.themeDimen(R.attr.obdCardRadius)
-    private val surface = context.themeColor(R.attr.obdSurface)
-    private val stripe = context.themeColor(R.attr.obdStripe1)
-    private val danger = context.themeColor(R.attr.obdDanger)
-    private val text = context.themeColor(R.attr.obdTextPrimary)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
-    private val track = context.themeColor(R.attr.obdTrack)
+    private val surface0 = context.themeColor(R.attr.obdSurface)
+    private val surface get() = marks.ground(surface0)
+    private val stripe0 = context.themeColor(R.attr.obdStripe1)
+    private val stripe get() = marks.ink(stripe0)
+    private val danger0 = context.themeColor(R.attr.obdDanger)
+    private val danger get() = marks.ink(danger0)
+    private val text0 = context.themeColor(R.attr.obdTextPrimary)
+    private val text get() = marks.ink(text0)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
+    private val track0 = context.themeColor(R.attr.obdTrack)
+    private val track get() = marks.track(track0)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(13f); color = muted }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(13f) }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = context.displayTypeface(); textSize = dp(if (wide) 54f else 32f); fontFeatureSettings = "tnum"
     }
-    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(13f); color = muted }
+    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(13f) }
+    private val rangePaint = LimitMarks.rangePaint(context)
     private val path = Path()
     private val stripePath = Path()
     private val rect = RectF()
@@ -92,24 +101,28 @@ class DecalView(
     fun setValue(v: Double?) {
         unsupported = false
         value = v
+        marks.note(v)
         smooth.set(v?.toFloat())
         if (!isShown) smooth.snap()
-        contentDescription = if (v == null) label else "$label ${fmt(v, decimals)} $unit"
+        contentDescription = if (v == null) label else marks.spoken("$label ${fmt(v, decimals)} $unit")
         invalidate()
     }
 
     /** The car doesn't report this reading: shows "N/A" rather than a dash that looks like it's still loading, or a made-up number. */
     fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         contentDescription = "$label not reported by this car"
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (wide) 104f else 92f).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (wide) 104f else if (marks.rangeLine) 92f + LimitMarks.LINE else 92f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
+        val flashing = marks.begin()
+        labelPaint.color = muted; unitPaint.color = muted
         val h = height.toFloat()
         val o = skewOffset(skew, h)
         rect.set(0f, 0f, width.toFloat(), h)
@@ -147,7 +160,7 @@ class DecalView(
         canvas.drawText(v, x - o * 0.25f, baseline, valuePaint)
         if (!unsupported) canvas.drawText(unit, x - o * 0.25f + valuePaint.measureText(v) + dp(5f), baseline, unitPaint)
         if (!wide) {
-            val y = h - dp(14f)
+            val y = h - dp(if (marks.rangeLine) 14f + LimitMarks.LINE else 14f)
             val left = x - o * 0.4f
             val right = width - o - dp(14f)
             paint.color = track
@@ -155,8 +168,10 @@ class DecalView(
             val f = shownValue?.let { ((it - min) / (max - min)).coerceIn(0.0, 1.0).toFloat() } ?: 0f
             paint.color = text
             canvas.drawRect(left, y, left + (right - left) * f, y + dp(4f), paint)
+            marks.tick(canvas, left, right, y, y + dp(4f), min, max, surface0, dp(1f))
+            if (marks.rangeLine) marks.drawRange(canvas, left - o * LimitMarks.LINE / 92f, h - dp(9f), right - left, rangePaint, muted0, dp(12f))
         }
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 }
 
@@ -172,10 +187,14 @@ class TowerRowView(
     private val max: Double,
     private val warnAbove: Double?,
     private val decimals: Int,
-    private val channel: Int,
-) : View(context) {
+    channel: Int,
+) : View(context), LimitReadout {
+
+    override val marks = LimitMarks(this, decimals)
 
     private val layout = context.dashLayout()
+    private val channel0 = channel
+    private val channel get() = marks.ink(channel0)
     private var value: Double? = null
     private val smooth = SmoothValue(tauMs = 120f, settle = 0.4f * Math.pow(10.0, -decimals.toDouble()).toFloat())
     private var unsupported = false
@@ -187,29 +206,38 @@ class TowerRowView(
     private var lastPushMs = 0L
     private val skew = context.skewDegrees()
     private val radius = context.themeDimen(R.attr.obdCardRadius)
-    private val surface = context.themeColor(R.attr.obdSurface)
-    private val outline = context.themeColor(R.attr.obdOutline)
-    private val stripe = context.themeColor(R.attr.obdStripe1)
-    private val stripe2 = context.themeColor(R.attr.obdStripe2)
-    private val danger = context.themeColor(R.attr.obdDanger)
-    private val text = context.themeColor(R.attr.obdTextPrimary)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
-    private val track = context.themeColor(R.attr.obdTrack)
+    private val surface0 = context.themeColor(R.attr.obdSurface)
+    private val surface get() = marks.ground(surface0)
+    private val outline0 = context.themeColor(R.attr.obdOutline)
+    private val outline get() = marks.ground(outline0)
+    private val stripe0 = context.themeColor(R.attr.obdStripe1)
+    private val stripe get() = marks.ink(stripe0)
+    private val stripe20 = context.themeColor(R.attr.obdStripe2)
+    private val stripe2 get() = marks.ink(stripe20)
+    private val danger0 = context.themeColor(R.attr.obdDanger)
+    private val danger get() = marks.ink(danger0)
+    private val text0 = context.themeColor(R.attr.obdTextPrimary)
+    private val text get() = marks.ink(text0)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
+    private val track0 = context.themeColor(R.attr.obdTrack)
+    private val track get() = marks.track(track0)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(1.6f); strokeJoin = Paint.Join.ROUND }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = context.uiTypeface(if (layout == DashLayout.HAIRLINE) 400 else 500); textSize = dp(if (layout == DashLayout.HAIRLINE) 15f else 14f)
-        color = if (layout == DashLayout.HAIRLINE) muted else text
     }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = if (layout == DashLayout.HAIRLINE) context.uiTypeface(400) else context.displayTypeface()
         textSize = dp(if (layout == DashLayout.TELEMETRY) 22f else if (layout == DashLayout.HAIRLINE) 16f else 21f)
         fontFeatureSettings = "tnum"; textAlign = Paint.Align.RIGHT
     }
-    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(12f); color = muted; textAlign = Paint.Align.RIGHT }
+    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(12f); textAlign = Paint.Align.RIGHT }
+    private val rangePaint = LimitMarks.rangePaint(context).apply { textAlign = Paint.Align.RIGHT }
     private val rect = RectF()
     private val path = Path()
     private val trace = Path()
+    private val dashes = android.graphics.DashPathEffect(floatArrayOf(dp(4f), dp(3f)), 0f)
 
     init {
         contentDescription = label
@@ -218,6 +246,7 @@ class TowerRowView(
     fun setValue(v: Double?) {
         unsupported = false
         value = v
+        marks.note(v)
         smooth.set(v?.toFloat())
         if (!isShown) smooth.snap()
         if (v == null) history.clear() else {
@@ -230,12 +259,13 @@ class TowerRowView(
             }
             while (history.size > HISTORY) history.removeFirst()
         }
-        contentDescription = if (v == null) label else "$label ${fmt(v, decimals)} $unit"
+        contentDescription = if (v == null) label else marks.spoken("$label ${fmt(v, decimals)} $unit")
         invalidate()
     }
 
     fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         invalidate()
     }
 
@@ -247,11 +277,24 @@ class TowerRowView(
         invalidate()
     }
 
+    /** Hairline's red is a little wider than its row: nothing around the row may cut it off. */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (layout != DashLayout.HAIRLINE) return
+        var p = parent as? android.view.ViewGroup
+        while (p != null && p !is android.widget.ScrollView && p !is androidx.core.widget.NestedScrollView) {
+            p.clipChildren = false; p.clipToPadding = false
+            p = p.parent as? android.view.ViewGroup
+        }
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (layout == DashLayout.TELEMETRY) 74f else 58f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
+        val flashing = marks.begin()
+        labelPaint.color = if (layout == DashLayout.HAIRLINE) muted else text; unitPaint.color = muted
         val w = width.toFloat()
         val h = height.toFloat()
         rect.set(0f, 0f, w, h)
@@ -264,6 +307,8 @@ class TowerRowView(
         } else {
             paint.color = outline
             canvas.drawRect(0f, h - dp(1f), w, h, paint)
+            // Over its limit it does get one, a little wider than the words (within the picture, on the car's screen).
+            if (marks.level > 0f) { paint.color = ColorUtils.setAlphaComponent(LimitMarks.RED, (marks.level * 255f).roundToInt()); val o = if (marks.steady) 0f else dp(OUT); canvas.drawRoundRect(-o, 0f, w + o, h, dp(4f), dp(4f), paint) }
         }
         if (layout == DashLayout.COCKPIT || layout == DashLayout.CYBERPUNK || layout == DashLayout.RETRO || layout == DashLayout.ATOMIC || layout == DashLayout.FIELD || layout == DashLayout.FIELD2) {
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(1f); paint.color = outline
@@ -310,11 +355,19 @@ class TowerRowView(
             }
         }
         val x = tabW + dp(14f)
-        val right = if (layout == DashLayout.HAIRLINE) w else w - dp(14f)
+        // Hairline's number ends with its row; on the car's screen it keeps clear of the picture's edge, and of the red's.
+        val right = if (layout == DashLayout.HAIRLINE) (if (marks.steady) w - dp(OUT) else w) else w - dp(14f)
         val top = if (layout == DashLayout.TELEMETRY) dp(28f) else if (layout == DashLayout.HAIRLINE) h / 2f + dp(5f) else dp(30f)
-        // Room for the label: the row less the unit and a typical number.
-        val labelRoom = right - x - unitPaint.measureText(unit) - valuePaint.measureText("888.8") - dp(12f)
-        canvas.drawText(fitText(labelPaint, labelOverride ?: label, labelRoom), x, top, labelPaint)
+        // Room for the label: the row less the unit and a typical number, and the lowest and highest where they fit beside it.
+        val numberW = unitPaint.measureText(unit) + valuePaint.measureText("888.8") + dp(12f)
+        val words = labelOverride ?: label
+        val range = if (marks.rangeLine) marks.range else null
+        rangePaint.textSize = dp(12f)
+        val rangeRoom = right - x - numberW - labelPaint.measureText(words) - dp(12f)
+        val rangeW = range?.let { rangePaint.measureText(it) }?.let { if (it * 0.85f <= rangeRoom) minOf(it, rangeRoom) else 0f } ?: 0f
+        val labelRoom = right - x - numberW
+        if (rangeW > 0f) marks.drawRange(canvas, right - numberW, top, rangeW, rangePaint, muted0, dp(12f))
+        canvas.drawText(fitText(labelPaint, words, labelRoom), x, top, labelPaint)
         val unitW = if (unsupported) 0f else unitPaint.measureText(unit)
         if (!unsupported) canvas.drawText(unit, right, top, unitPaint)
         valuePaint.color = if (hot) danger else text
@@ -324,7 +377,16 @@ class TowerRowView(
 
         val f = shownValue?.let { ((it - min) / (max - min)).coerceIn(0.0, 1.0).toFloat() } ?: 0f
         when (layout) {
-            DashLayout.TELEMETRY -> drawTrace(canvas, x, right, dp(40f), h - dp(8f), if (hot) danger else channel)
+            DashLayout.TELEMETRY -> {
+                drawTrace(canvas, x, right, dp(40f), h - dp(8f), if (hot) danger else channel)
+                // The limit: a dashed line across the trace.
+                marks.at(min, max)?.let {
+                    val y = h - dp(8f) - it * (h - dp(48f))
+                    line.color = danger; line.pathEffect = dashes; line.strokeWidth = dp(1f)
+                    canvas.drawLine(x, y, right, y, line)
+                    line.pathEffect = null; line.strokeWidth = dp(1.6f)
+                }
+            }
             DashLayout.HAIRLINE -> Unit
             else -> {
                 val y = h - dp(12f)
@@ -337,9 +399,10 @@ class TowerRowView(
                 }
                 canvas.drawRect(x, y, x + (right - x) * f, y + dp(3f), paint)
                 paint.shader = null
+                marks.tick(canvas, x, right, y, y + dp(3f), min, max, surface0, dp(1f))
             }
         }
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private fun drawTrace(canvas: Canvas, left: Float, right: Float, top: Float, bottom: Float, color: Int) {
@@ -361,6 +424,8 @@ class TowerRowView(
         /** 30 seconds of trace: one point every [TRACE_STEP_MS]. */
         const val HISTORY = 94
         const val TRACE_STEP_MS = 320L
+        /** How far Hairline's red reaches past the words, in dp. */
+        private const val OUT = 10f
     }
 }
 

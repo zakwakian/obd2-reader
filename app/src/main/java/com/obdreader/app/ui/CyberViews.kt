@@ -24,7 +24,9 @@ private fun Path.chamfer(l: Float, t: Float, r: Float, b: Float, cut: Float) {
  * climbs from cyan to magenta (red past the redline), the speed in big split-colour digits,
  * and a strip of bars showing the last 15 seconds of engine speed. Everything glows.
  */
-class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs), LimitMain {
+    override val speedMarks = LimitMarks(this, 0)
+    override val rpmMarks = LimitMarks(this, 0)
     var rpmMax = 8000f
         set(v) { field = v; invalidate() }
     var warnAt = 6500f
@@ -63,8 +65,9 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
         this.speed = speed
         this.rpm = rpm
         smoothSpeed.set(speed); smoothRpm.set(rpm)
+        speedMarks.note(speed?.toDouble()); rpmMarks.note(rpm?.toDouble())
         if (!isShown) { smoothSpeed.snap(); smoothRpm.snap() }
-        contentDescription = "Speed ${speed?.roundToInt() ?: "unknown"} ${if (speedUnit == "mph") "miles" else "kilometres"} an hour, engine ${rpm?.roundToInt() ?: "unknown"} rpm"
+        contentDescription = limitWords("Speed ${speed?.roundToInt() ?: "unknown"} ${if (speedUnit == "mph") "miles" else "kilometres"} an hour, engine ${rpm?.roundToInt() ?: "unknown"} rpm")
         invalidate()
     }
 
@@ -109,6 +112,7 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onDraw(canvas: Canvas) {
         val moving = smoothSpeed.step() or smoothRpm.step()
+        val flashing = speedMarks.begin() or rpmMarks.begin()
         val speed = this.speed?.let { smoothSpeed.shown }
         val rpm = this.rpm?.let { smoothRpm.shown }
         val u = height / H
@@ -127,8 +131,9 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
         label.textSize = 10f; label.color = magenta; label.textAlign = Paint.Align.LEFT
         canvas.drawText("SYS//TACH", 22f, 28f, label)
         number.textSize = 14f; number.textAlign = Paint.Align.RIGHT
-        number.color = if ((rpm ?: 0f) >= warnAt) red else cyan
-        canvas.drawText(rpm?.let { String.format(Locale.US, "%,d RPM", ((it / 10f).roundToInt() * 10)) } ?: "— RPM", W - 22f, 29f, number)
+        val revs = rpm?.let { String.format(Locale.US, "%,d RPM", ((it / 10f).roundToInt() * 10)) } ?: "— RPM"
+        number.color = rpmMarks.plate(canvas, revs, W - 22f, 29f, number, if ((rpm ?: 0f) >= warnAt) red else cyan, ROOM)
+        canvas.drawText(revs, W - 22f, 29f, number)
 
         // The rev bar: segments that grow taller to the right and lean like italics.
         val left = 18f
@@ -167,11 +172,14 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
         // The speed: split into magenta and cyan ghosts behind the white digits.
         val s = speed?.roundToInt()?.toString() ?: "—"
         number.textSize = 86f; number.textAlign = Paint.Align.CENTER
-        number.color = ColorUtils.setAlphaComponent(magenta, 190)
+        // (over its limit: on a red plate, where the ghosts fade away).
+        val ink = speedMarks.plate(canvas, s, W / 2f, 196f, number, fg, 0.12f)
+        val ghost = (190 * (1f - speedMarks.level)).roundToInt()
+        number.color = ColorUtils.setAlphaComponent(magenta, ghost)
         canvas.drawText(s, W / 2f - 3f, 196f, number)
-        number.color = ColorUtils.setAlphaComponent(cyan, 190)
+        number.color = ColorUtils.setAlphaComponent(cyan, ghost)
         canvas.drawText(s, W / 2f + 3f, 196f, number)
-        number.color = fg
+        number.color = ink
         canvas.drawText(s, W / 2f, 196f, number)
         label.textSize = 10f; label.color = cyan
         canvas.drawText(speedUnit.uppercase(Locale.US), W / 2f, 214f, label)
@@ -201,7 +209,7 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
         stroke.color = ColorUtils.setAlphaComponent(fg, 9); stroke.strokeWidth = 1f
         canvas.drawLines(scanlines, stroke)
-        keepAnimating(moving)
+        keepAnimating(moving || flashing)
     }
 
     private companion object {
@@ -222,21 +230,30 @@ class CyberChipView(
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
-) : View(context) {
+) : View(context), LimitReadout {
+    override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private val smooth = SmoothValue(tauMs = 110f, settle = if (decimals > 0) 0.01f else 0.05f)
-    private val magenta = context.themeColor(R.attr.obdStripe1)
-    private val cyan = context.themeColor(R.attr.obdStripe2)
-    private val fg = context.themeColor(R.attr.obdTextPrimary)
-    private val muted = context.themeColor(R.attr.obdTextSecondary)
-    private val surface = context.themeColor(R.attr.obdSurface)
-    private val track = context.themeColor(R.attr.obdTrack)
-    private val red = context.themeColor(R.attr.obdDanger)
+    private val magenta0 = context.themeColor(R.attr.obdStripe1)
+    private val magenta get() = marks.ink(magenta0)
+    private val cyan0 = context.themeColor(R.attr.obdStripe2)
+    private val cyan get() = marks.ink(cyan0)
+    private val fg0 = context.themeColor(R.attr.obdTextPrimary)
+    private val fg get() = marks.ink(fg0)
+    private val muted0 = context.themeColor(R.attr.obdTextSecondary)
+    private val muted get() = marks.ink(muted0)
+    private val surface0 = context.themeColor(R.attr.obdSurface)
+    private val surface get() = marks.ground(surface0)
+    private val track0 = context.themeColor(R.attr.obdTrack)
+    private val track get() = marks.track(track0)
+    private val red0 = context.themeColor(R.attr.obdDanger)
+    private val red get() = marks.ink(red0)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(600); letterSpacing = 0.2f; textSize = dp(9.5f) }
     private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.displayTypeface(); fontFeatureSettings = "tnum"; textSize = dp(20f) }
-    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(11f); color = muted }
+    private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = context.uiTypeface(500); textSize = dp(11f) }
+    private val rangePaint = LimitMarks.rangePaint(context)
     private val path = Path()
 
     init {
@@ -252,6 +269,7 @@ class CyberChipView(
     /** The car doesn't report this reading. */
     fun setUnsupported() {
         unsupported = true
+        marks.note(null)
         contentDescription = "$name not reported by this car"
         invalidate()
     }
@@ -259,18 +277,21 @@ class CyberChipView(
     fun setValue(v: Double?) {
         unsupported = false
         value = v?.toFloat()
+        marks.note(v)
         smooth.set(value)
         if (!isShown) smooth.snap()
-        contentDescription = if (v == null) name else "$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit"
+        contentDescription = if (v == null) name else marks.spoken("$name ${String.format(Locale.US, "%.${decimals}f", v)} $unit")
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(76f).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(if (marks.rangeLine) 76f + LimitMarks.LINE else 76f).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
         val moving = smooth.step()
+        val flashing = marks.begin()
+        unitPaint.color = muted
         val w = width.toFloat()
         val h = height.toFloat()
         val shown = value?.let { smooth.shown }
@@ -286,7 +307,12 @@ class CyberChipView(
 
         val pad = dp(11f)
         label.color = magenta
+        label.textSize = dp(9.5f)
         val title = labelOverride?.uppercase(Locale.US)?.takeIf { label.measureText(it) <= w - pad * 2 } ?: name.uppercase(Locale.US)
+        // A long name ("Throttle body") goes smaller rather than over the chip's edge.
+        label.textSize = dp(9.5f)
+        val wide = label.measureText(title)
+        if (wide > w - pad * 2) label.textSize *= maxOf((w - pad * 2) / wide, 0.7f)
         canvas.drawText(title, pad, dp(20f), label)
         number.color = if (hot) red else fg
         val text = if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
@@ -299,13 +325,15 @@ class CyberChipView(
         val right = w - pad
         val gap = dp(2f)
         val sw = (right - left - gap * 9) / 10
-        val y = h - dp(17f)
+        val y = h - dp(if (marks.rangeLine) 17f + LimitMarks.LINE else 17f)
         for (i in 0 until 10) {
             val lit = shown != null && (i + 0.5f) / 10 <= f + 0.05f
             fill.color = if (lit) (if (hot) red else ColorUtils.blendARGB(cyan, magenta, i / 9f)) else track
             val x = left + i * (sw + gap)
             canvas.drawRect(x, y, x + sw, y + dp(5f), fill)
         }
-        keepAnimating(moving)
+        marks.tick(canvas, left, right, y, y + dp(5f), min.toDouble(), max.toDouble(), surface0, dp(1f))
+        if (marks.rangeLine) marks.drawRange(canvas, pad, h - dp(11f), right - left, rangePaint, muted0, dp(12f))
+        keepAnimating(moving || flashing)
     }
 }
