@@ -54,10 +54,10 @@ After the first time, it reconnects by itself. Help is also inside the app, unde
 The highlights are below. **[See the full feature list](docs/FEATURES.md)** for everything the app does.
 
 **On the road**
-- **Live data:** speed, revs, coolant, fuel, throttle body, boost, battery and more, gliding smoothly. Readings past their limit turn red. Units in km/h or mph, °C or °F, and kPa, psi or bar.
+- **Live data:** speed, revs, coolant, fuel, throttle body, boost, battery and more, gliding smoothly. Give any reading a limit and it flashes red above it, with its lowest and highest underneath. Units in km/h or mph, °C or °F, and kPa, psi or bar.
 - **More readings to graph:** fuel trims, oxygen sensors, fuel and fuel rail pressure, EGR, catalyst and exhaust temperatures, fuel rate, ethanol, torque, accelerator pedal and throttle positions, gear ratio, odometer and more, whichever your car reports. Fuel trims and oxygen sensors say what they tell you. Graphs sorts every reading into tabs by part of the car, up to six at once.
 - **22 styles:** from racing liveries to an 80s digital dash and 1950s atomic-age gauges, most layouts with a day and a night look. Every style works in landscape too.
-- **Full screen dashboard:** the dash in your style fills the screen sideways, with four to eight more readings you choose, in five layouts. Each shows its highest and lowest, and flashes red above a limit you set.
+- **Full screen dashboard:** the dash in your style fills the screen sideways, with four to eight more readings you choose, in five layouts. Your limits work here too.
 - **Day and night:** a day style and a night style in the same layout, switched at sunrise and sunset, with the phone's dark mode or by the light sensor. Only the colours change, never the layout.
 - **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style. You choose which readings it shows. Android Auto only shows apps installed from Google Play, and OBD2 Reader isn't on Google Play, so it doesn't appear there: [see why](#android-auto).
 - **Picture-in-picture (optional):** keep your readings in a small window over other apps.

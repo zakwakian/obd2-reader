@@ -66,7 +66,7 @@ object SettingsSearch {
         "autoRow" to Row("tiles screen"),
         "appIconRow" to Row("color logo launcher"),
         "compassRow" to Row("heading direction north"),
-        "limitsRow" to Row("limit maximum minimum highest lowest flash red warning alert android auto"),
+        "limitsRow" to Row("maximum minimum highest lowest flash red above"),
         "slotsRow" to Row("tiles gauges sensors change"),
         "fullLayoutRow" to Row("landscape sideways horizontal", FullDash.Layout.values().map { Choice(it.title) }),
         "pipRow" to Row("floating window overlay pip"),

@@ -174,6 +174,7 @@ private fun MainActivity.buildTelemetry() {
         val box = number.parent as ViewGroup
         val face = GradientDrawable().apply { cornerRadius = dp(6f) }
         box.background = face
+        box.setPaddingRelative(box.paddingStart, dp(4f).toInt(), box.paddingEnd, dp(4f).toInt())
         limitPanels[key] = LimitPanel(box, face, null, (0 until box.childCount).mapNotNull { box.getChildAt(it) as? TextView }, 0)
     }
     panel(RPM_KEY, teleRpm)

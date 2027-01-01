@@ -2,6 +2,12 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.9 (1 January 2027)
+- **Limits on the normal Dashboard.** The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.
+- **Limits in Android Auto.** Over its limit a tile turns red and says so under its name. It stays red rather than flashing, as nothing on a car's screen may flash. The other tiles show their lowest and highest. Tap a tile to lower, raise or turn off its limit on the car's own screen.
+- **One set of limits for every screen, saved with each car.** A limit you set in one place works on the Dashboard, full screen and in Android Auto. Change cars and that car's own limits come back. Limits you've already set full screen carry over.
+- **All your limits in one list.** Diagnostics → Display and readings → Limits shows every reading with its limit, including the ones only your car's screen shows.
+
 ## 2.8.1 (31 December 2026)
 - **Live data no longer lags behind the car.** At times the numbers could fall two or three seconds behind, most of all with Bluetooth LE adapters and on cars that answer one reading at a time. The engine speed, road speed and the other readings on screen had to wait while the app read the slower ones, such as temperatures and fuel level, and while it checked for trouble codes every 30 seconds. Now they carry on in between, and each number shows as soon as it arrives.
 - **A lost reply costs less.** If a reply from the adapter never arrives, the app now notices in about a second on newer cars that use CAN, not three. One lost reply also no longer makes it ask for readings one at a time for the rest of the drive, which slowed everything down.

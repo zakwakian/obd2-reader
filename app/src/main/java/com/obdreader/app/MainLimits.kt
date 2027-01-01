@@ -55,6 +55,8 @@ internal fun MainActivity.setupLimits() {
         // A Field unit's readings are drawn by its one screen, which has a tap of its own below.
         (r as? View ?: (r as? com.obdreader.app.ui.LimitPanel)?.box)?.let { tap(it, listOf(key)) }
     }
+    // The first chosen reading's place, for the install test.
+    limitReadouts(slots[0]).firstNotNullOfOrNull { it as? View ?: (it as? com.obdreader.app.ui.LimitPanel)?.box }?.id = R.id.dashReading
     limitMain()?.let { m ->
         // The dial shows both speeds (a Field unit its four readings too), so its tap asks which.
         val keys = (if (m.speedMarks != null) listOf(SPEED_KEY) else emptyList()) + RPM_KEY + if (m is com.obdreader.app.ui.FieldScreenView) wasteSlots.keys else emptySet()

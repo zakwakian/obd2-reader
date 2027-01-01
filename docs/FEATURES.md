@@ -42,7 +42,9 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **Top speed this drive:** shown beside the speed, ignoring single glitched readings.
 - **Throttle body:** how far the throttle body is open, in %, exactly as the car reports it.
 - **Battery charging status:** whether the battery looks like it's charging, charging weakly, not charging or overcharging (an estimate from the voltage).
-- **Readings past their limit turn red.**
+- **Limits:** tap a reading to give it a limit, and it flashes red while it's above it. Set it with − and +, or type it. A line on the bar shows where it is. One set works on the Dashboard, full screen and in Android Auto, and each car keeps its own. **Diagnostics → Display and readings → Limits** lists them all.
+- **Lowest and highest:** every reading shows the lowest and highest it has been since the app connected.
+- **Past their usual range:** readings such as coolant also turn red at a built-in warning level.
 - **N/A, never a guess:** a reading your car doesn't report says N/A everywhere.
 - **Close substitutes:** when a car leaves out a reading, a close standard one is used where there is one, and labelled for what it is.
 - **Compass strip:** a thin heading tape under the title, following GPS while you're moving and the phone's compass when you're stopped. It can be turned off.
@@ -52,8 +54,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **Full screen:** the Full screen button turns the dash sideways and fills the screen with it, in your style, with the phone's own bars hidden. A thin row along the top has the clock, the compass (which can be hidden) and your trouble code count. Tap for the controls; swipe back to close.
 - **Five full screen layouts:** Dial in the middle (6 readings), Wall of readings (8), One big speed (5), Round gauges (4) and Twin dials (4). Choose one under **Diagnostics → Display and readings → Full screen layout**, with a moving preview in your style.
 - **Your own full screen readings:** tap **Choose readings**, then any reading, to swap it for another. Each layout keeps its own set, and so does each of your cars.
-- **Full screen limits:** give any full screen reading a limit, and its tile flashes red while it's above it. Set it with − and +, or type it. A line on the bar shows where it is. Each car keeps its own limits.
-- **Lowest and highest:** every full screen reading shows the highest and lowest it has been since the app connected.
+- **Full screen limits:** the same limits flash red here, and can be set here too, from **Choose readings**.
 - **Screen stays on:** the phone doesn't lock while the app is open.
 - **Swipe between tabs:** swipe sideways to move between Dashboard, Graphs and Diagnostics.
 
@@ -154,7 +155,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 
 ## Android Auto, widget and picture-in-picture
 
-- **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style, with the four readings you choose: any reading from the car that a Dashboard readout can show, Gearbox temp included. Follows the car's day and night. Android Auto only lists apps installed from Google Play, and OBD2 Reader isn't on Google Play, so for now it doesn't appear there ([why](../README.md#android-auto)).
+- **Android Auto:** your readings and trouble codes on the car's screen, drawn in your style, with the four readings you choose: any reading from the car that a Dashboard readout can show, Gearbox temp included. A tile over its limit turns red and stays red, and a tap on a tile sets its limit on the car's own screen. Follows the car's day and night. Android Auto only lists apps installed from Google Play, and OBD2 Reader isn't on Google Play, so for now it doesn't appear there ([why](../README.md#android-auto)).
 - **Home-screen widget:** live readings while connected; the last drive, battery reading and code check when not. Seven sizes, your choice of up to three readings, a Connect button, and it lights up near your redline or top speed.
 - **Picture-in-picture (optional):** your readings in a small floating window over other apps.
 

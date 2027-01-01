@@ -436,8 +436,24 @@ full_limits() {
   full_tap fullLimitSwitch; full_tap fullLimitNumber
   adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
   full_log "limit: 05 150"; full_result "a limit typed" $?
-  full_log "over: 05"; full_result "over its limit" $?
+  full_log ": over: 05"; full_result "over its limit" $?
   shot 2f7-full-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2f8-full-choosing-limit
+}
+# Upright on the Dashboard: a tap on the first reading (coolant) opens its sheet, a limit of 150 typed there turns it
+# red, the Limits list in Diagnostics has it, and No limit takes it away again (the full screen steps start without one).
+dash_limits() {
+  local OK
+  adb logcat -c; full_tap dashReading; sleep 2; shot 2c1-limit-sheet; full_tap fullLimitSwitch; full_log "limit: 05 [0-9]"; full_result "upright, a limit switched on" $?
+  full_tap fullLimitNumber; sleep 1; adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2c2-limit-pad; full_tap fullPadSave
+  full_log "limit: 05 150"; full_result "upright, a limit typed" $?
+  full_log "dashboard over: 05"; full_result "upright, over its limit" $?
+  sleep 1; shot 2c3-limit-set; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 2c4-dashboard-over-limit
+  diag_top; OK=1; tap_scrolled "Limits" && { sleep 2; shot 2c5-limits-list; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens" && OK=0; adb shell input keyevent KEYCODE_BACK; sleep 1; }
+  full_result "the Limits list" $OK
+  tap_tab Dashboard; sleep 2; scroll_top
+  adb logcat -c; full_tap dashReading; sleep 2; full_tap fullLimitNumber; sleep 1; full_tap fullPadNone
+  full_log "limit: 05 none"; full_result "upright, no limit" $?
+  adb shell input keyevent KEYCODE_BACK; sleep 2
 }
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
@@ -824,6 +840,7 @@ search_tour() {
   for A in 1 2 3; do adb shell input keyevent KEYCODE_BACK; search_log "closed" 4 && break; done
   alive || { log "search: FAILED (app stopped)"; FAIL=1; }
 }
+dash_limits
 full_tour
 # The five layouts, chosen with the preview. Twin dials is last, so the styles below are seen full
 # screen with it: every style draws those two dials itself.

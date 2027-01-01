@@ -144,5 +144,8 @@ class FullLimitsTest {
         assertNull(e.high("05"))
         e.note("05", 88.0)
         assertEquals("starts again from here", 88.0, e.low("05")!!, 0.0)
+        // The car's screen starts one reading again and leaves the rest.
+        e.note("5C", 101.0); e.clear("05")
+        assertNull(e.low("05")); assertEquals(101.0, e.high("5C")!!, 0.0)
     }
 }

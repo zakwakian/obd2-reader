@@ -28,7 +28,7 @@ class SettingsSearchTest {
         "clearedRow" to ("cleared_title" to "cleared_help"), "customRow" to ("custom_title" to "custom_help"), "enhancedRow" to ("enhanced_title" to "enhanced_help"),
         "evRow" to ("ev_title" to "ev_help"), "readinessRow" to ("readiness_title" to "readiness_help"), "scanRow" to ("scan" to "scan_help"), "testsRow" to ("tests_title" to "tests_help"),
         "autoRow" to ("car_readings" to null), "appIconRow" to ("app_icon" to null), "compassRow" to ("compass_strip" to "compass_strip_help"), "slotsRow" to ("slots" to "slots_help"),
-        "fullLayoutRow" to ("full_layout" to "full_layout_help"), "pipRow" to ("pip" to "pip_help"), "unitsRow" to ("units" to null), "widgetRow" to ("widget_readings" to null),
+        "limitsRow" to ("limits" to "limits_help"), "fullLayoutRow" to ("full_layout" to "full_layout_help"), "pipRow" to ("pip" to "pip_help"), "unitsRow" to ("units" to null), "widgetRow" to ("widget_readings" to null),
         "backupRow" to ("backup_title" to "backup_help"), "updatesRow" to ("updates" to "updates_sub"), "helpRow" to ("help" to "help_row_sub"),
         "reportRow" to ("report_problem" to "report_problem_sub"), "ideaRow" to ("suggest_idea" to "suggest_idea_sub"),
     )
@@ -101,7 +101,8 @@ class SettingsSearchTest {
         assertEquals("Temperature", best("temp"))
         assertEquals("Pressure (boost, manifold)", best("psi"))
         assertEquals("Speed and distance", best("mph"))
-        assertEquals("Full screen layout", best("limits"))
+        assertEquals("Limits", best("limits"))
+        assertEquals("Limits", best("maximum"))
         assertEquals("Save routes of recorded drives", names("gps").first())
         assertEquals("Codes from other modules", best("abs"))
         assertEquals("Widget readings", best("widget"))
