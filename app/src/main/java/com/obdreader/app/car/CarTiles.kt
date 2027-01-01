@@ -240,12 +240,14 @@ class CarTiles(private val car: Context, private val isNight: () -> Boolean) {
         measure(v, width - 2 * pad)
         val bmp = Bitmap.createBitmap((v.width + 2 * pad).toInt().coerceAtLeast(1), (v.height + 2 * pad).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
+        views.entries.firstOrNull { it.value === v }?.let { mark(v, it.key) }
         if (backed) {
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = context().themeColor(R.attr.obdBg) }
+            // Over its limit the whole card is red, not only the row on it.
+            val over = (v as? LimitReadout)?.marks?.over == true
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (over) com.obdreader.app.ui.LimitMarks.RED else context().themeColor(R.attr.obdBg) }
             canvas.drawRoundRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), dp(16f), dp(16f), paint)
             canvas.translate(pad, pad)
         }
-        views.entries.firstOrNull { it.value === v }?.let { mark(v, it.key) }
         v.draw(canvas)
         lastPicture = bmp
         return CarIcon.Builder(IconCompat.createWithBitmap(bmp)).build()

@@ -70,6 +70,9 @@ class LimitMarks(private val view: View, private val decimals: Int, private val 
     /** The reading as it arrives; null while there's none. */
     fun note(v: Double?) { value = v; check() }
 
+    /** Draws the reading again, which also starts a fade that stopped while the screen was off. */
+    fun wake() = redraw()
+
     private fun check() { over = FullLimits.over(value, limit, decimals) }
 
     fun setRange(low: Double?, high: Double?) {

@@ -1042,6 +1042,7 @@ open class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         applyLimits()
+        findViewById<View>(R.id.root).post { wakeLimits() } // once the screen shows again
         prefs.registerOnSharedPreferenceChangeListener(limitsChanged)
         ObdSession.watching(watcher, true)
         updateCompassFeed(onScreen = true)

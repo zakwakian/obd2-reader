@@ -1,7 +1,7 @@
 name: Test tour (temporary)
 
 # TEMPORARY, for the 2.9 PR: builds this branch and runs the full tour on four Android versions, and
-# (Started again on the final design fixes.) Beside it only the limit steps with more pictures of them, so a mistake there shows early.
+# (Started again: the red after the app was away.) Beside it only the limit steps with more pictures of them, so a mistake there shows early.
 # Started again on the final code. Read-only: it releases nothing and pushes nothing. Remove before merging.
 on:
   push:
@@ -83,6 +83,17 @@ jobs:
           adb shell settings put global animator_duration_scale 1; sleep 2
           for n in 1 2 3 4 5 6; do shot "6m-$SLUG-$n"; done
           adb shell settings put global animator_duration_scale 0
+          # Steady readings over their limits, after the app was away: every red part must fade, in step.
+          if [ "$API" = 35 ]; then
+            for STYLE in "Race telemetry" "Digital cockpit day"; do
+              SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z'); disconnect_app; close_trip || true
+              open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
+              sleep 4; connect_demo; scroll_top; sleep 100; adb shell settings put global animator_duration_scale 1
+              adb shell input keyevent KEYCODE_HOME; sleep 5; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 4
+              for n in 1 2 3 4 5 6; do shot "6p-$SLUG-$n"; done
+              adb shell settings put global animator_duration_scale 0
+            done
+          fi
           [ "$API" = 33 ] && { diag_top; tap_scrolled "Where your car was sold"; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 6o-sold; }
           if [ "$API" = 36 ]; then
             adb logcat -c; adb shell am start -W -n $PKG/.HomeActivity --ez car_tiles true > /dev/null 2>&1
@@ -128,7 +139,7 @@ jobs:
           from PIL import Image
           for p in sorted(glob.glob('reports/api-*/*.png')):
               n = os.path.basename(p)[:-4]
-              if not re.match(r'2c|2x|6[lmno]', n): continue
+              if not re.match(r'2c|2x|6[lmnop]', n): continue
               im = Image.open(p).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('PIC', n, base64.b64encode(b.getvalue()).decode())
           PY

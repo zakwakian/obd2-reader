@@ -86,6 +86,16 @@ internal fun MainActivity.applyLimits() {
     findViewById<TextView>(R.id.limitsSetting)?.text = if (limits.isEmpty()) getString(R.string.limits_none) else getString(R.string.limits_set, limits.size)
 }
 
+/**
+ * Draws every reading again when the app comes back to the screen. A fade stops while it can't be seen, and a
+ * reading that doesn't change isn't drawn again, so one over its limit could otherwise stay stuck halfway.
+ */
+internal fun MainActivity.wakeLimits() {
+    for (key in dashKeys()) limitReadouts(key).forEach { it.marks.wake() }
+    (limitMain() as? View)?.invalidate()
+    full?.view?.dash?.wake()
+}
+
 /** Saves [key]'s limit (in the units shown; null for none) with the chosen car. */
 internal fun MainActivity.saveLimit(key: String, shown: Double?) {
     AppPrefs.setLimit(prefs, key, shown)
