@@ -56,7 +56,7 @@ internal fun MainActivity.showBoostScale(onSave: () -> Unit = {}) {
                 typeNumber({
                     val w = within()
                     val reading = FullReading(Boost.KEY, Boost.LABEL, Units.pressure.unit, BoostScale.decimals, w.start.toFloat(), w.endInclusive.toFloat(), null)
-                    FullLimit(reading, value(), { value() }, { getString(R.string.full_limit_range, reading.text(reading.min), "${reading.text(reading.max)} ${reading.unit}") }, getString(name), w)
+                    FullLimit(reading, value(), { value() }, { getString(R.string.full_limit_range, BoostScale.text(w.start), unit(w.endInclusive)) }, getString(name), w)
                 }) { v -> if (v != null) { set(v); show() } }
             }
             body.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8f).toInt() })

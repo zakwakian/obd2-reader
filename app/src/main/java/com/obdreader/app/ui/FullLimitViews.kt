@@ -284,7 +284,7 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
     fun updateFacts() {
         val l = limit ?: return
         val outside = pad?.value?.let { !fits(it) } == true
-        val s = if (outside) context.getString(R.string.full_limit_range, l.text(l.range.start), l.withUnit(l.range.endInclusive)) else l.facts()
+        val s = if (outside) context.getString(R.string.full_limit_range, l.text(l.range.start), l.withUnit(l.range.endInclusive)).replace(" -", " \u2212") else l.facts()
         if (facts.text.toString() != s) facts.text = s
     }
 

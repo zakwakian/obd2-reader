@@ -75,7 +75,8 @@ jobs:
             adb logcat -d -s OBD2Live:I | grep -q "using 70 for 0B" && log "boost on $1: from the turbo's sensor" || log "boost on $1: FAILED"
           }
           fresh 0B,BOOST,VOLT "$DIESEL" false
-          for STYLE in "Asphalt" "Race telemetry" "Digital cockpit" "Cyberpunk" "Retro digital" "Rally stage" "Hairline" "Atomic gauges" "Field unit"; do one "$STYLE" turbo; done < /dev/null
+          # Asphalt last: with large text on the small phone its Disconnect is under the tab bar, so no style after it could be picked.
+          for STYLE in "Race telemetry" "Digital cockpit" "Cyberpunk" "Retro digital" "Rally stage" "Hairline" "Atomic gauges" "Field unit" "Asphalt"; do one "$STYLE" turbo; done < /dev/null
           adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 7; full_open; sleep 6; shot "6l-full-$API"; full_close
           adb shell settings put system user_rotation 0; sleep 4
           fresh 11,BOOST,0B "$DIESEL" true
@@ -103,7 +104,7 @@ jobs:
           grep -q 'text="Turbo pressure"' "$OUT/ui-limits.xml" && log "limits list: Turbo pressure" || log "limits list: FAILED (no Turbo pressure)"
           tap_exact "Turbo pressure"; sleep 2; shot "6m-limit-sheet-turbo-$API"
           adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
-          diag_top; find_scrolled "Boost gauge" "$OUT/ui-row.xml"; shot "6m-row-$API"
+          diag_top; find_scrolled "Boost gauge" "$OUT/ui-row.xml"; adb shell input swipe 540 1500 540 1000 600; sleep 1; shot "6m-row-$API"
           adb logcat -d > "$OUT/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
           cat "$OUT/result.txt"

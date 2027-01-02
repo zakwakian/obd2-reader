@@ -4,6 +4,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -204,11 +205,12 @@ private fun MainActivity.buildTelemetry() {
         val lp = view.layoutParams
         row.removeView(view)
         val face = panelBackground()
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = face; val p = dp(12f).toInt(); setPadding(p, p, p, p) }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; background = face; val p = dp(12f).toInt(); setPadding(p, p, p, p) }
         view.setPadding(0, 0, 0, 0)
         box.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val range = rangeText().also { box.addView(it) }
-        row.addView(box, at, lp)
+        // As tall as each other, when a longer name is written smaller in one of them.
+        row.addView(box, at, lp.apply { height = ViewGroup.LayoutParams.MATCH_PARENT })
         limitPanels[key] = LimitPanel(box, face, themeColor(R.attr.obdSurface), listOf(view), readout(key).decimals, range)
     }
     findViewById<TextView>(R.id.teleLegend).text = SpannableStringBuilder().apply {
