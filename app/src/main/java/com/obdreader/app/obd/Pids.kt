@@ -44,9 +44,10 @@ object Pids {
      * supported-readings answer. They aren't on the Dashboard by default: they can be graphed and
      * picked for the Dashboard's readouts. Engine oil pressure and oil life aren't here because the
      * standard has no service 01 reading for them (some makers offer them as their own readings).
-     * Turbo speed, boost pressure control, diesel particulate filter pressure and temperature, and
-     * the NOx sensor aren't either: the standard lists them, but their layout and scaling aren't
-     * published openly, and the app doesn't guess.
+     * Turbo speed, diesel particulate filter pressure and temperature, and the NOx sensor aren't
+     * either: the standard lists them, but their layout and scaling aren't published openly, and the
+     * app doesn't guess. Boost pressure (70) and the newer manifold pressure (87) are only read on a
+     * car that leaves out 0B, in its place (see [CarCoverage.STAND_INS]).
      *
      * Fuel system status (03) and fuel type (51) are codes, not amounts: they're read like the others
      * and shown as words (see [FuelInfo]), never graphed.

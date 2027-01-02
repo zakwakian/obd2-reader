@@ -1544,7 +1544,7 @@ mark.sr { background: none; color: var(--accent); font-weight: 700; }
         </button>
         <button class="setting" id="updatesRow">
           <div class="r"><span>App updates</span><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
-          <div class="h" id="updatesSub">Version 2.9 · checks for new versions once a day, and lets you know</div>
+          <div class="h" id="updatesSub">Version 2.9.1 · checks for new versions once a day, and lets you know</div>
           <span class="upd-check" id="updatesCheck" role="button" tabindex="0">Check for updates</span>
         </button>
       </div>
@@ -3949,7 +3949,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.9", "date": "1 January 2027", "text": "• Limits on the normal Dashboard. The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.\n• Limits in Android Auto. Over its limit a tile turns red and says so under its name. It stays red rather than flashing, as nothing on a car's screen may flash. The other tiles show their lowest and highest. Tap a tile to lower, raise or turn off its limit on the car's own screen.\n• One set of limits for every screen, saved with each car. A limit you set in one place works on the Dashboard, full screen and in Android Auto. Change cars and that car's own limits come back. Limits you've already set full screen carry over.\n• All your limits in one list. Diagnostics → Display and readings → Limits shows every reading with its limit, including the ones only your car's screen shows.\n• Fixed: the decimal point in Retro digital's small readings hardly showed, so 14.1 could look like 141. \"Where your car was sold\" now shows its whole answer instead of cutting it short. Race telemetry's big speed and engine speed are in its own bold, narrow lettering again."};
+const CHANGES = {"version": "2.9.1", "date": "2 January 2027", "text": "• Boost works on many more turbo diesels. Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Charge pressure.\n• Smoother boost and pedal graphs. Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {

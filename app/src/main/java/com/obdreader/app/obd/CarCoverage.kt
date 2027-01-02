@@ -7,14 +7,19 @@ import java.util.Locale
  *
  * - **Stand-ins:** when a car doesn't report a dashboard reading but reports a close standard
  *   equivalent, the app uses that instead: accelerator pedal position for throttle (common on
- *   diesels and some newer petrol cars) and the newer coolant sensor reading for coolant.
+ *   diesels and some newer petrol cars), the newer coolant sensor reading for coolant, and the newer
+ *   manifold or boost pressure readings for manifold pressure (many turbo diesels have only those).
  * - **Car scan:** every standard reading the car says it supports, by name, and a read-only
  *   probe of known manufacturer (enhanced) readings, so missing ones can be found and added.
  */
 object CarCoverage {
 
-    /** A standard reading that can stand in for a dashboard reading the car doesn't report. */
-    data class StandIn(val forHex: String, val pid: Pid, val note: String)
+    /**
+     * A standard reading that can stand in for a dashboard reading the car doesn't report. [fitted]:
+     * whether the answer says the car has the sensor, for the ones that can be listed without it
+     * (null: it's always there).
+     */
+    data class StandIn(val forHex: String, val pid: Pid, val note: String, val fitted: ((IntArray) -> Boolean)? = null)
 
     val STAND_INS: List<StandIn> = listOf(
         StandIn("11", Pid(0x49, "Accelerator pedal", "%", 0, 1, true, 0.0, 100.0, null) { it[0] * 100.0 / 255.0 }, "accelerator pedal position, in place of throttle"),
@@ -22,12 +27,43 @@ object CarCoverage {
             // Byte A says which sensors are fitted; B is sensor 1, C sensor 2.
             if (b[0] and 1 != 0) b[1] - 40.0 else b[2] - 40.0
         }, "the newer coolant sensor reading, in place of coolant temperature"),
+        // Byte A says which of the two sensors are fitted; BC is sensor A and DE sensor B, in 1/32 kPa.
+        StandIn("0B", Pid(0x87, "Manifold pressure", "kPa", 0, 5, true, 0.0, 250.0, null) { b ->
+            when { b[0] and 1 != 0 -> word(b, 1) / 32.0; b[0] and 2 != 0 -> word(b, 3) / 32.0; else -> Double.NaN }
+        }, "the newer manifold pressure reading, in place of manifold pressure") { it[0] and 0x03 != 0 },
+        // The pressure the turbo delivers, which is the manifold's on an engine without a closing throttle
+        // (a diesel). Byte A says what's given; BC is the pressure asked for and DE the one measured, then
+        // the same for a second sensor (FG, HI), in 1/32 kPa; J is a status.
+        StandIn("0B", Pid(BOOST_PRESSURE, "Charge pressure", "kPa", 0, 10, true, 0.0, 250.0, null) { b ->
+            when { b[0] and 0x02 != 0 -> word(b, 3) / 32.0; b[0] and 0x10 != 0 -> word(b, 7) / 32.0; else -> Double.NaN }
+        }, "the turbo's boost pressure sensor, in place of manifold pressure") { it[0] and 0x12 != 0 },
     )
 
-    /** Stand-ins to use, given what the car supports. */
+    /** Boost pressure control: what the turbo is asked for and what it delivers. */
+    const val BOOST_PRESSURE = 0x70
+
+    private fun word(b: IntArray, at: Int): Int = b[at] * 256 + b[at + 1]
+
+    /** Stand-ins that could be used, given what the car supports, the best first. */
     fun standInsFor(supported: Set<Int>): List<StandIn> = STAND_INS.filter { s ->
         Pids.dashboard.first { it.hex == s.forHex }.number !in supported && s.pid.number in supported
     }
+
+    /**
+     * The stand-ins to use, one at most for each reading. One the car lists without having its sensor
+     * is passed over; one that doesn't answer just now is used only if no other does.
+     */
+    suspend fun chooseStandIns(c: ElmClient, supported: Set<Int>): List<StandIn> =
+        standInsFor(supported).groupBy { it.forHex }.values.mapNotNull { choices ->
+            var unsure: StandIn? = null
+            for (s in choices) {
+                val fitted = s.fitted ?: return@mapNotNull s
+                val answer = try { c.readPid(s.pid.copy(decode = { b -> if (fitted(b)) 1.0 else 0.0 })) } catch (e: AdapterTimeoutException) { null }
+                if (answer == 1.0) return@mapNotNull s
+                if (answer == null && unsure == null) unsure = s
+            }
+            unsure
+        }
 
     /** A manufacturer reading worth trying, read-only (service 22). */
     data class Enhanced(val name: String, val request: String, val header: String?, val note: String)

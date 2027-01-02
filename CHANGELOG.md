@@ -2,6 +2,10 @@
 
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
+## 2.9.1 (2 January 2027)
+- **Boost works on many more turbo diesels.** Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Charge pressure.
+- **Smoother boost and pedal graphs.** Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.
+
 ## 2.9 (1 January 2027)
 - **Limits on the normal Dashboard.** The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.
 - **Limits in Android Auto.** Over its limit a tile turns red and says so under its name. It stays red rather than flashing, as nothing on a car's screen may flash. The other tiles show their lowest and highest. Tap a tile to lower, raise or turn off its limit on the car's own screen.

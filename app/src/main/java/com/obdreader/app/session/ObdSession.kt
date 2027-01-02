@@ -146,6 +146,8 @@ object ObdSession {
     const val CODES_NOT_READ = "The car didn't answer, so its codes aren't known. Check the ignition is on, then read them again."
     private const val FIRST_CODE_CHECK_MS = 8_000L
     private const val MISSES_BEFORE_NA = 3
+    private const val MANIFOLD = 0x0B
+    private val CHARGE_HEX = String.format(Locale.US, "%02X", CarCoverage.BOOST_PRESSURE)
     /** How often the codes are read again while connected, so a new one shows up within half a minute. */
     private const val CODE_CHECK_MS = 30_000L
 
@@ -392,12 +394,16 @@ object ObdSession {
         val extra = if (supported == null) emptySet() else Pids.dashboard.filter { it.number !in supported }.filter { p ->
             try { c.readPid(p) != null } catch (e: AdapterTimeoutException) { false }
         }.map { it.number }.toSet()
-        val base: List<Pid> = Pids.dashboard.filter { supported == null || it.number in supported || it.number in extra }
         // Stand-ins: a close standard reading for a dashboard one the car leaves out.
-        val standIns = if (supported == null) emptyList() else CarCoverage.standInsFor(supported + extra)
+        // A car that lists one of those for manifold pressure means it, even if it also answers 0B unlisted.
+        val standIns = if (supported == null) emptyList() else CarCoverage.chooseStandIns(c, supported + (extra - MANIFOLD))
+        val base: List<Pid> = Pids.dashboard.filter { p ->
+            supported == null || (p.number in supported || p.number in extra) && standIns.none { it.forHex == p.hex }
+        }
         standIns.forEach { appendLog("= Using ${it.note}") }
         standInFor = standIns.associate { it.pid.hex to it.forHex }
         misses.clear()
+        chargeCheck = com.obdreader.app.obd.ChargePressureCheck()
         // Maker readings this car can graph or show in a readout (the transmission temperature, Gearbox temp).
         makerTries = com.obdreader.app.obd.MakerLive.forCar(carMake(appContext), carModel(appContext), carYear(appContext)).associate { (l, tries) -> l.key to tries }
         makerFound.clear(); makerProbes.clear(); makerDueMs.clear()
@@ -633,6 +639,7 @@ object ObdSession {
     /** The latest outside air pressure (kPa), for boost. */
     private var lastBaro: Double? = null
     private val misses = mutableMapOf<String, Int>()
+    private var chargeCheck = com.obdreader.app.obd.ChargePressureCheck()
 
     /**
      * Live maker readings ([com.obdreader.app.obd.MakerLive]) for this connection: the numbers to
@@ -1093,7 +1100,7 @@ object ObdSession {
             val seen = watched
             // A tab's chosen readings only matter while it's on screen: in the background every
             // reading takes its usual turn, so the drive's score and alerts still get their readings.
-            val focused = if (seen) focus else emptySet()
+            val focused = if (seen) LivePlan.asked(focus, standInFor) else emptySet()
             // What the Android Auto tiles show. It's no focus: everything else keeps its pace.
             val onCar = viewers.values.flatten().toSet()
             // While a slower job runs, the live readings have only that to take turns with.
@@ -1184,6 +1191,12 @@ object ObdSession {
      */
     private fun publish(part: Map<String, Double?>, t: Long, rateWindow: ArrayDeque<Long>): Int {
         val values = part.toMutableMap()
+        // The turbo's pressure is only used if it can be an absolute one.
+        if (CHARGE_HEX in values) {
+            val known = chargeCheck.relative
+            values[CHARGE_HEX] = chargeCheck.check(values[CHARGE_HEX], values["0C"] ?: _state.value.readings["0C"])
+            if (chargeCheck.relative && !known) appendLog("= This car's boost pressure reading isn't an absolute pressure, so it's left out")
+        }
         // Stand-in readings take the place of the dashboard reading they stand in for.
         standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
         // A reading the car didn't answer keeps its last value for a couple of tries (one missed
