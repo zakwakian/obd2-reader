@@ -461,11 +461,11 @@ class AtomicMeterView(
         // Its name and number.
         label.color = muted
         val title = title()
-        // A long name (THROTTLE BODY) closes its letter spacing up before it's cut short, and the
+        // A long name (THROTTLE BODY) closes its letter spacing up before it's made smaller, and the
         // meters beside it close up with it so the row's names match.
         val tight = siblings().any { it.needsTight() }
         label.letterSpacing = if (tight) 0.04f else 0.15f
-        canvas.drawText(fitText(label, title, w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
+        drawName(canvas, label, title, w - dp(12f), w / 2f, pad + faceH + dp(18f))
         val hot = v != null && warnAt != null && v >= warnAt
         valuePaint.color = if (unsupported) muted else if (hot) redText else number
         val text = when {
@@ -906,17 +906,18 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         // All four names share one size: the size the longest needs to fit (THROTTLE BODY steps
         // them down, to 12 at the least, before a name is cut short).
         val shown = slots.take(4)
+        mono.textSize = 12f
+        val names = shown.map { s -> (s.labelOverride ?: s.name).uppercase(Locale.getDefault()).let { if (mono.measureText(it) > 92f) shortName(it) else it } }
         mono.textSize = 15f
-        val longest = shown.maxOfOrNull { mono.measureText((it.labelOverride ?: it.name).uppercase(Locale.getDefault())) } ?: 0f
+        val longest = names.maxOfOrNull { mono.measureText(it) } ?: 0f
         val nameSize = if (longest > 92f) maxOf(12f, floor(15f * 92f / longest * 2f) / 2f) else 15f
-        for (s in shown) {
+        for ((i, s) in shown.withIndex()) {
             val m = s.marks
             val hot2 = s.hot() && !m.over
             val c = if (hot2) red else m.ink(ink)
             plate(canvas, m, left - 6f, y, right + 6f, y + if (m.rangeLine) 24f + ROW_LINE - 2f else 22f)
-            val name = (s.labelOverride ?: s.name).uppercase(Locale.getDefault())
             mono.textSize = nameSize; mono.textAlign = Paint.Align.LEFT; mono.color = c; if (m.level <= 0f) glow(mono, c)
-            canvas.drawText(fitText(mono, name, 92f), left, y + 16f, mono)
+            canvas.drawText(fitText(mono, names[i], 92f), left, y + 16f, mono)
             mono.textSize = 15f
             mono.textAlign = Paint.Align.RIGHT
             val value = s.text() + if (s.unsupported) "" else " " + s.unit

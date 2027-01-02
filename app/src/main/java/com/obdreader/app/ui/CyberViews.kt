@@ -312,11 +312,7 @@ class CyberChipView(
         label.color = magenta
         label.textSize = dp(9.5f)
         val title = labelOverride?.uppercase(Locale.US)?.takeIf { label.measureText(it) <= w - pad * 2 } ?: name.uppercase(Locale.US)
-        // A long name ("Throttle body") goes smaller rather than over the chip's edge.
-        label.textSize = dp(9.5f)
-        val wide = label.measureText(title)
-        if (wide > w - pad * 2) label.textSize *= maxOf((w - pad * 2) / wide, 0.7f)
-        canvas.drawText(fitText(label, title, w - pad * 2), pad, dp(20f), label)
+        drawName(canvas, label, title, w - pad * 2, pad, dp(20f))
         number.color = if (hot) red else fg
         val text = if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
         canvas.drawText(text, pad, dp(46f), number)

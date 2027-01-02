@@ -444,9 +444,9 @@
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
-                        <Button android:id="@+id/window10" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/window_10" />
-                        <Button android:id="@+id/window30" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/window_30" />
-                        <Button android:id="@+id/window60" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/window_60" />
+                        <Button android:id="@+id/window10" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="76dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/window_10" />
+                        <Button android:id="@+id/window30" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="76dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/window_30" />
+                        <Button android:id="@+id/window60" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="76dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/window_60" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <com.google.android.material.button.MaterialButton

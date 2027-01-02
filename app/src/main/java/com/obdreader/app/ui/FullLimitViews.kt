@@ -186,6 +186,9 @@ internal class StepRow(context: Context, private val name: String) : LinearLayou
         addView(raise, LayoutParams(px(48f), px(48f)))
     }
 
+    /** Makes the number's box wide enough for any of [texts], so the boxes of two rows line up. */
+    fun makeRoom(texts: List<String>) { number.minWidth = maxOf(px(96f), Math.ceil(texts.maxOf { number.paint.measureText(it) }.toDouble()).toInt() + px(16f)) }
+
     fun show(text: String) {
         if (number.text.toString() == text) return
         number.text = text

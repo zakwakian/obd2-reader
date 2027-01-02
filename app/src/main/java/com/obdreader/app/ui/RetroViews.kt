@@ -274,7 +274,7 @@ class RetroChipView(
         stroke.color = outline; stroke.strokeWidth = dp(1f); canvas.drawRoundRect(rect, dp(6f), dp(6f), stroke)
         val pad = dp(10f)
         label.color = muted
-        canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad), pad, dp(18f), label)
+        drawName(canvas, label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad, pad, dp(18f))
         val v = value?.let { smooth.shown }
         val hot = v != null && warnAt != null && v >= warnAt
         val c = if (hot) red else glow

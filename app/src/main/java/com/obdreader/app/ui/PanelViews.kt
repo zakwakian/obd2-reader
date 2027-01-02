@@ -20,12 +20,40 @@ import kotlin.math.roundToInt
 private fun View.dp(v: Float) = v * resources.displayMetrics.density
 
 /** Formats a reading, or a dash when there isn't one. */
-/** [s] shortened with "…" so it fits in [avail] pixels. */
+/** [s] in its short form, or shortened with "…", so it fits in [avail] pixels. */
 internal fun fitText(paint: Paint, s: String, avail: Float): String {
     if (avail <= 0f || paint.measureText(s) <= avail) return s
-    var t = s
+    var t = shortName(s)
+    if (paint.measureText(t) <= avail) return t
     while (t.length > 1 && paint.measureText(t.trimEnd() + "…") > avail) t = t.dropLast(1)
     return t.trimEnd() + "…"
+}
+
+/** The one long name with a shorter way to write it, for where it doesn't fit: "ACCEL. PEDAL". */
+internal fun shortName(s: String): String = when {
+    s.equals("Accelerator pedal", ignoreCase = true) -> if (s == s.uppercase(Locale.getDefault())) "ACCEL. PEDAL" else "Accel. pedal"
+    else -> s
+}
+
+/**
+ * Draws a readout's name [s] so that it fits in [avail] pixels: its letter spacing closes up first, then
+ * it's written smaller (to 80%), then in its short form, and only then is it cut with "…". [paint]'s size
+ * and spacing are the same again after. A little room is left over: text drawn at exactly the width can measure wider.
+ */
+internal fun drawName(canvas: Canvas, paint: Paint, s: String, avail: Float, x: Float, y: Float) {
+    if (avail <= 0f || paint.measureText(s) <= avail) { canvas.drawText(s, x, y, paint); return }
+    val size = paint.textSize; val spacing = paint.letterSpacing
+    val room = avail * 0.98f
+    val loose = paint.measureText(s)
+    paint.letterSpacing = minOf(spacing, 0.04f)
+    val tight = paint.measureText(s)
+    // Only as close as it has to be, so it looks like the names beside it.
+    if (tight <= room) paint.letterSpacing += (spacing - paint.letterSpacing) * (room - tight) / (loose - tight)
+    else paint.textSize = size * maxOf(room / tight, 0.8f)
+    val short = shortName(s)
+    if (paint.measureText(s) <= avail || short == s) canvas.drawText(fitText(paint, s, avail), x, y, paint)
+    else { paint.textSize = size; paint.letterSpacing = spacing; drawName(canvas, paint, short, avail, x, y) }
+    paint.textSize = size; paint.letterSpacing = spacing
 }
 
 /** Whether a scale from [min] to [max] needs a decimal at its ends: in bar, where 1.5 would else be written 2. */

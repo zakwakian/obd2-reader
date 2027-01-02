@@ -94,6 +94,7 @@ jobs:
           tap_tab Dashboard; sleep 2; scroll_top; connect_demo; sleep 8
           # The turbo sensor's name on Graphs, the limit sheet and the Limits list.
           tap_tab Graphs; sleep 12; shot "6m-graphs-$API"
+          [ "$API" = 33 ] && { adb shell settings put system font_scale 1.3; sleep 8; shot "6m-graphs-large-$API"; adb shell settings put system font_scale 1.15; sleep 5; }
           fresh BOOST,0B,VOLT "$DIESEL" false
           open_style && sleep 1 && list_pick "Asphalt"; sleep 4; scroll_top
           full_tap dashReading; sleep 3; shot "6m-limit-sheet-boost-$API"; tap_scrolled "Boost gauge"; sleep 2; shot "6m-boost-gauge-from-limit-$API"

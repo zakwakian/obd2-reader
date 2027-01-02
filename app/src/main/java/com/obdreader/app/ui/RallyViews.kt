@@ -236,7 +236,7 @@ class RallyBlockView(
         }
         val textColour = if (style == Style.ORANGE) onOrange else if (hot) red else ink
         label.color = if (style == Style.CELL) muted else if (style == Style.ORANGE && marks.level > 0f) onOrange else ink
-        canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad), pad, pad + dp(10f), label)
+        drawName(canvas, label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad, pad, pad + dp(10f))
         val v = value?.let { smooth.shown.toDouble() }
         val t = if (unsupported) "N/A" else v?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
         number.color = textColour

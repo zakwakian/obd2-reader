@@ -63,6 +63,8 @@ internal fun MainActivity.showBoostScale(onSave: () -> Unit = {}) {
         }
         row(from, R.string.boost_scale_start, { ends.start }, { BoostScale.startRange(ends.end) }) { ends = ends.copy(start = it) }
         row(to, R.string.boost_scale_end, { ends.end }, { BoostScale.endRange(ends.start) }) { ends = ends.copy(end = it) }
+        // Both boxes as wide as the longest number either can hold, so the buttons line up and stay put.
+        listOf(from, to).forEach { it.makeRoom(listOf(unit(BoostScale.most.start), unit(BoostScale.most.endInclusive))) }
         show()
         sheetButtons(body, getString(R.string.save) to {
             sheet.dismiss()
