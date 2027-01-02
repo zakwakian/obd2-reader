@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.obdreader.app.obd.Boost
+import com.obdreader.app.obd.BoostScale
 import com.obdreader.app.obd.CarReadings
 import com.obdreader.app.obd.DemoTransport
 import com.obdreader.app.obd.FullLimits
@@ -58,12 +59,13 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
     private var tilesFor: String? = null
     private var tiles: List<Tile> = emptyList()
 
-    /** The tiles, rebuilt when the chosen readings change (new titles count as a new template, so only then). */
+    /** The tiles, rebuilt when the chosen readings (new titles count as a new template, so only then), the units or the boost gauge's ends change. */
     private fun currentTiles(): List<Tile> {
         val saved = AppPrefs.of(carContext).getString(AppPrefs.CAR_READINGS, null).orEmpty()
-        if (saved != tilesFor || tiles.isEmpty()) {
+        val now = "$saved|${Units.mph}|${Units.fahrenheit}|${Units.pressure}|${BoostScale.now}"
+        if (now != tilesFor || tiles.isEmpty()) {
             tiles = buildTiles(carContext, CarReadings.decode(saved))
-            tilesFor = saved
+            tilesFor = now
             carTiles.reset()
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) ObdSession.watching(watcher, true, tileKeys())
         }
@@ -317,7 +319,7 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
             }
             fun tile(k: String): Tile = when (k) {
                 ObdSession.VOLTAGE_KEY -> Tile(k, "Battery", "V", 1, 11f, 15f, null)
-                Boost.KEY -> Tile(k, Boost.LABEL, Units.unit(k, "kPa"), Units.decimals(k, 0), u(k, Boost.MIN), u(k, Boost.MAX), null)
+                Boost.KEY -> Tile(k, Boost.LABEL, Units.unit(k, "kPa"), Units.decimals(k, 0), u(k, BoostScale.now.start), u(k, BoostScale.now.end), null)
                 in MakerLive.KEYS -> MakerLive.byKey(k)!!.let { Tile(k, CarReadings.title(k), Units.unit(k, it.unit), Units.decimals(k, it.decimals), u(k, it.min), u(k, it.max), null) }
                 else -> pidTile(k.toInt(16), CarReadings.title(k)).let {
                     // The odometer in thousands, as in the Dashboard's readouts, so six figures fit.

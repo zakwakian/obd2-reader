@@ -67,6 +67,7 @@ object SettingsSearch {
         "appIconRow" to Row("color logo launcher"),
         "compassRow" to Row("heading direction north"),
         "limitsRow" to Row("maximum minimum highest lowest flash red above"),
+        "boostRow" to Row("turbo scale range gauge minimum maximum vacuum diesel petrol gasoline"),
         "slotsRow" to Row("tiles gauges sensors change"),
         "fullLayoutRow" to Row("landscape sideways horizontal", FullDash.Layout.values().map { Choice(it.title) }),
         "pipRow" to Row("floating window overlay pip"),

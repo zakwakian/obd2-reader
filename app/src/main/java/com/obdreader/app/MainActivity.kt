@@ -64,6 +64,7 @@ import com.obdreader.app.ui.CyberChipView
 import com.obdreader.app.ui.CyberHudView
 import com.obdreader.app.ui.DashLayout
 import com.obdreader.app.ui.DecalView
+import com.obdreader.app.ui.FitTextView
 import com.obdreader.app.ui.MilBannerView
 import com.obdreader.app.ui.RoundelView
 import com.obdreader.app.ui.ShiftLightsView
@@ -177,6 +178,7 @@ open class MainActivity : AppCompatActivity() {
     /** A limit set on the car's screen shows here straight away. */
     private val limitsChanged = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == null || key == com.obdreader.app.obd.FullLimits.PREF) applyLimits() }
     internal val teleLabels = mutableMapOf<String, String>()
+    internal val teleViews = mutableMapOf<String, FitTextView>()
     internal val glassUnits = mutableMapOf<String, TextView>()
     internal var lastStandIns: Map<String, String> = emptyMap()
     internal var lastSupported: Set<Int>? = null
@@ -197,7 +199,7 @@ open class MainActivity : AppCompatActivity() {
     internal fun readout(key: String): Readout =
         (Pids.byHex(key)?.let { Readout(it.hex, it.label, it.unit, it.decimals, it.min, it.max, it.warnAbove) }
             ?: com.obdreader.app.obd.MakerLive.byKey(key)?.let { Readout(it.key, it.label, it.unit, it.decimals, it.min, it.max, null) }
-            ?: if (key == Boost.KEY) Readout(Boost.KEY, Boost.LABEL, "kPa", 0, Boost.MIN, Boost.MAX, null)
+            ?: if (key == Boost.KEY) Readout(Boost.KEY, Boost.LABEL, "kPa", 0, com.obdreader.app.obd.BoostScale.now.start, com.obdreader.app.obd.BoostScale.now.end, null)
             else if (key == GForce.FORWARD_KEY) Readout(key, getString(R.string.g_forward), "g", 2, -1.0, 1.0, null)
             else if (key == GForce.SIDE_KEY) Readout(key, getString(R.string.g_side), "g", 2, -1.0, 1.0, null)
             else Readout(VOLTAGE_KEY, "Battery", "V", 1, 11.0, 15.0, null)).inUnits().inThousands()
@@ -948,6 +950,14 @@ open class MainActivity : AppCompatActivity() {
                 com.obdreader.app.obd.DemoTestHooks.noFuelLevel = intent.getBooleanExtra("demo_no_fuel", false)
                 intent.removeExtra("demo_no_fuel")
             }
+            if (intent?.hasExtra("demo_turbo_diesel") == true) {
+                com.obdreader.app.obd.DemoTestHooks.turboDiesel = intent.getBooleanExtra("demo_turbo_diesel", false)
+                intent.removeExtra("demo_turbo_diesel")
+            }
+            if (intent?.hasExtra("demo_no_throttle") == true) {
+                com.obdreader.app.obd.DemoTestHooks.noThrottle = intent.getBooleanExtra("demo_no_throttle", false)
+                intent.removeExtra("demo_no_throttle")
+            }
             // How the demo car answers a code read ("failed", "light_off", "two_modules"; anything else: as usual).
             intent?.getStringExtra("demo_codes")?.let {
                 com.obdreader.app.obd.DemoTestHooks.codes = it; intent.removeExtra("demo_codes")
@@ -1142,9 +1152,10 @@ open class MainActivity : AppCompatActivity() {
             }
             lastReadings = s.readings
         }
+        val renamed = s.relabels != lastRelabels
         // Graphs: names, notes (fuel system status under fuel trims) and N/A for this car.
-        if (s.supported != lastSupported || s.relabels != lastRelabels || s.unsupported != lastGraphUnsupported || s.readings["03"] != lastFuelStatus || s.isConnected != lastGraphConnected) {
-            if ((s.supported != lastSupported || s.relabels != lastRelabels) && ::graphCount.isInitialized) showGraphChips()
+        if (s.supported != lastSupported || s.relabels != lastRelabels || s.standIns != lastStandIns || s.unsupported != lastGraphUnsupported || s.readings["03"] != lastFuelStatus || s.isConnected != lastGraphConnected) {
+            if ((s.supported != lastSupported || s.relabels != lastRelabels || s.standIns != lastStandIns) && ::graphCount.isInitialized) showGraphChips()
             refreshGraphNotes(s)
             lastSupported = s.supported; lastRelabels = s.relabels; lastGraphUnsupported = s.unsupported
             lastFuelStatus = s.readings["03"]; lastGraphConnected = s.isConnected
@@ -1155,9 +1166,8 @@ open class MainActivity : AppCompatActivity() {
             lastCleared = s.cleared
         }
         // A stand-in reading is labelled for what it really is.
-        if (s.standIns != lastStandIns) {
-            tiles.forEach { (k, t) -> if (k != VOLTAGE_KEY && k !in GForce.KEYS) t.labelOverride = s.standIns[k] }
-            decals.forEach { (k, d) -> if (k != VOLTAGE_KEY) d.labelOverride = s.standIns[k] }
+        if (s.standIns != lastStandIns || renamed) {
+            showNames(s)
             lastStandIns = s.standIns
         }
         // Battery: whether it looks like it's charging, estimated from voltage and engine speed.

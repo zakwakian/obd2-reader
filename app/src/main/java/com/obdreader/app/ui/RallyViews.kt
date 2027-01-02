@@ -135,12 +135,15 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
  */
 class RallyBlockView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val warnAt: Double?,
     private val style: Style,
 ) : View(context), LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
     enum class Style { OUTLINE, ORANGE, CELL }
 
@@ -233,7 +236,7 @@ class RallyBlockView(
         }
         val textColour = if (style == Style.ORANGE) onOrange else if (hot) red else ink
         label.color = if (style == Style.CELL) muted else if (style == Style.ORANGE && marks.level > 0f) onOrange else ink
-        canvas.drawText(fitText(label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad), pad, pad + dp(10f), label)
+        drawName(canvas, label, (labelOverride ?: name).uppercase(Locale.getDefault()), w - 2 * pad, pad, pad + dp(10f))
         val v = value?.let { smooth.shown.toDouble() }
         val t = if (unsupported) "N/A" else v?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
         number.color = textColour

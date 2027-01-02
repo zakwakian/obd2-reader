@@ -136,6 +136,7 @@ object BackupFile {
         // The full screen dashboard: its layout, its compass, the limits, and the readings of each layout.
         FullDash.PREF_LAYOUT to text(10) { FullDash.layout(it).id == it }, FullDash.PREF_COMPASS to bool(),
         FullLimits.PREF to Rule(Type.TEXT, 4000) { v -> FullLimits.encode(FullLimits.decode(v as String)).ifEmpty { null } },
+        BoostScale.PREF to text(60) { BoostScale.decode(it) != null },
         "graph_tab" to name(), "score_style" to name(), "perf_mode" to name(),
         // Custom readings: each one must still pass the same checks as when it's typed in (read-only requests only).
         "custom_readings" to history(64 * 1024) { CustomReading.encodeAll(CustomReading.decodeAll(it).take(100)) },

@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.obdreader.app.R
-import com.obdreader.app.obd.FullLimits
+import com.obdreader.app.obd.LimitScale
 import com.obdreader.app.obd.NumberPad
 
 private fun View.dp(v: Float) = v * resources.displayMetrics.density
@@ -36,11 +36,13 @@ internal class FullLimit(
     val suggested: () -> Double,
     /** "Now 91, Min 24, Max 98 °C", as it is at the moment. */
     val facts: () -> String,
+    /** For the number pad when it's another number than a limit: what it's called, and what it can be. */
+    val title: String? = null,
+    within: ClosedFloatingPointRange<Double>? = null,
 ) {
-    private val min = reading.min.toDouble()
-    private val max = reading.max.toDouble()
-    val range = FullLimits.range(min, max, reading.unit, reading.decimals)
-    val step = FullLimits.step(min, max, reading.decimals)
+    private val scale = LimitScale(reading.key, reading.min.toDouble(), reading.max.toDouble(), reading.unit, reading.decimals)
+    val range = within ?: scale.range
+    fun moved(from: Double, up: Boolean) = scale.move(from, up)
     fun text(v: Double) = reading.text(v.toFloat())
     fun withUnit(v: Double) = "${text(v)} ${reading.unit}".trimEnd()
 }
@@ -141,7 +143,7 @@ internal class FullLimitBox(context: Context) : LinearLayout(context) {
 
     private fun move(up: Boolean) {
         val l = limit ?: return
-        set(FullLimits.move(l.value ?: return, up, l.step, l.range, l.reading.decimals))
+        set(l.moved(l.value ?: return, up))
     }
 
     private fun set(v: Double?) {
@@ -163,6 +165,35 @@ internal class FullLimitBox(context: Context) : LinearLayout(context) {
     }
 
     fun updateFacts() { limit?.facts?.invoke()?.let { if (facts.text.toString() != it) facts.text = it } }
+}
+
+/** A number with its name, between − and +. Tapping the number asks for the pad. */
+internal class StepRow(context: Context, private val name: String) : LinearLayout(context) {
+    var onMove: (Boolean) -> Unit = {}
+    var onType: () -> Unit = {}
+
+    private val parts = LimitParts(context)
+    val number = parts.button("", 18f, null, parts.shape(null, parts.line)) { onType() }
+    val raise = parts.button("+", 24f, context.getString(R.string.step_raise, name), parts.shape(parts.quiet)) { onMove(true) }
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(parts.words(15f, 600).apply { text = name; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }, LayoutParams(0, WRAP, 1f))
+        addView(parts.button("\u2212", 24f, context.getString(R.string.step_lower, name), parts.shape(parts.quiet)) { onMove(false) }, LayoutParams(px(48f), px(48f)).apply { marginStart = px(8f) })
+        number.minWidth = px(96f); number.setPadding(px(8f), 0, px(8f), 0)
+        number.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        addView(number, LayoutParams(WRAP, px(48f)).apply { marginStart = px(8f); marginEnd = px(8f) })
+        addView(raise, LayoutParams(px(48f), px(48f)))
+    }
+
+    /** Makes the number's box wide enough for any of [texts], so the boxes of two rows line up. */
+    fun makeRoom(texts: List<String>) { number.minWidth = maxOf(px(96f), Math.ceil(texts.maxOf { number.paint.measureText(it) }.toDouble()).toInt() + px(16f)) }
+
+    fun show(text: String) {
+        if (number.text.toString() == text) return
+        number.text = text
+        number.contentDescription = context.getString(R.string.step_number, name, text)
+    }
 }
 
 /** The number pad: the limit as it's typed, the keys, and No limit or Save. */
@@ -214,7 +245,7 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
         place(((parent as? View)?.height ?: 0) in 1 until px(ROOM))
         val p = NumberPad(l.value?.let { l.text(it) }.orEmpty(), l.reading.decimals, l.range.start < 0)
         pad = p
-        title.text = context.getString(R.string.full_limit_title, l.reading.label)
+        title.text = l.title ?: context.getString(R.string.full_limit_title, l.reading.label)
         unit.text = l.reading.unit
         keys.removeAllViews()
         fun row(vararg views: Pair<View, Float>) {
@@ -234,7 +265,8 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
         row(*last.toTypedArray())
         (save.parent as? LinearLayout)?.removeView(save)
         save.id = R.id.fullPadSave
-        row(parts.button(context.getString(R.string.full_limit_none), 15f, null, parts.shape(null, context.themeColor(R.attr.obdOutline), 1f)) { onSave(null) }.apply { id = R.id.fullPadNone } to 1f, save to 2f)
+        if (l.title != null) row(save to 1f)
+        else row(parts.button(context.getString(R.string.full_limit_none), 15f, null, parts.shape(null, context.themeColor(R.attr.obdOutline), 1f)) { onSave(null) }.apply { id = R.id.fullPadNone } to 1f, save to 2f)
         refresh()
         if (Build.VERSION.SDK_INT >= 28) accessibilityPaneTitle = title.text
     }
@@ -255,7 +287,7 @@ internal class FullLimitPad(context: Context) : LinearLayout(context) {
     fun updateFacts() {
         val l = limit ?: return
         val outside = pad?.value?.let { !fits(it) } == true
-        val s = if (outside) context.getString(R.string.full_limit_range, l.text(l.range.start), l.withUnit(l.range.endInclusive)) else l.facts()
+        val s = if (outside) context.getString(R.string.full_limit_range, l.text(l.range.start), l.withUnit(l.range.endInclusive)).replace(" -", " \u2212") else l.facts()
         if (facts.text.toString() != s) facts.text = s
     }
 

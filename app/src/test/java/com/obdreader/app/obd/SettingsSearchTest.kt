@@ -28,7 +28,7 @@ class SettingsSearchTest {
         "clearedRow" to ("cleared_title" to "cleared_help"), "customRow" to ("custom_title" to "custom_help"), "enhancedRow" to ("enhanced_title" to "enhanced_help"),
         "evRow" to ("ev_title" to "ev_help"), "readinessRow" to ("readiness_title" to "readiness_help"), "scanRow" to ("scan" to "scan_help"), "testsRow" to ("tests_title" to "tests_help"),
         "autoRow" to ("car_readings" to null), "appIconRow" to ("app_icon" to null), "compassRow" to ("compass_strip" to "compass_strip_help"), "slotsRow" to ("slots" to "slots_help"),
-        "limitsRow" to ("limits" to "limits_help"), "fullLayoutRow" to ("full_layout" to "full_layout_help"), "pipRow" to ("pip" to "pip_help"), "unitsRow" to ("units" to null), "widgetRow" to ("widget_readings" to null),
+        "limitsRow" to ("limits" to "limits_help"), "boostRow" to ("boost_scale" to "boost_scale_help"), "fullLayoutRow" to ("full_layout" to "full_layout_help"), "pipRow" to ("pip" to "pip_help"), "unitsRow" to ("units" to null), "widgetRow" to ("widget_readings" to null),
         "backupRow" to ("backup_title" to "backup_help"), "updatesRow" to ("updates" to "updates_sub"), "helpRow" to ("help" to "help_row_sub"),
         "reportRow" to ("report_problem" to "report_problem_sub"), "ideaRow" to ("suggest_idea" to "suggest_idea_sub"),
     )
@@ -53,7 +53,7 @@ class SettingsSearchTest {
 
     @Test fun everyRowInDiagnosticsIsKnown() {
         assertEquals(SettingsSearch.ROWS.keys, entries.filter { it.parent == null }.map { it.id }.toSet() - SettingsSearch.PAGE.keys)
-        assertEquals(33, SettingsSearch.ROWS.size)
+        assertEquals(34, SettingsSearch.ROWS.size)
         assertTrue(SettingsSearch.QUICK.all { it in SettingsSearch.ROWS })
         // Everything on the page itself is still in the layout, under the same names.
         val layout = file("src/main/res/layout/activity_main.xml")

@@ -29,6 +29,8 @@ data class FullReading(
     val short: String = label,
     /** What to write where [short] doesn't fit, or null to cut it short. */
     val tight: String? = null,
+    /** Numbers it may have to show past the ends of its scale. */
+    val beyond: List<Float> = emptyList(),
 ) {
     fun text(v: Float): String = String.format(Locale.US, "%.${decimals}f", v)
         .let { if (it.startsWith("-") && it.none { c -> c in '1'..'9' }) it.drop(1) else it } // no "-0"
@@ -36,9 +38,9 @@ data class FullReading(
     /** As the tiles write it: five figures and up in thousands ("98.4k", "160k"), such as fuel rail pressure in kPa. */
     fun brief(v: Float): String = if (abs(v) < 10_000f) text(v) else if (abs(v) < 99_950f) String.format(Locale.US, "%.1fk", v / 1000f) else "${(v / 1000f).roundToInt()}k"
     /** The longest number its scale needs, so the number's size doesn't change as it moves. */
-    val widest: String get() = (listOf(min, max).map { brief(it) } + if (max >= 10_000f) listOf("99.9k") else emptyList()).maxByOrNull { it.length }!!
+    val widest: String get() = ((listOf(min, max) + beyond).map { brief(it) } + if (max >= 10_000f) listOf("99.9k") else emptyList()).maxByOrNull { it.length }!!
     /** Digits for Retro digital's segments. */
-    val cells: Int get() = maxOf(text(max).count { it.isDigit() }, if (min < 0) text(min).count { it != '.' } else 2)
+    val cells: Int get() = (beyond + min + max).maxOf { v -> text(v).count { it != '.' } }.coerceAtLeast(2)
 }
 
 /** A part of the full screen dashboard, drawn in dp times [u] (more than 1 on a tablet's bigger screen). */
@@ -669,7 +671,7 @@ internal class FullTile(
         val ink = if (unsupported) skin.muted else if (hot) skin.hotInk else skin.s1
         val needle = if (unsupported || v == null) null else f
         val warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) }
-        val ends = skin.ends(reading.key, reading.min, reading.max)
+        val ends = skin.ends(reading.key, reading.min, reading.max, reading.unit)
         val pad = 6f
         fun line(x: Float, y: Float) {
             skin.text(canvas, s, x, y, number, ink, skin.mono)

@@ -123,13 +123,12 @@ class LimitScreen internal constructor(carContext: CarContext, private val tile:
 
     /** How [t]'s limit moves, in the units shown. */
     internal class Limits(private val t: DashboardScreen.Tile) {
-        private val min = t.min.toDouble(); private val max = t.max.toDouble()
-        private val step = FullLimits.step(min, max, t.decimals)
-        private val range = FullLimits.range(min, max, t.unit, t.decimals)
+        private val scale = com.obdreader.app.obd.LimitScale(t.key, t.min.toDouble(), t.max.toDouble(), t.unit, t.decimals)
+        private val step = scale.step
 
-        fun suggested(highest: Double?) = FullLimits.suggested(min, max, t.warnAt?.toDouble(), highest, step, t.decimals)
+        fun suggested(highest: Double?) = scale.suggested(t.warnAt?.toDouble(), highest)
         /** One step from [limit]; with none yet, the first tap turns it on. */
-        fun moved(limit: Double?, up: Boolean, highest: Double?) = if (limit == null) suggested(highest) else FullLimits.move(limit, up, step, range, t.decimals)
+        fun moved(limit: Double?, up: Boolean, highest: Double?) = if (limit == null) suggested(highest) else scale.move(limit, up)
 
         /** The small text under each tile. */
         fun words(limit: Double?, minMax: String?): List<String> {

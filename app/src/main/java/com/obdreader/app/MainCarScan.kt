@@ -117,7 +117,7 @@ internal fun MainActivity.showScan(scan: ObdSession.Scan) {
     val missing = Pids.dashboard.filter { it.number !in scan.supported }
     if (missing.isNotEmpty()) {
         heading("Not reported by your car")
-        missing.forEach { p -> line("${p.label}" + (CarCoverage.STAND_INS.firstOrNull { it.forHex == p.hex && it.pid.number in scan.supported }?.let { " (using ${it.note.substringBefore(",")})" } ?: "")) }
+        missing.forEach { p -> line("${p.label}" + (CarCoverage.STAND_INS.firstOrNull { it.forHex == p.hex && it.pid.number in scan.supported && ObdSession.state.value.standIns[p.hex] == it.pid.label }?.let { " (using ${it.note.substringBefore(",")})" } ?: "")) }
     }
     heading("Battery")
     batteryLines(scan).forEach { (t, found) -> line(t, secondary = !found) }
@@ -180,7 +180,7 @@ internal fun MainActivity.scanValueText(n: Int): String? {
     }
     // A stand-in arrives under the reading it stands in for.
     CarCoverage.STAND_INS.firstOrNull { it.pid.number == n }?.let { si ->
-        if (s.standIns[si.forHex] == null) return null
+        if (s.standIns[si.forHex] != si.pid.label) return null
         val v = s.readings[si.forHex] ?: return "–"
         return String.format(Locale.US, "%.${Units.decimals(si.forHex, si.pid.decimals)}f", Units.value(si.forHex, v)) + Units.unit(si.forHex, si.pid.unit).let { if (it.isEmpty()) "" else " $it" }
     }
@@ -228,10 +228,12 @@ internal fun MainActivity.unconfirmedLabel(label: String): CharSequence {
  * telemetry, three on the Digital cockpit and Cyberpunk. Picking one that's already used swaps them.
  */
 internal fun MainActivity.showSlotPicker(chosen: MutableList<String>) {
+    // Under the names the Dashboard gives them on this car.
+    fun name(key: String) = ObdSession.state.value.nameFor(key) ?: readout(key).label
     placesSheet(
         getString(R.string.slots), null, listOf("Readout 1", "Readout 2", "Readout 3 (Digital cockpit and Cyberpunk)"), chosen,
-        { val unconfirmed = makerUnconfirmed; readoutChoices.map { it.key to if (it.key in unconfirmed) unconfirmedLabel(it.label) else it.label } },
-        { readout(it).label },
+        { val unconfirmed = makerUnconfirmed; readoutChoices.map { it.key to if (it.key in unconfirmed) unconfirmedLabel(it.label) else name(it.key) } },
+        { name(it) },
         save = { keys ->
             if (keys != slots) {
                 prefs.edit().putString(PREF_SLOTS, keys.joinToString(",")).apply()

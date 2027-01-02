@@ -37,6 +37,8 @@ interface WastelandDash : LimitMain {
 
 /** A reading shown by a wasteland layout: a panel meter, or a line inside a Field unit's screen. */
 interface WastelandSlot : LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String
     /** Replaces the name (the battery's charging status, say). */
     var labelOverride: String?
     fun setValue(v: Double?)
@@ -323,13 +325,16 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
 /** An Atomic gauges reading: a cream panel meter with a red needle, its name and the number under it. */
 class AtomicMeterView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
 ) : View(context), WastelandSlot {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    override var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; siblings().forEach { it.invalidate() } } }
     override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private var unsupported = false
@@ -356,7 +361,7 @@ class AtomicMeterView(
     private val rect = RectF()
     /** The ends of the scale: E and F for fuel, else the reading's range. */
     private val ends = if (unit == "%" && name.contains("fuel", ignoreCase = true)) "E" to "F"
-        else end(min) to end(max)
+        else if (tenths(unit, min, max)) fmt(min.toDouble(), 1) to fmt(max.toDouble(), 1) else end(min) to end(max)
 
     /** One end of the scale; five figures and up in thousands ("200k"), clear of the needle's centre. */
     private fun end(v: Float) = if (kotlin.math.abs(v) >= 10_000f) String.format(Locale.US, "%.0fk", v / 1000) else String.format(Locale.US, "%.0f", v)
@@ -456,11 +461,11 @@ class AtomicMeterView(
         // Its name and number.
         label.color = muted
         val title = title()
-        // A long name (THROTTLE BODY) closes its letter spacing up before it's cut short, and the
+        // A long name (THROTTLE BODY) closes its letter spacing up before it's made smaller, and the
         // meters beside it close up with it so the row's names match.
         val tight = siblings().any { it.needsTight() }
         label.letterSpacing = if (tight) 0.04f else 0.15f
-        canvas.drawText(fitText(label, title, w - dp(12f)), w / 2f, pad + faceH + dp(18f), label)
+        drawName(canvas, label, title, w - dp(12f), w / 2f, pad + faceH + dp(18f))
         val hot = v != null && warnAt != null && v >= warnAt
         valuePaint.color = if (unsupported) muted else if (hot) redText else number
         val text = when {
@@ -533,8 +538,10 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
 
     /** A reading on the screen. */
     private inner class Slot(
-        val name: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
+        name: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
     ) : WastelandSlot {
+        override var name: String = name
+            set(v) { if (field != v) { field = v; describe(); invalidate() } }
         override val marks = LimitMarks(this@FieldScreenView, decimals) { describe(); invalidate() }
         var value: Float? = null
         var unsupported = false
@@ -899,17 +906,18 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
         // All four names share one size: the size the longest needs to fit (THROTTLE BODY steps
         // them down, to 12 at the least, before a name is cut short).
         val shown = slots.take(4)
+        mono.textSize = 12f
+        val names = shown.map { s -> (s.labelOverride ?: s.name).uppercase(Locale.getDefault()).let { if (mono.measureText(it) > 92f) shortName(it) else it } }
         mono.textSize = 15f
-        val longest = shown.maxOfOrNull { mono.measureText((it.labelOverride ?: it.name).uppercase(Locale.getDefault())) } ?: 0f
+        val longest = names.maxOfOrNull { mono.measureText(it) } ?: 0f
         val nameSize = if (longest > 92f) maxOf(12f, floor(15f * 92f / longest * 2f) / 2f) else 15f
-        for (s in shown) {
+        for ((i, s) in shown.withIndex()) {
             val m = s.marks
             val hot2 = s.hot() && !m.over
             val c = if (hot2) red else m.ink(ink)
             plate(canvas, m, left - 6f, y, right + 6f, y + if (m.rangeLine) 24f + ROW_LINE - 2f else 22f)
-            val name = (s.labelOverride ?: s.name).uppercase(Locale.getDefault())
             mono.textSize = nameSize; mono.textAlign = Paint.Align.LEFT; mono.color = c; if (m.level <= 0f) glow(mono, c)
-            canvas.drawText(fitText(mono, name, 92f), left, y + 16f, mono)
+            canvas.drawText(fitText(mono, names[i], 92f), left, y + 16f, mono)
             mono.textSize = 15f
             mono.textAlign = Paint.Align.RIGHT
             val value = s.text() + if (s.unsupported) "" else " " + s.unit

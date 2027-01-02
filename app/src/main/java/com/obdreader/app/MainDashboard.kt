@@ -4,6 +4,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -188,6 +189,7 @@ private fun MainActivity.buildTelemetry() {
         val gap = if (r.label.length > 8) "   " else "     "
         view.sample = "${r.label}${gap}888.8 ${r.unit}"
         teleLabels[key] = "${r.label}$gap"
+        teleViews[key] = view
         if (key == VOLTAGE_KEY) view.sample = "Battery · charging weakly 88.8 ${r.unit}"
         teleTexts[key] = SmoothText(view, "${r.label}$gap$blank ${r.unit}", settle = if (r.decimals > 0) 0.01f else 0.05f) {
             "${teleLabels[key].orEmpty()}${String.format(Locale.US, "%.${r.decimals}f", it)} ${r.unit}"
@@ -203,11 +205,12 @@ private fun MainActivity.buildTelemetry() {
         val lp = view.layoutParams
         row.removeView(view)
         val face = panelBackground()
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = face; val p = dp(12f).toInt(); setPadding(p, p, p, p) }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; background = face; val p = dp(12f).toInt(); setPadding(p, p, p, p) }
         view.setPadding(0, 0, 0, 0)
         box.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val range = rangeText().also { box.addView(it) }
-        row.addView(box, at, lp)
+        // As tall as each other, when a longer name is written smaller in one of them.
+        row.addView(box, at, lp.apply { height = ViewGroup.LayoutParams.MATCH_PARENT })
         limitPanels[key] = LimitPanel(box, face, themeColor(R.attr.obdSurface), listOf(view), readout(key).decimals, range)
     }
     findViewById<TextView>(R.id.teleLegend).text = SpannableStringBuilder().apply {
@@ -433,6 +436,38 @@ internal fun MainActivity.showCharging(state: ChargingStatus.State?) {
     if (k in teleLabels) {
         teleLabels[k] = ChargingStatus.label(state, roomy = false) + "   "
         ObdSession.state.value.readings[k]?.let { teleTexts[k]?.set(it.toFloat()) }
+    }
+}
+/**
+ * Every readout under the name its reading has on this car: what really stands in for it ("Turbo pressure"
+ * for manifold pressure, "Accelerator pedal" for throttle), or its usual one. The battery and g-force
+ * have names that follow their state instead.
+ */
+internal fun MainActivity.showNames(s: ObdSession.State) {
+    findViewById<TextView>(R.id.slotsSetting)?.text = slots.joinToString(", ") { s.nameFor(it) ?: readout(it).label }
+    for (k in tiles.keys + bigKeys) {
+        if (k == VOLTAGE_KEY || k == SPEED_KEY || k == RPM_KEY || k in GForce.KEYS) continue
+        val r = readout(k)
+        val name = s.nameFor(k) ?: r.label
+        tiles[k]?.label = name
+        decals[k]?.label = name
+        glassLabels[k]?.text = name
+        cyberChips[k]?.name = name
+        retroChips[k]?.name = name
+        rallyBlocks[k]?.name = name
+        hairlineRows[k]?.label = name
+        wasteSlots[k]?.name = name
+        val words = "$name${if (name.length > 8) "   " else "     "}"
+        if (k in teleLabels && teleLabels[k] != words) {
+            teleLabels[k] = words
+            teleViews[k]?.sample = "${words}888.8 ${r.unit}"
+            val v = Units.value(k, s.readings[k])?.let { if (Units.inThousands(k)) it / 1000 else it }
+            when {
+                v != null -> teleTexts[k]?.set(v.toFloat())
+                s.isConnected && (k in s.unsupported || k in s.readings) -> teleTexts[k]?.showText("${words}N/A")
+                else -> teleTexts[k]?.showText("$words${getString(R.string.dash)} ${r.unit}")
+            }
+        }
     }
 }
 /** No reading from the car for [key]: every place it's shown says N/A, never a stale or made-up number. */

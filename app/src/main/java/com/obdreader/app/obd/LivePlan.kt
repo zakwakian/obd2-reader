@@ -56,5 +56,15 @@ class LivePlan(private val pids: List<Pid>, private val extras: List<Pid>) {
     companion object {
         /** On a car that answers several readings at once, the others get a request every this many rounds. */
         const val OTHERS_EVERY = 3
+
+        /**
+         * The readings to ask the car for, for the ones on screen ([focused]): boost is worked out from
+         * manifold pressure, and a stand-in is asked for in place of the reading it stands in for
+         * ([standInFor]: by the one asked for). Otherwise those would wait their turn among the slower ones.
+         */
+        fun asked(focused: Set<String>, standInFor: Map<String, String>): Set<String> {
+            val needed = if (Boost.KEY in focused) focused + "0B" else focused
+            return needed + standInFor.filterValues { it in needed }.keys
+        }
     }
 }

@@ -91,12 +91,13 @@ object AppPrefs {
 
     fun batteryWatch(prefs: SharedPreferences): Boolean = prefs.getBoolean(BATTERY_WATCH, false)
 
-    /** Loads the chosen units (km/h or mph, °C or °F) for display. */
+    /** Loads the chosen units (km/h or mph, °C or °F) for display, and the chosen car's boost gauge. */
     fun applyUnits(prefs: SharedPreferences) {
         com.obdreader.app.obd.Units.mph = mph(prefs)
         com.obdreader.app.obd.Units.fahrenheit = fahrenheit(prefs)
         com.obdreader.app.obd.Units.pressure = pressure(prefs)
         com.obdreader.app.obd.Market.current = market(prefs)
+        com.obdreader.app.obd.BoostScale.now = com.obdreader.app.obd.BoostScale.decode(prefs.getString(com.obdreader.app.obd.BoostScale.PREF, null)) ?: com.obdreader.app.obd.BoostScale.STANDARD
     }
 
     /** The chosen units, or until one is chosen, what the phone's country uses. */
