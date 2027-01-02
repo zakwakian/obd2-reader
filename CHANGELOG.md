@@ -3,8 +3,10 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.9.1 (2 January 2027)
+- **Set the boost gauge's range.** Diagnostics → Display and readings → Boost gauge sets where the gauge starts and ends: 0 to 30 psi for a diesel turbo, −15 to 15 psi for a petrol one, or your own, set with − and + or by typing. You can also get there by tapping Boost on the Dashboard. It works on the Dashboard, full screen and in Android Auto, and each car keeps its own. Limits, and the lowest and highest, aren't changed by it.
 - **Boost works on many more turbo diesels.** Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.
 - **Smoother boost and pedal graphs.** Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.
+- **Fixed:** if you changed units while Android Auto was open, its tiles could keep the old unit beside the new number.
 
 ## 2.9 (1 January 2027)
 - **Limits on the normal Dashboard.** The red flash, and each reading's lowest and highest, are no longer only for full screen: they now work upright too, in every style. Tap a reading to see its lowest and highest and to set its limit, with − and + or by typing it. Speed and engine speed can have one as well: tap the dial. A short red line on a reading's bar shows where its limit is.

@@ -1329,6 +1329,8 @@ body:has(.phone.fs-on) .rotate-btn { visibility: hidden; }
 .sheet.dl-sheet { padding: 14px 20px 24px; } .dl-sheet .fs-pick { position: static; display: block; width: auto; background: none !important; box-shadow: none; }
 .dl-sheet .rows { padding: 0 !important; } .dl-sheet h2 { padding: 8px 0 12px; font-size: 22px; } .dl-sheet .lb { margin: 12px 0 0; } .dl-sheet .lp { padding: 0; height: 400px; }
 .dl-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .dl-nums div { background: var(--panel-2); border-radius: var(--r); padding: 10px 12px; } .dl-nums small { display: block; font: 500 12px var(--ui); color: var(--fg-2); } .dl-nums b { font: 700 24px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.bs-r { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .bs-r b { flex: 1; font: 600 15px var(--ui); } .bs-r .sq { width: 48px; height: 48px; flex: none; border-radius: max(var(--r), 6px); font: 500 24px/1 var(--ui); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.bs-r input { width: 64px; height: 48px; border: 1.5px solid color-mix(in srgb, var(--fg) 45%, transparent); border-radius: max(var(--r), 6px); background: none; color: var(--fg); font: 600 18px/1 var(--ui); text-align: center; } .bs-r small { color: var(--fg-2); font-size: 13px; }
 .dl-sheet .dl-note { font-size: 13px; line-height: 1.4; margin: 12px 0 0; }
 .dl-sheet .fs-pick button.dl-x { min-height: 48px; justify-content: center; border: 0; color: var(--accent); font-weight: 600; margin-top: 8px; }
 /* the car's screen */
@@ -1509,6 +1511,10 @@ mark.sr { background: none; color: var(--accent); font-weight: 700; }
         <button class="setting" id="limitsRow">
           <div class="r"><span>Limits</span><span id="limitsSetting"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
           <div class="h">Above its limit a reading flashes red. Each car keeps its own, and they work on the Dashboard, full screen and in Android Auto. Tap a reading on the Dashboard to set one.</div>
+        </button>
+        <button class="setting" id="boostRow">
+          <div class="r"><span>Boost gauge</span><span id="boostSetting"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
+          <div class="h">Where the gauge starts and ends, such as 0 to 30 psi for a diesel. Each car keeps its own.</div>
         </button>
         <button class="setting" id="fullLayoutRow">
           <div class="r"><span>Full screen layout</span><span id="fullLayoutSetting"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
@@ -1734,6 +1740,8 @@ function updateTells() {
 function ignition() { lightsOut(); sweepAt = reduced ? null : performance.now(); }
 
 /* Timing tower: the remaining readings */
+/* Where the boost gauge starts and ends, in kPa: the user's own, saved with the car (mirrors obd/BoostScale.kt) */
+var boostEnds = [-100, 150];
 const MFD_KEYS = [0x11, 0x04, 0x0F, 0x0B, 0x10, 0x0E, 0x46, 0x5C];
 const mfdDefs = MFD_KEYS.map(n => { const p = PIDS.find(x => x.n === n); return { key: hex2(n), ...p }; })
   .concat([{ key: "BOOST", label: "Boost", unit: "kPa", dec: 0, min: -100, max: 150, warn: null }, { key: "VOLT", label: "Battery", unit: "V", dec: 1, min: 11, max: 15, warn: 15 }]);
@@ -2097,6 +2105,9 @@ function recommend(make, y, model, engine) {
 let myCar = null;
 try { myCar = JSON.parse(localStorage.getItem("myCar") || "null"); } catch (e) {}
 const carLabel = c => [c.year, c.make === OTHER ? null : c.make, c.model, c.engine].filter(Boolean).join(" ");
+const boostPref = () => `boost_scale_${myCar ? carLabel(myCar) : "any"}`;
+const savedBoost = () => { try { const v = JSON.parse(localStorage.getItem(boostPref()) || "null"); if (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && v[1] - v[0] >= 25) return v; } catch (e) {} return [-100, 150]; };
+boostEnds = savedBoost();
 function applyRedline() {
   const r = myCar ? recommend(myCar.make, myCar.year, myCar.model, myCar.engine).redline : null;
   rpmGauge.max = dialMax(r); rpmGauge.warnAt = r || 6500; rpmGauge.build();
@@ -3749,7 +3760,7 @@ $("perfBtn").onclick = () => {
    show the readings you choose under Diagnostics → Dashboard readouts. */
 const SLOT_DEFAULT = ["05", "2F", "VOLT"];
 const slotInfo = k => {
-  const p = k === "VOLT" ? { label: "Battery", unit: "V", dec: 1, min: 11, max: 15 } : k === "BOOST" ? { label: "Boost", unit: "kPa", dec: 0, min: -100, max: 150 } : k === "SCVT" ? GEARBOX : PIDS.find(x => hex2(x.n) === k);
+  const p = k === "VOLT" ? { label: "Battery", unit: "V", dec: 1, min: 11, max: 15 } : k === "BOOST" ? { label: "Boost", unit: "kPa", dec: 0, min: boostEnds[0], max: boostEnds[1] } : k === "SCVT" ? GEARBOX : PIDS.find(x => hex2(x.n) === k);
   return { label: p.label, unit: uUnit(k, p.unit), dec: uDec(k, p.dec || 0), min: uVal(k, p.min), max: uVal(k, p.max), warn: uVal(k, p.warn ?? null) };
 };
 const slotLabel = k => slotInfo(k).label;
@@ -3949,7 +3960,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.9.1", "date": "2 January 2027", "text": "• Boost works on many more turbo diesels. Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.\n• Smoother boost and pedal graphs. Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen."};
+const CHANGES = {"version": "2.9.1", "date": "2 January 2027", "text": "• Set the boost gauge's range. Diagnostics → Display and readings → Boost gauge sets where the gauge starts and ends: 0 to 30 psi for a diesel turbo, −15 to 15 psi for a petrol one, or your own. You can also get there by tapping Boost on the Dashboard. It works on the Dashboard, full screen and in Android Auto, and each car keeps its own.\n• Boost works on many more turbo diesels. Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.\n• Smoother boost and pedal graphs. Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.\n• Fixed: if you changed units while Android Auto was open, its tiles could keep the old unit beside the new number."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {
@@ -4867,7 +4878,7 @@ window.WL = (() => {
   const choices = PIDS.filter(p => p.n !== 0x0C && p.n !== 0x0D).map(p => hex2(p.n)).concat("SCVT", "BOOST", "VOLT"), offer = () => choices.filter(k => k !== "SCVT" || hasGearbox());
   const info = k => k === "VOLT" ? { label: "Battery", title: "Battery", unit: "V", dec: 1, min: 11, max: 15, warn: null }
     : k === "SCVT" ? { ...GEARBOX, title: "Gearbox temp" }
-    : k === "BOOST" ? { label: "Boost", title: "Boost", unit: "kPa", dec: 0, min: -100, max: 150, warn: null }
+    : k === "BOOST" ? { label: "Boost", title: "Boost", unit: "kPa", dec: 0, min: boostEnds[0], max: boostEnds[1], warn: null }
     : (p => ({ label: p.label, title: SHORT[k] || p.label, unit: p.unit, dec: p.dec, min: p.min, max: p.max, warn: p.warn }))(PIDS.find(x => hex2(x.n) === k));
   let carKeys = DEF.slice();
   try { const v = JSON.parse(localStorage.getItem("carReadings") || "null"); if (Array.isArray(v) && v.length === 4 && new Set(v).size === 4 && v.every(k => offer().includes(k))) carKeys = v; } catch (e) {}
@@ -4967,7 +4978,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
   const GROUPS = [
     ["car", "Car and connection", ["carRow", "marketRow", "protocolRow", "reconnectRow", "fasterRow", "routeRow", "log"]],
     ["checks", "Deeper checks", ["scanRow", "readinessRow", "testsRow", "modulesRow", "enhancedRow", "customRow", "alertsRow"]],
-    ["display", "Display and readings", ["unitsRow", "slotsRow", "limitsRow", "fullLayoutRow", "widgetRow", "autoRow", "pipRow", "compassRow", "appIconRow"]],
+    ["display", "Display and readings", ["unitsRow", "slotsRow", "limitsRow", "boostRow", "fullLayoutRow", "widgetRow", "autoRow", "pipRow", "compassRow", "appIconRow"]],
     ["help", "Help and feedback", ["helpRow", "reportRow", "ideaRow", "updatesRow"]],
   ];
   const heading = [...list.parentElement.querySelectorAll(".h2")].find(h => h.textContent.trim() === "Connection");
@@ -6091,14 +6102,45 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     });
     const count = () => { const n = ["0D", "0C", ...offered()].filter((k, i, a) => a.indexOf(k) === i && LIM.limit(k) != null).length; q("limitsSetting").textContent = n ? `${n} set` : "None"; };
     q("limitsRow").onclick = () => list(); setInterval(count, 500); count();
+    /* Where the boost gauge starts and ends (mirrors MainBoostScale.kt) */
+    const BS = { kPa: [5, -100, 550, 30, [-100, 100], [0, 200]], psi: [1, -15, 80, 5, [-15, 15], [0, 30]], bar: [.1, -1, 5.5, .3, [-1, 1], [0, 2]] };
+    const bd = unitsP === "bar" ? 1 : 0, bt = v => (+v.toFixed(bd) || 0).toFixed(bd).replace("-", "\u2212"), bsay = e => `${bt(e[0])} to ${bt(e[1])} ${unitsP}`, bshown = e => e.map(v => +(Math.sign(v) * Math.round(Math.abs(uVal("BOOST", v)) * 10 ** bd) / 10 ** bd).toFixed(bd));
+    let boostCar = null;
+    function loadBoost() {
+      boostCar = boostPref(); boostEnds = savedBoost();
+      for (const t of [...mfdDefs, ...CAR_TILES]) if (t.key === "BOOST") { t.min = uVal("BOOST", boostEnds[0]); t.max = uVal("BOOST", boostEnds[1]); }
+      q("boostSetting").textContent = bsay(bshown(boostEnds));
+    }
+    loadBoost(); setInterval(() => { if (boostPref() !== boostCar) loadBoost(); }, 500);
+    function boostSheet() {
+      const [step, lowest, highest, gap, petrol, diesel] = BS[unitsP], std = bshown([-100, 150]), picks = [std, petrol, diesel], same = (a, b) => a[0] === b[0] && a[1] === b[1];
+      let e = bshown(boostEnds), own = false;
+      const names = [`Standard: ${bsay(std)}`, `Petrol turbo: ${bsay(petrol)}`, `Diesel turbo: ${bsay(diesel)}`, "Your own"];
+      const row = (i, n) => `<div class="bs-r"><b>${n}</b><button class="sq" data-s="${i}-" aria-label="${n}: lower">\u2212</button><input inputmode="decimal" data-i="${i}" aria-label="${n}, ${unitsP}"><small>${unitsP}</small><button class="sq" data-s="${i}+" aria-label="${n}: higher">+</button></div>`;
+      const sh = stackSheet(`<h2>Boost gauge</h2><p class="msg">Sets where the gauge starts and ends on the Dashboard, full screen and in Android Auto. It's saved with this car. Your limit, and the lowest and highest, stay as they are.</p>${names.map((n, i) => `<button class="radio" role="radio" data-p="${i}"><span class="c"></span><span class="n">${n}</span></button>`).join("")}${row(0, "Starts at")}${row(1, "Ends at")}<div class="btns"><button data-save>Save</button></div>`);
+      const clamp = (i, v) => +(i ? Math.max(e[0] + gap, Math.min(highest, v)) : Math.max(lowest, Math.min(e[1] - gap, v))).toFixed(bd);
+      const show = () => { const at = own ? -1 : picks.findIndex(p => same(p, e)); sh.el.querySelectorAll("[data-p]").forEach((b, i) => b.setAttribute("aria-checked", i === (at < 0 ? 3 : at))); sh.el.querySelectorAll("[data-i]").forEach((b, i) => { b.value = bt(e[i]); }); };
+      sh.el.addEventListener("click", ev => {
+        const p = ev.target.closest("[data-p]"), s = ev.target.closest("[data-s]");
+        if (p) { own = p.dataset.p === "3"; if (!own) e = picks[+p.dataset.p].slice(); show(); }
+        else if (s) { const i = +s.dataset.s[0], up = s.dataset.s[1] === "+", at = e[i] / step; own = false; e[i] = clamp(i, (up ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1) * step); show(); }
+        else if (ev.target.closest("[data-save]")) {
+          try { same(e, std) ? localStorage.removeItem(boostPref()) : localStorage.setItem(boostPref(), JSON.stringify(e.map(v => +(v / P_CONV[unitsP][0]).toFixed(3)))); } catch (x) {}
+          location.reload();
+        }
+      });
+      sh.el.addEventListener("change", ev => { const b = ev.target.closest("[data-i]"); if (!b) return; const v = parseFloat(b.value.replace("\u2212", "-")); if (isFinite(v)) { own = false; e[+b.dataset.i] = clamp(+b.dataset.i, v); } show(); });
+      show();
+    }
+    q("boostRow").onclick = boostSheet;
     /* Tap a reading: now, lowest and highest, and its limit */
     function open(k) {
-      const o = overlay(`<div class="fs-pick"><h2 class="xb">${info(k).label}</h2><div class="rows"><div class="dl-nums"><div><small>Now</small><b data-n="0"></b></div><div><small>Lowest</small><b data-n="1"></b></div><div><small>Highest</small><b data-n="2"></b></div></div><p class="dl-note">${shared}</p><button class="dl-x" data-x="1">Done</button></div></div>`, { sheet: true });
+      const o = overlay(`<div class="fs-pick"><h2 class="xb">${info(k).label}</h2><div class="rows"><div class="dl-nums"><div><small>Now</small><b data-n="0"></b></div><div><small>Lowest</small><b data-n="1"></b></div><div><small>Highest</small><b data-n="2"></b></div></div><p class="dl-note">${shared}</p>${k === "BOOST" ? `<button class="setting place" data-boost><span>Boost gauge</span><b>${bsay(bshown(boostEnds))}</b></button>` : ""}<button class="dl-x" data-x="1">Done</button></div></div>`, { sheet: true });
       o.querySelector(".sheet").classList.add("dl-sheet");
       const host = o.querySelector(".fs-pick"); LIM.host(host); LIM.editor(k); host.querySelector(".lb") && host.querySelector(".rows .dl-nums").after(host.querySelector(".lb"));
       const nums = () => { if (!host.isConnected) return clearInterval(t); const r = info(k), [a, z] = LIM.ends(k), v = value(k); host.querySelectorAll("[data-n]").forEach((b, i) => { const n = [v, a, z][i]; b.textContent = n == null ? "—" : LIM.brief(k, n); }); LIM.live(); };
       const t = setInterval(nums, 200); nums();
-      host.addEventListener("click", e => { if (e.target.closest("[data-x]")) return closeOverlay(); LIM.click(e); const lb = host.querySelector(":scope > .lb"); if (lb) host.querySelector(".rows .dl-nums").after(lb); tell(); });
+      host.addEventListener("click", e => { if (e.target.closest("[data-x]")) return closeOverlay(); if (e.target.closest("[data-boost]")) return boostSheet(); LIM.click(e); const lb = host.querySelector(":scope > .lb"); if (lb) host.querySelector(".rows .dl-nums").after(lb); tell(); });
       o.addEventListener("closed", () => LIM.host(null));
     }
     q("pageDash").addEventListener("click", e => { const el = e.target.closest(".dlr"); if (el && !e.target.closest("button")) open(el.dataset.k); });
@@ -6483,6 +6525,7 @@ if (location.hash === "#car") showView(true);
     ["compassRow", "heading direction north", []],
     ["slotsRow", "tiles gauges sensors change", READ.map(n => [n, RKW[n] || ""])],
     ["limitsRow", "maximum minimum highest lowest flash red above", []],
+    ["boostRow", "turbo scale range gauge minimum maximum vacuum diesel petrol gasoline", []],
     ["fullLayoutRow", "landscape sideways horizontal", [["Dial in the middle", ""], ["Wall of readings", ""], ["One big speed", ""], ["Round gauges", ""], ["Twin dials", ""]]],
     ["pipRow", "floating window overlay pip", []],
     ["unitsRow", "metric imperial", [["Speed and distance", "km/h mph miles kilometres kilometers", unit(0)], ["Temperature", "celsius fahrenheit °c °f degrees", unit(1)], ["Pressure (boost, manifold)", "psi kpa bar", unit(2)]]],

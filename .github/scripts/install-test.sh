@@ -467,7 +467,20 @@ dash_limits() {
   tap_exact "Coolant"; sleep 2; shot 2c6-limit-from-list; adb logcat -c; tap_id fullLimitSwitch
   full_log "limit: 05 none"; full_result "switched off from the list" $?
   for OK in 1 2 3; do alive && adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "On your screens\|fullLimitSwitch" || break; adb shell input keyevent KEYCODE_BACK; sleep 2; done
+  boost_gauge
   tap_tab Dashboard; sleep 2; scroll_top
+}
+# Where the boost gauge starts and ends: a diesel's turbo picked, one end changed with + and by typing, then back to the standard one.
+boost_gauge() {
+  diag_top; tap_scrolled "Boost gauge" && sleep 2; shot 2c7-boost-gauge
+  tap_exact "Diesel turbo: 0 to 30 psi"; adb logcat -c; tap_exact "Save"
+  full_log "boost gauge: 0 to 30 psi"; full_result "the boost gauge set for a diesel" $?
+  sleep 4; diag_top; tap_scrolled "Boost gauge"; sleep 2; tap_id boostEndRaise; shot 2c8-boost-gauge-own
+  tap_id boostEnd; sleep 1; tap_id fullPad1; tap_id fullPad5; shot 2c9-boost-gauge-pad; tap_id fullPadSave
+  adb logcat -c; tap_exact "Save"; full_log "boost gauge: 0 to 15 psi"; full_result "the boost gauge's end typed" $?
+  sleep 4; diag_top; tap_scrolled "Boost gauge"; sleep 2; tap_exact "Standard: −15 to 22 psi"
+  adb logcat -c; tap_exact "Save"; full_log "boost gauge: .*15 to 22 psi"; full_result "the standard boost gauge again" $?
+  sleep 4
 }
 # With the demo car running and the phone upright on the Dashboard: opens full screen from beside
 # Disconnect, its controls, choosing readings, leaving, and staying open when the screen is redrawn.
@@ -1024,7 +1037,7 @@ PY
   if [ $PASS = normal ] && case "$STYLE" in "Atomic gauges"|"Field unit"|"Field unit Mk II") true;; *) false;; esac \
      && adb shell run-as $PKG true 2>/dev/null; then
     disconnect_app
-    adb shell am start -n $PKG/.HomeActivity --ez demo_hot true --ez demo_no_fuel true --ez demo_turbo_diesel true > /dev/null 2>&1; sleep 2
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot true --ez demo_no_fuel true --ez demo_turbo_diesel true --ez demo_no_throttle true > /dev/null 2>&1; sleep 2
     adb logcat -c
     if connect_demo; then
       sleep 14; scroll_top; sleep 2; shot "5h-$SLUG-high-na"; log "high and N/A: shot on $STYLE"
@@ -1032,7 +1045,7 @@ PY
       else log "boost without PID 0B: FAILED (on $STYLE)"; FAIL=1; fi
     else log "high and N/A: FAILED (no Demo car on $STYLE)"; FAIL=1; fi
     disconnect_app
-    adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false --ez demo_turbo_diesel false > /dev/null 2>&1; sleep 2
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false --ez demo_turbo_diesel false --ez demo_no_throttle false > /dev/null 2>&1; sleep 2
     connect_demo; sleep 8
   fi
   # Auto-rotate off again first: on Android 10 it sometimes comes back on, and the turn is then ignored.

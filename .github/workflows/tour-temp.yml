@@ -52,33 +52,47 @@ jobs:
           s = 'API=$1\n' + open('.github/scripts/install-test.sh').read()
           head = s[:s.index('\ndash_limits\n')] + '\ndash_limits\n'
           open('quick.sh', 'w').write(head + """
-          # Boost and manifold pressure in two readouts and as the graphs, written into the app's settings (a debug build).
+          # The readouts and graphs, and the boost gauge's ends (kPa), written into the app's settings (a debug build).
           cat > slots.sh <<'SH'
           f=shared_prefs/obd_reader.xml
-          sed -i -e '/"full_limits"/d' -e '/"dash_slots"/d' -e '/"graph_channels"/d' -e 's#</map>#<string name="dash_slots">BOOST,0B,VOLT</string><string name="graph_channels">BOOST,0B</string></map>#' $f
+          sed -i -e '/"full_limits"/d' -e '/"dash_slots"/d' -e '/"graph_channels"/d' -e '/"boost_scale"/d' -e "s#</map>#<string name=\\"dash_slots\\">$1</string>\\n<string name=\\"graph_channels\\">BOOST,0B</string>\\n$2\\n</map>#" $f
           grep -c dash_slots $f
           SH
           adb push slots.sh /data/local/tmp/slots.sh > /dev/null; adb shell chmod 644 /data/local/tmp/slots.sh
-          disconnect_app; close_trip || true; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am force-stop $PKG; sleep 1
-          log "readouts written: $(adb shell run-as $PKG sh /data/local/tmp/slots.sh | tr -d '\\r')"
-          adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 5
-          adb shell am start -n $PKG/.HomeActivity --ez demo_turbo_diesel true > /dev/null 2>&1; sleep 2
-          case "$API" in
-            35) STYLES="Asphalt|Race telemetry|Digital cockpit|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit";;
-            33) adb shell wm density 480; adb shell settings put system font_scale 1.15; sleep 3
-                STYLES="Asphalt|Race telemetry|Digital cockpit|Cyberpunk|Retro digital|Rally stage|Hairline|Atomic gauges|Field unit";;
-          esac
-          while IFS= read -r STYLE <&3; do
-            SLUG=$(echo "$STYLE" | tr ' A-Z' '-a-z'); [ "$API" = 33 ] && SLUG="small-$SLUG"
+          fresh() {   # $1 readouts, $2 boost gauge setting, $3 throttle left out
+            disconnect_app; close_trip || true; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am force-stop $PKG; sleep 1
+            log "readouts written: $(adb shell "run-as $PKG sh /data/local/tmp/slots.sh $1 '$2'" | tr -d '\\r')"
+            adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 5
+            adb shell am start -n $PKG/.HomeActivity --ez demo_turbo_diesel true --ez demo_no_throttle $3 > /dev/null 2>&1; sleep 2
+          }
+          DIESEL='<string name="boost_scale">0.0:206.843</string>'
+          [ "$API" = 33 ] && { adb shell wm density 480; adb shell settings put system font_scale 1.15; sleep 3; }
+          one() {   # $1 style, $2 picture name
+            local SLUG=$2-$(echo "$1" | tr ' A-Z' '-a-z'); [ "$API" = 33 ] && SLUG="small-$SLUG"
             disconnect_app; close_trip || true
-            open_style && sleep 1 && list_pick "$STYLE" || log "style $STYLE: FAILED (not picked)"
+            open_style && sleep 1 && list_pick "$1" || log "style $1: FAILED (not picked)"
             adb logcat -c; sleep 4; connect_demo; scroll_top; sleep 12; shot "6l-$SLUG"
-            adb logcat -d -s OBD2Live:I | grep -q "using 70 for 0B" && log "boost on $STYLE: from the turbo's sensor" || log "boost on $STYLE: FAILED"
-            adb shell input swipe 540 1500 540 900 300; sleep 2; shot "6l-$SLUG-lower"; scroll_top
-            adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 7; shot "6l-$SLUG-side"
-            adb shell settings put system user_rotation 0; sleep 4
-          done 3< <(echo "$STYLES" | tr '|' '\\n')
-          tap_tab Graphs; sleep 12; shot "6m-graphs-$SLUG"; tap_tab Dashboard
+            adb logcat -d -s OBD2Live:I | grep -q "using 70 for 0B" && log "boost on $1: from the turbo's sensor" || log "boost on $1: FAILED"
+          }
+          fresh 0B,BOOST,VOLT "$DIESEL" false
+          for STYLE in "Asphalt" "Race telemetry" "Digital cockpit" "Cyberpunk" "Retro digital" "Rally stage" "Hairline" "Atomic gauges" "Field unit"; do one "$STYLE" turbo; done < /dev/null
+          adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 7; full_open; sleep 6; shot "6l-full-$API"; full_close
+          adb shell settings put system user_rotation 0; sleep 4
+          fresh 11,BOOST,0B "$DIESEL" true
+          for STYLE in "Race telemetry" "Digital cockpit" "Cyberpunk" "Field unit Mk II" "Retro digital"; do one "$STYLE" pedal; done < /dev/null
+          # The turbo sensor's name on Graphs, the limit sheet and the Limits list.
+          tap_tab Graphs; sleep 12; shot "6m-graphs-$API"
+          fresh BOOST,0B,VOLT "$DIESEL" false
+          open_style && sleep 1 && list_pick "Asphalt"; sleep 4; scroll_top
+          full_tap dashReading; sleep 3; shot "6m-limit-sheet-boost-$API"; tap_scrolled "Boost gauge"; sleep 2; shot "6m-boost-gauge-from-limit-$API"
+          adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+          connect_demo; sleep 8
+          diag_top; tap_scrolled "Limits"; sleep 3; shot "6m-limits-list-$API"
+          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/ui-limits.xml" 2>/dev/null
+          grep -q 'text="Turbo pressure"' "$OUT/ui-limits.xml" && log "limits list: Turbo pressure" || log "limits list: FAILED (no Turbo pressure)"
+          tap_exact "Turbo pressure"; sleep 2; shot "6m-limit-sheet-turbo-$API"
+          adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+          diag_top; find_scrolled "Boost gauge" "$OUT/ui-row.xml"; shot "6m-row-$API"
           adb logcat -d > "$OUT/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then log "crashes: FOUND"; grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80; else log "crashes: none"; fi
           cat "$OUT/result.txt"
