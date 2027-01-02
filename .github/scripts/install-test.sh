@@ -440,7 +440,8 @@ full_limits() {
   shot 2f4-full-limit-on; full_result "a limit switched on" $OK
   full_tap fullLimitNumber; shot 2f5-full-limit-pad
   adb logcat -c; full_tap fullPadNone; full_log "limit: 05 none"; full_result "no limit from the number pad" $?
-  full_tap fullLimitSwitch; full_tap fullLimitNumber
+  # On before its number is tapped: on a slow phone the list moves down late, and the tap would pick another reading.
+  sleep 1; full_tap fullLimitSwitch; full_log "limit: 05 [0-9]"; full_tap fullLimitNumber
   adb logcat -c; full_tap fullPad1; full_tap fullPad5; full_tap fullPad0; shot 2f6-full-limit-typed; full_tap fullPadSave
   full_log "limit: 05 150"; full_result "a limit typed" $?
   full_log ": over: 05"; full_result "over its limit" $?
