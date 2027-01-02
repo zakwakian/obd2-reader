@@ -910,8 +910,8 @@ internal class FullSkin(private val context: Context, val alarm: Boolean = false
     }
 
     /** The ends of a panel meter's scale: E and F for fuel, else the range, five figures and up in thousands. */
-    fun ends(key: String, min: Float, max: Float): Pair<String, String> {
-        fun end(v: Float) = if (abs(v) >= 10_000f) "${(v / 1000f).roundToInt()}k" else if (max - min <= 5f) String.format(Locale.US, "%.1f", v) else v.roundToInt().toString()
+    fun ends(key: String, min: Float, max: Float, unit: String): Pair<String, String> {
+        fun end(v: Float) = if (abs(v) >= 10_000f) "${(v / 1000f).roundToInt()}k" else if (max - min <= 5f || tenths(unit, min, max)) String.format(Locale.US, "%.1f", v) else v.roundToInt().toString()
         return if (key == "2F") "E" to "F" else end(min) to end(max)
     }
 

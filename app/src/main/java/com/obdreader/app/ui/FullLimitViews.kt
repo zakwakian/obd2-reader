@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.obdreader.app.R
-import com.obdreader.app.obd.FullLimits
+import com.obdreader.app.obd.LimitScale
 import com.obdreader.app.obd.NumberPad
 
 private fun View.dp(v: Float) = v * resources.displayMetrics.density
@@ -40,10 +40,9 @@ internal class FullLimit(
     val title: String? = null,
     within: ClosedFloatingPointRange<Double>? = null,
 ) {
-    private val min = reading.min.toDouble()
-    private val max = reading.max.toDouble()
-    val range = within ?: FullLimits.range(min, max, reading.unit, reading.decimals)
-    val step = FullLimits.step(min, max, reading.decimals)
+    private val scale = LimitScale(reading.key, reading.min.toDouble(), reading.max.toDouble(), reading.unit, reading.decimals)
+    val range = within ?: scale.range
+    fun moved(from: Double, up: Boolean) = scale.move(from, up)
     fun text(v: Double) = reading.text(v.toFloat())
     fun withUnit(v: Double) = "${text(v)} ${reading.unit}".trimEnd()
 }
@@ -144,7 +143,7 @@ internal class FullLimitBox(context: Context) : LinearLayout(context) {
 
     private fun move(up: Boolean) {
         val l = limit ?: return
-        set(FullLimits.move(l.value ?: return, up, l.step, l.range, l.reading.decimals))
+        set(l.moved(l.value ?: return, up))
     }
 
     private fun set(v: Double?) {

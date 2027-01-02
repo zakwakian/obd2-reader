@@ -1514,7 +1514,7 @@ mark.sr { background: none; color: var(--accent); font-weight: 700; }
         </button>
         <button class="setting" id="boostRow">
           <div class="r"><span>Boost gauge</span><span id="boostSetting"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
-          <div class="h">Where the gauge starts and ends, such as 0 to 30 psi for a diesel. Each car keeps its own.</div>
+          <div class="h" id="boostHelp">Where the gauge starts and ends, such as 0 to 30 psi for a diesel. Each car keeps its own.</div>
         </button>
         <button class="setting" id="fullLayoutRow">
           <div class="r"><span>Full screen layout</span><span id="fullLayoutSetting"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></svg></div>
@@ -2106,7 +2106,7 @@ let myCar = null;
 try { myCar = JSON.parse(localStorage.getItem("myCar") || "null"); } catch (e) {}
 const carLabel = c => [c.year, c.make === OTHER ? null : c.make, c.model, c.engine].filter(Boolean).join(" ");
 const boostPref = () => `boost_scale_${myCar ? carLabel(myCar) : "any"}`;
-const savedBoost = () => { try { const v = JSON.parse(localStorage.getItem(boostPref()) || "null"); if (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && v[1] - v[0] >= 25) return v; } catch (e) {} return [-100, 150]; };
+const savedBoost = () => { try { const v = JSON.parse(localStorage.getItem(boostPref()) || "null"); if (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && v[1] - v[0] >= 25 && v[0] >= -104 && v[1] <= 560) return v; } catch (e) {} return [-100, 150]; };
 boostEnds = savedBoost();
 function applyRedline() {
   const r = myCar ? recommend(myCar.make, myCar.year, myCar.model, myCar.engine).redline : null;
@@ -3960,7 +3960,7 @@ setInterval(() => { $("noChargeBtn").hidden = $("ignBtn").hidden; if ($("ignBtn"
 
 /* ===== App updates (mirrors MainActivity.checkForUpdate and showChangesSince). The browser preview
    can't install an APK, so it is always on the latest release. ===== */
-const CHANGES = {"version": "2.9.1", "date": "2 January 2027", "text": "• Set the boost gauge's range. Diagnostics → Display and readings → Boost gauge sets where the gauge starts and ends: 0 to 30 psi for a diesel turbo, −15 to 15 psi for a petrol one, or your own. You can also get there by tapping Boost on the Dashboard. It works on the Dashboard, full screen and in Android Auto, and each car keeps its own.\n• Boost works on many more turbo diesels. Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.\n• Smoother boost and pedal graphs. Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.\n• Fixed: if you changed units while Android Auto was open, its tiles could keep the old unit beside the new number."};
+const CHANGES = {"version": "2.9.1", "date": "2 January 2027", "text": "• Set the boost gauge's range. Diagnostics → Display and readings → Boost gauge sets where the gauge starts and ends: 0 to 30 psi for a diesel turbo, −15 to 15 psi for a petrol one, or your own, set with − and + or by typing. You can also get there by tapping Boost on the Dashboard. It works on the Dashboard, full screen and in Android Auto, and each car keeps its own. Limits, and the lowest and highest, aren't changed by it.\n• Boost works on many more turbo diesels. Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.\n• Smoother boost and pedal graphs. Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.\n• Fixed: if you changed units while Android Auto was open, its tiles could keep the old unit beside the new number."};
 (() => { const row = document.getElementById("updatesRow"), btn = document.getElementById("updatesCheck"); if (!row) return;
   btn.onclick = e => { e.stopPropagation(); toast("Checking for updates…"); setTimeout(() => toast(`You're on the latest version (${CHANGES.version}).`), 1200); };
   row.onclick = () => {
@@ -4716,7 +4716,7 @@ window.WL = (() => {
     return s;
   }
   /* A panel meter's face, 100 by 58: scale, ends, needle */
-  const meter = (r, k) => { let s = ""; for (let i = 0; i <= 10; i++) { const big = i % 5 === 0; s += line(50, 52, 40, 40 - (big ? 8 : 4), -50 + i * 10, FINK, big ? 1.8 : 1); } const e = k === "2F" ? ["E", "F"] : [r.min, r.max].map(v => Math.abs(v) >= 1e4 ? Math.round(v / 1000) + "k" : String(Math.round(v)).replace("-", "\u2212")); return s + text(6, 54, 10, e[0], FINK, ROUND, "start") + text(94, 54, 10, e[1], FINK, ROUND, "end") + `<line class="nd" x1="50" y1="52" x2="50" y2="14" stroke="${RED}" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="52" r="4" fill="${FINK}"/>`; };
+  const meter = (r, k) => { let s = ""; for (let i = 0; i <= 10; i++) { const big = i % 5 === 0; s += line(50, 52, 40, 40 - (big ? 8 : 4), -50 + i * 10, FINK, big ? 1.8 : 1); } const e = k === "2F" ? ["E", "F"] : [r.min, r.max].map((v, i, a) => Math.abs(v) >= 1e4 ? Math.round(v / 1000) + "k" : r.unit === "bar" && a.some(x => Math.abs(x - Math.round(x)) >= .05) ? v.toFixed(1) : String(Math.round(v)).replace("-", "\u2212")); return s + text(6, 54, 10, e[0], FINK, ROUND, "start") + text(94, 54, 10, e[1], FINK, ROUND, "end") + `<line class="nd" x1="50" y1="52" x2="50" y2="14" stroke="${RED}" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="52" r="4" fill="${FINK}"/>`; };
   const setMeter = (sv, f) => { const n = sv && sv.querySelector(".nd"); if (n) n.setAttribute("transform", `rotate(${(-50 + 100 * f).toFixed(2)} 50 52)`); };
 
   /* ---------- Field units ---------- */
@@ -5959,17 +5959,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     }
     /* ---- Setting it: a switch with − and + above the readings, and a number pad ---- */
     let key = "05", typed = "", fresh = false, before = null;
-    const share = r => r.unit === "%" && r.min === 0 && r.max === 100, most = r => num(share(r) ? r.max : r.max + (r.max - r.min) / 2, r.dec), least = r => num(r.min, r.dec);
+    const share = r => r.unit === "%" && r.min === 0 && r.max === 100, most = r => r.most ? r.most[1] : num(share(r) ? r.max : r.max + (r.max - r.min) / 2, r.dec), least = r => r.most ? r.most[0] : num(r.min, r.dec);
+    /* Boost's limit goes by the app's own scale, not by where the gauge is set to start and end */
+    const lim = k => k === "BOOST" ? { ...info(k), min: uVal(k, -100), max: uVal(k, 150), most: { kPa: [-100, 550], psi: [-15, 80], bar: [-1, 5.5] }[unitsP] } : info(k);
     const step = r => { let s = 10 ** -r.dec; for (;;) { if (s * 10 <= (r.max - r.min) / 80) s *= 10; else return s * 5 <= (r.max - r.min) / 80 ? s * 5 : s; } };
-    const move = (r, v, up) => { const s = step(r), n = up ? Math.floor(v / s + 1e-6) + 1 : Math.ceil(v / s - 1e-6) - 1; return Math.max(r.min, Math.min(most(r), num(n * s, r.dec))); };
-    const start = k => { const r = info(k), z = ends(k)[1], s = step(r), v = r.warn != null ? r.warn : z != null ? Math.min(r.max, z + (r.max - r.min) * .1) : r.min + (r.max - r.min) * .8; return Math.max(r.min, Math.min(r.max, num(Math.ceil(v / s - 1e-6) * s, r.dec))); };
+    const move = (r, v, up) => { const s = step(r), n = up ? Math.floor(v / s + 1e-6) + 1 : Math.ceil(v / s - 1e-6) - 1; return Math.max(least(r), Math.min(most(r), num(n * s, r.dec))); };
+    const start = k => { const r = lim(k), top = r.most ? r.most[1] : r.max, z = ends(k)[1], s = step(r), v = r.warn != null ? r.warn : z != null ? Math.min(top, z + (r.max - r.min) * .1) : r.min + (r.max - r.min) * .8; return Math.max(r.min, Math.min(top, num(Math.ceil(v / s - 1e-6) * s, r.dec))); };
     const facts = () => { const r = info(key), v = value(key), [a, z] = ends(key), p = [["now", v], ["Min", a], ["Max", z]].filter(q => q[1] != null).map(q => `${q[0]} ${text(q[1], r.dec)}`); return p.length ? cap(p.join(", ") + " " + r.unit).trim() : "No reading yet"; };
     const DEL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22,3H7C6.31,3 5.77,3.35 5.41,3.88L0,12l5.41,8.11C5.77,20.64 6.31,21 7,21h15c1.1,0 2,-0.9 2,-2V5C24,3.9 23.1,3 22,3zM22,19H7.07L2.4,12l4.66,-7H22V19zM10.41,17L14,13.41 17.59,17 19,15.59 15.41,12 19,8.41 17.59,7 14,10.59 10.41,7 9,8.41 12.59,12 9,15.59z"/></svg>`;
     const BACK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/></svg>`;
     let host = null; const pick = () => host || fs.querySelector(".fs-pick");
     function editor(k, pad) {
       if (k !== key) before = null; key = k;
-      const p = pick(), r = info(k), L = limit(k), h = p.querySelector("h2"), rows = p.querySelector(".rows");
+      const p = pick(), r = lim(k), L = limit(k), h = p.querySelector("h2"), rows = p.querySelector(".rows");
       p.querySelectorAll(".lb, .lp").forEach(e => e.remove()); h.style.display = rows.style.display = pad ? "none" : "";
       if (!pad) { h.insertAdjacentHTML("afterend", `<div class="lb"><div class="r"><span class="g"><b>Flash above</b><br><span class="lf"></span></span><button class="sw2" role="switch" aria-checked="${L != null}" aria-label="Flash above a limit" data-lm="sw"><i></i></button></div>${L == null ? "" : `<div class="r"><button class="sq" data-lm="-" aria-label="Lower the limit">\u2212</button><button class="num" data-lm="pad" aria-label="Limit ${text(L, r.dec)} ${r.unit}. Type a number">${text(L, r.dec)} ${r.unit}</button><button class="sq" data-lm="+" aria-label="Raise the limit">+</button></div>`}</div>`); live2(); return; }
       if (pad === "new") { typed = L == null ? "" : text(L, r.dec).replace("\u2212", "-"); fresh = !!typed; }
@@ -5979,12 +5981,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     }
     /* What moves while it's open */
     function live2() {
-      const f = pick().querySelector(".lf"); if (!f) return; const r = info(key), v = parseFloat(typed), bad = pick().querySelector(".lp") && isFinite(v) && (v < least(r) || v > most(r));
-      const s = bad ? `Choose from ${text(r.min, r.dec)} to ${text(most(r), r.dec)} ${r.unit}` : facts(); if (f.textContent !== s) f.textContent = s;
+      const f = pick().querySelector(".lf"); if (!f) return; const r = lim(key), v = parseFloat(typed), bad = pick().querySelector(".lp") && isFinite(v) && (v < least(r) || v > most(r));
+      const s = bad ? `Choose from ${text(least(r), r.dec)} to ${text(most(r), r.dec)} ${r.unit}` : facts(); if (f.textContent !== s) f.textContent = s;
     }
     const redo = pad => { editor(key, pad); if (!host) paint(performance.now(), true); };
     function click(e) {
-      const b = e.target.closest("[data-lm]"); if (!b) return; const a = b.dataset.lm, L = limit(key), r = info(key);
+      const b = e.target.closest("[data-lm]"); if (!b) return; const a = b.dataset.lm, L = limit(key), r = lim(key);
       if (a === "sw") { if (L == null) put1(key, before ?? start(key)); else { before = L; put1(key, null); } redo(); }
       else if (a === "-" || a === "+") { put1(key, move(r, L, a === "+")); redo(); }
       else if (a === "pad") redo("new"); else if (a === "back") redo();
@@ -6003,7 +6005,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     const back = () => { if (!pick().querySelector(".lp")) return false; redo(); return true; };
     const light = () => parseInt(getComputedStyle(fs).getPropertyValue("--base").trim().slice(1, 3), 16) > 128;
     const flash = () => { fs.classList.toggle("lt", light()); fs.classList.toggle("alarm", !fs.classList.contains("edit") && !!fs.querySelector(".ft.over")); };
-    return { ALARM, brief, load, clear, tile, round, editor, live: live2, click, back, flash, host: h => { host = h; }, ends, limit, over, pct, put: put1, start, stepOf: k => step(info(k)), move: (k, up) => move(info(k), limit(k), up) };
+    return { ALARM, brief, load, clear, tile, round, editor, live: live2, click, back, flash, host: h => { host = h; }, ends, limit, over, pct, put: put1, start, stepOf: k => step(lim(k)), move: (k, up) => move(lim(k), limit(k), up) };
   })();
 
   /* ===== Limits on the normal Dashboard: the same limits, saved with the car and the reading ===== */
@@ -6109,7 +6111,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
     function loadBoost() {
       boostCar = boostPref(); boostEnds = savedBoost();
       for (const t of [...mfdDefs, ...CAR_TILES]) if (t.key === "BOOST") { t.min = uVal("BOOST", boostEnds[0]); t.max = uVal("BOOST", boostEnds[1]); }
-      q("boostSetting").textContent = bsay(bshown(boostEnds));
+      q("boostSetting").textContent = bsay(bshown(boostEnds)); q("boostHelp").textContent = `Where the gauge starts and ends, such as ${bsay(BS[unitsP][5])} for a diesel. Each car keeps its own.`;
     }
     loadBoost(); setInterval(() => { if (boostPref() !== boostCar) loadBoost(); }, 500);
     function boostSheet() {
@@ -6117,7 +6119,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const top 
       let e = bshown(boostEnds), own = false;
       const names = [`Standard: ${bsay(std)}`, `Petrol turbo: ${bsay(petrol)}`, `Diesel turbo: ${bsay(diesel)}`, "Your own"];
       const row = (i, n) => `<div class="bs-r"><b>${n}</b><button class="sq" data-s="${i}-" aria-label="${n}: lower">\u2212</button><input inputmode="decimal" data-i="${i}" aria-label="${n}, ${unitsP}"><small>${unitsP}</small><button class="sq" data-s="${i}+" aria-label="${n}: higher">+</button></div>`;
-      const sh = stackSheet(`<h2>Boost gauge</h2><p class="msg">Sets where the gauge starts and ends on the Dashboard, full screen and in Android Auto. It's saved with this car. Your limit, and the lowest and highest, stay as they are.</p>${names.map((n, i) => `<button class="radio" role="radio" data-p="${i}"><span class="c"></span><span class="n">${n}</span></button>`).join("")}${row(0, "Starts at")}${row(1, "Ends at")}<div class="btns"><button data-save>Save</button></div>`);
+      const sh = stackSheet(`<h2>Boost gauge</h2><p class="msg">Sets where the gauge starts and ends on the Dashboard, full screen and in Android Auto. It's saved with this car. Your limit, and the lowest and highest, stay as they are.</p>${names.map((n, i) => `<button class="radio" role="radio" data-p="${i}"><span class="c"></span><span class="n">${n}</span></button>`).join("")}${row(0, "Starts at")}${row(1, "Ends at")}<div class="sheet-actions"><button class="primary" data-save>Save</button></div>`);
       const clamp = (i, v) => +(i ? Math.max(e[0] + gap, Math.min(highest, v)) : Math.max(lowest, Math.min(e[1] - gap, v))).toFixed(bd);
       const show = () => { const at = own ? -1 : picks.findIndex(p => same(p, e)); sh.el.querySelectorAll("[data-p]").forEach((b, i) => b.setAttribute("aria-checked", i === (at < 0 ? 3 : at))); sh.el.querySelectorAll("[data-i]").forEach((b, i) => { b.value = bt(e[i]); }); };
       sh.el.addEventListener("click", ev => {

@@ -72,11 +72,31 @@ object FullLimits {
     /**
      * Where a limit starts when it's turned on: the reading's own warning level [warn], else a little
      * over the highest it has been ([highest]), so it doesn't flash straight away; else high on its scale.
+     * Never over [top].
      */
-    fun suggested(min: Double, max: Double, warn: Double?, highest: Double?, step: Double, decimals: Int): Double {
-        val v = warn ?: highest?.let { minOf(max, it + (max - min) * 0.1) } ?: (min + (max - min) * 0.8)
-        return round(ceil(v / step - 1e-6) * step, decimals).coerceIn(min, max)
+    fun suggested(min: Double, max: Double, warn: Double?, highest: Double?, step: Double, decimals: Int, top: Double = max): Double {
+        val v = warn ?: highest?.let { minOf(top, it + (max - min) * 0.1) } ?: (min + (max - min) * 0.8)
+        return round(ceil(v / step - 1e-6) * step, decimals).coerceIn(min, top)
     }
+}
+
+/**
+ * How the limit of the reading [key] can be set, in the units shown: [min] and [max] are its scale's ends.
+ * Boost's gauge can be given other ends ([BoostScale]), which leaves its limit alone, so that goes by
+ * the app's own scale and by the most any gauge can be set to.
+ */
+class LimitScale(key: String, min: Double, max: Double, unit: String, private val decimals: Int) {
+    private val boost = key == Boost.KEY
+    private val min = if (boost) FullLimits.shown(key, Boost.MIN) else min
+    private val max = if (boost) FullLimits.shown(key, Boost.MAX) else max
+    val range = if (boost) BoostScale.most else FullLimits.range(min, max, unit, decimals)
+    val step = FullLimits.step(this.min, this.max, decimals)
+
+    /** Where it starts when it's turned on ([FullLimits.suggested]). */
+    fun suggested(warn: Double?, highest: Double?): Double =
+        FullLimits.suggested(min, max, warn, highest, step, decimals, top = if (boost) range.endInclusive else max)
+
+    fun move(from: Double, up: Boolean): Double = FullLimits.move(from, up, step, range, decimals)
 }
 
 /** The lowest and highest each reading has been since the app connected, in the car's own units. */

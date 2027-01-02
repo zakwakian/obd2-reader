@@ -14,7 +14,9 @@ import com.obdreader.app.MainActivity.Companion.RPM_KEY
 import com.obdreader.app.MainActivity.Companion.SPEED_KEY
 import com.obdreader.app.obd.Boost
 import com.obdreader.app.obd.CarReadings
+import com.obdreader.app.obd.BoostScale
 import com.obdreader.app.obd.FullLimits
+import com.obdreader.app.obd.LimitScale
 import com.obdreader.app.session.AppPrefs
 import com.obdreader.app.session.DriveScorer
 import com.obdreader.app.session.ObdSession
@@ -68,6 +70,7 @@ internal fun MainActivity.setupLimits() {
         setOnClickListener { showLimits() }
     }
     findViewById<TextView>(R.id.boostSetting).text = boostScaleLabel()
+    findViewById<TextView>(R.id.boostHelp).text = getString(R.string.boost_scale_help, BoostScale.text(BoostScale.diesel))
     findViewById<View>(R.id.boostRow).apply {
         background = panelBackground()
         setOnClickListener { showBoostScale() }
@@ -130,9 +133,8 @@ internal fun MainActivity.noteDashOver() {
 
 /** What's needed to set [r]'s limit; [facts] is the line under its name. */
 internal fun MainActivity.limitOf(r: FullReading, facts: () -> String): FullLimit {
-    val min = r.min.toDouble(); val max = r.max.toDouble()
     return FullLimit(r, FullLimits.shown(r.key, AppPrefs.limits(prefs)[r.key]), suggested = {
-        FullLimits.suggested(min, max, r.warn?.toDouble(), FullLimits.shown(r.key, DriveScorer.extremes.high(r.key)), FullLimits.step(min, max, r.decimals), r.decimals)
+        LimitScale(r.key, r.min.toDouble(), r.max.toDouble(), r.unit, r.decimals).suggested(r.warn?.toDouble(), FullLimits.shown(r.key, DriveScorer.extremes.high(r.key)))
     }, facts = facts)
 }
 

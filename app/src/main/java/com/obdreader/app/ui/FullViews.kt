@@ -671,7 +671,7 @@ internal class FullTile(
         val ink = if (unsupported) skin.muted else if (hot) skin.hotInk else skin.s1
         val needle = if (unsupported || v == null) null else f
         val warn = reading.warn?.let { (it - reading.min) / (reading.max - reading.min) }
-        val ends = skin.ends(reading.key, reading.min, reading.max)
+        val ends = skin.ends(reading.key, reading.min, reading.max, reading.unit)
         val pad = 6f
         fun line(x: Float, y: Float) {
             skin.text(canvas, s, x, y, number, ink, skin.mono)

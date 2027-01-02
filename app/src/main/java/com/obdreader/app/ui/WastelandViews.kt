@@ -361,7 +361,7 @@ class AtomicMeterView(
     private val rect = RectF()
     /** The ends of the scale: E and F for fuel, else the reading's range. */
     private val ends = if (unit == "%" && name.contains("fuel", ignoreCase = true)) "E" to "F"
-        else end(min) to end(max)
+        else if (tenths(unit, min, max)) fmt(min.toDouble(), 1) to fmt(max.toDouble(), 1) else end(min) to end(max)
 
     /** One end of the scale; five figures and up in thousands ("200k"), clear of the needle's centre. */
     private fun end(v: Float) = if (kotlin.math.abs(v) >= 10_000f) String.format(Locale.US, "%.0fk", v / 1000) else String.format(Locale.US, "%.0f", v)

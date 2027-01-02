@@ -60,6 +60,34 @@ class BoostScaleTest {
         assertEquals(BoostScale.Shown(BoostScale.startRange(5.0).start, BoostScale.endRange(0.0).endInclusive), s)
     }
 
+    /** Boost's limit goes by its own range, whatever the gauge is set to, and a new one starts over the highest so far. */
+    @Test fun theLimitDoesNotFollowTheGauge() {
+        Units.pressure = Units.Pressure.PSI
+        for (gauge in listOf(BoostScale.petrol, BoostScale.diesel, BoostScale.shown(BoostScale.STANDARD))) {
+            val scale = LimitScale(Boost.KEY, gauge.start, gauge.end, "psi", 1)
+            assertEquals(-15.0..80.0, scale.range)
+            assertEquals(33.1, scale.move(33.0, true), 1e-9)
+            assertTrue("$gauge", scale.suggested(null, 32.0) > 32.0)
+            assertEquals(80.0, scale.suggested(null, 79.9), 0.0)
+            assertEquals("no reading yet", 14.6, scale.suggested(null, null), 0.11)
+        }
+        // Every other reading's goes by its scale, as it did.
+        val coolant = LimitScale("05", 40.0, 120.0, "\u00b0C", 0)
+        assertEquals(FullLimits.range(40.0, 120.0, "\u00b0C", 0), coolant.range)
+        assertEquals(120.0, coolant.suggested(null, 119.0), 0.0)
+        assertEquals(106.0, coolant.move(105.0, true), 0.0)
+    }
+
+    /** Ends only a hand-edited backup could hold still open in the sheet, where both can be moved. */
+    @Test fun anyScaleKeptCanBeMoved() = inEveryUnit { u ->
+        for (kept in listOf("535.0:560.0", "-104.0:-79.0", "-104.0:560.0", "100.0:125.0")) {
+            val s = BoostScale.shown(BoostScale.decode(kept)!!)
+            val from = BoostScale.startRange(s.end); val to = BoostScale.endRange(s.start)
+            assertTrue("$u $kept $s", s.start in from && s.end in to)
+            for (up in listOf(true, false)) { FullLimits.move(s.start, up, BoostScale.step, from, BoostScale.decimals); FullLimits.move(s.end, up, BoostScale.step, to, BoostScale.decimals) }
+        }
+    }
+
     @Test fun anythingElseIsNoScale() {
         for (bad in listOf(null, "", ":", "1", "200.0:0.0", "0.0:5.0", "NaN:100.0", "0.0:Infinity", "0.0:9999.0", "0.0:100.0:1")) assertNull(bad, BoostScale.decode(bad))
         assertEquals(BoostScale.Range(0.0, 206.8), BoostScale.decode("0.0:206.8"))

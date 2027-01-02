@@ -28,6 +28,9 @@ internal fun fitText(paint: Paint, s: String, avail: Float): String {
     return t.trimEnd() + "…"
 }
 
+/** Whether a scale from [min] to [max] needs a decimal at its ends: in bar, where 1.5 would else be written 2. */
+internal fun tenths(unit: String, min: Float, max: Float): Boolean = unit == "bar" && listOf(min, max).any { kotlin.math.abs(it - Math.round(it)) >= 0.05f }
+
 internal fun fmt(value: Double?, decimals: Int): String =
     value?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
 

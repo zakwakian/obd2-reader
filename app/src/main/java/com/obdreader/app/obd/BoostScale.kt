@@ -57,10 +57,17 @@ object BoostScale {
     /** Decimals the ends are written with: whole numbers, except in bar. */
     val decimals: Int get() = if (Units.pressure == Units.Pressure.BAR) 1 else 0
 
-    fun shown(r: Range): Shown = Shown(round(r.start * Units.pressure.perKpa), round(r.end * Units.pressure.perKpa))
+    /** [r] in the units chosen, within what the sheet can set, so either end can always be moved from there. */
+    fun shown(r: Range): Shown = grid.let { g ->
+        val start = round(r.start * Units.pressure.perKpa).coerceIn(g.lowest, round(g.highest - g.gap))
+        Shown(start, round(r.end * Units.pressure.perKpa).coerceIn(round(start + g.gap), g.highest))
+    }
 
     /** [s] as it's saved; the app's own scale when it's written the same. */
     fun saved(s: Shown): Range = if (s == shown(STANDARD)) STANDARD else Range(kpa(s.start), kpa(s.end))
+
+    /** As far as either end can go: what boost's limit can be too, whatever the gauge is set to. */
+    val most: ClosedFloatingPointRange<Double> get() = grid.lowest..grid.highest
 
     /** How far the start can go, with the end at [end]; and the end, with the start at [start]. */
     fun startRange(end: Double): ClosedFloatingPointRange<Double> = grid.lowest..round(end - grid.gap)
