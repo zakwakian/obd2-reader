@@ -400,7 +400,7 @@ object ObdSession {
         val base: List<Pid> = Pids.dashboard.filter { p ->
             supported == null || (p.number in supported || p.number in extra) && standIns.none { it.forHex == p.hex }
         }
-        standIns.forEach { appendLog("= Using ${it.note}") }
+        standIns.forEach { appendLog("= Using ${it.note}"); android.util.Log.i("OBD2Live", "using ${it.pid.hex} for ${it.forHex}") }
         standInFor = standIns.associate { it.pid.hex to it.forHex }
         misses.clear()
         chargeCheck = com.obdreader.app.obd.ChargePressureCheck()

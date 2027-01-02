@@ -1019,16 +1019,20 @@ PY
     else log "style list: FAILED (no Style button on $STYLE)"; FAIL=1; fi
   fi
   # 2.5.34: the new layouts with a reading over its warning level (the engine hot) and one the car
-  # doesn't report (fuel level: read when the demo car connects). Debug builds only.
+  # doesn't report (fuel level: read when the demo car connects). Since 2.9.1 it's also a turbo diesel
+  # without PID 0B, whose boost comes from the turbo's own sensor (PID 70). Debug builds only.
   if [ $PASS = normal ] && case "$STYLE" in "Atomic gauges"|"Field unit"|"Field unit Mk II") true;; *) false;; esac \
      && adb shell run-as $PKG true 2>/dev/null; then
     disconnect_app
-    adb shell am start -n $PKG/.HomeActivity --ez demo_hot true --ez demo_no_fuel true > /dev/null 2>&1; sleep 2
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot true --ez demo_no_fuel true --ez demo_turbo_diesel true > /dev/null 2>&1; sleep 2
+    adb logcat -c
     if connect_demo; then
       sleep 14; scroll_top; sleep 2; shot "5h-$SLUG-high-na"; log "high and N/A: shot on $STYLE"
+      if adb logcat -d -s OBD2Live:I | grep -q "using 70 for 0B"; then log "boost without PID 0B: the turbo's own sensor on $STYLE"
+      else log "boost without PID 0B: FAILED (on $STYLE)"; FAIL=1; fi
     else log "high and N/A: FAILED (no Demo car on $STYLE)"; FAIL=1; fi
     disconnect_app
-    adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false > /dev/null 2>&1; sleep 2
+    adb shell am start -n $PKG/.HomeActivity --ez demo_hot false --ez demo_no_fuel false --ez demo_turbo_diesel false > /dev/null 2>&1; sleep 2
     connect_demo; sleep 8
   fi
   # Auto-rotate off again first: on Android 10 it sometimes comes back on, and the turn is then ignored.

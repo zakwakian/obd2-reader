@@ -29,6 +29,12 @@ object DemoTestHooks {
     @Volatile var noFuelLevel = false
 
     /**
+     * The demo car gives its manifold pressure the way many turbo diesels do: not as PID 0B, only as
+     * the turbo's own pressure (PID 70). Read when it connects.
+     */
+    @Volatile var turboDiesel = false
+
+    /**
      * How the demo car answers a code read, so the tour can picture each result: [CODES_FAILED] (the
      * adapter reports an error), [CODES_LIGHT_OFF] (codes stored, light off) or [CODES_TWO_MODULES]
      * (engine and gearbox answer at once, their lines mixed). Null: as usual.
@@ -148,7 +154,7 @@ class DemoTransport(
         if (ph < 2) return when (number) {
             0x0C -> two(if (ph == 0) 0 else 220 * 4)
             0x0D, 0x11, 0x04, 0x10, 0x0E -> if (number == 0x10) two(0) else if (number == 0x0E) one(64.0 * 2) else one(0.0)
-            0x0B -> one(100.0)
+            0x0B -> if (DemoTestHooks.turboDiesel) null else one(100.0)
             0x33 -> one(100.0)
             else -> pidRunning(number, 0.0)
         }
@@ -163,11 +169,12 @@ class DemoTransport(
             // What a 4-cylinder petrol turbo with direct injection lists: bank 1 fuel trims, a wide-band
             // first oxygen sensor and a narrow-band second one, fuel rail pressure, two catalyst
             // temperatures, the since-cleared counters and the usual dashboard readings.
-            0x00 -> "BE3FA813"
+            0x00 -> if (DemoTestHooks.turboDiesel) "BE1FA813" else "BE3FA813"
             0x20 -> if (DemoTestHooks.noFuelLevel) "B005E015" else "B007E015"
             0x40 -> "FEDCC015"
-            // Beyond 60: just the gear ratio (A4) and the odometer (A6).
-            0x60, 0x80 -> "00000001"
+            // Beyond 60: just the gear ratio (A4) and the odometer (A6), and the tour's turbo diesel's own pressure (70).
+            0x60 -> if (DemoTestHooks.turboDiesel) "00010001" else "00000001"
+            0x80 -> "00000001"
             0xA0 -> "14000000"
             0x0C -> two((rpm * 4).toInt())
             0x0D -> one(DemoTestHooks.fixedSpeed?.toDouble() ?: (drive * 95))
@@ -176,7 +183,9 @@ class DemoTransport(
             0x05 -> one((if (DemoTestHooks.hotEngine) 112.0 else min(90.0, 45 + t * 1.5)) + 40)
             0x0F -> one(31.0 + 40)
             // A turbocharged engine: vacuum at idle, about 0.6 bar of boost flat out.
-            0x0B -> one(32 + drive * 130)
+            0x0B -> if (DemoTestHooks.turboDiesel) null else one(32 + drive * 130)
+            // Asked for and measured, in 1/32 kPa: a diesel doesn't pull a vacuum, so never under the outside air.
+            0x70 -> if (DemoTestHooks.turboDiesel) "03" + two(((102 + drive * 130) * 32).toInt()) + two(((100 + drive * 130) * 32).toInt()) + "0000000000" else null
             0x33 -> one(100.0)
             0x10 -> two(((2.5 + drive * 30) * 100).toInt())
             0x0E -> one((12 + drive * 18 + 64) * 2)

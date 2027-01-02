@@ -78,6 +78,21 @@ class BoostStandInTest {
         }
     }
 
+    @Test fun theDemoCarCanBeATurboDiesel() = runBlocking {
+        DemoTestHooks.turboDiesel = true
+        try {
+            val c = ElmClient(DemoTransport().also { it.open() })
+            c.initialize()
+            val supported = c.supportedPids()!!
+            assertTrue(0x0B !in supported && 0x70 in supported && 0xA6 in supported)
+            val pid = CarCoverage.chooseStandIns(c, supported).first { it.forHex == "0B" }.pid
+            assertTrue(c.readPid(pid)!! in 99.0..231.0)
+            assertNull(c.readPid(Pids.byHex("0B")!!))
+        } finally {
+            DemoTestHooks.turboDiesel = false
+        }
+    }
+
     @Test fun theManifoldsOwnReadingComesFirst() {
         assertEquals(listOf(0x87), chosen(0x70 to "030B130B9F0000000000", 0x87 to "010C600000"))
         assertEquals(listOf(0x70), chosen(0x70 to "030B130B9F0000000000"))
