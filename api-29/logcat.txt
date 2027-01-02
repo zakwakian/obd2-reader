@@ -1,0 +1,1149 @@
+--------- beginning of system
+01-02 01:49:58.507  1918  2464 W WindowManager: Ignoring move of always-on-top stack=com.android.server.wm.DisplayContent$TaskStackContainers@4cf8e61 to bottom
+--------- beginning of main
+01-02 01:50:00.960 32346 32346 W app_process: type=1400 audit(0.0:9879): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:00.960 32346 32346 W app_process: type=1400 audit(0.0:9880): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:00.960 32346 32346 W app_process: type=1400 audit(0.0:9881): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:00.966 32346 32346 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:50:00.969 32346 32346 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 01:50:00.969 32346 32346 I AndroidRuntime: Using default boot image
+01-02 01:50:00.969 32346 32346 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 01:50:00.969 32346 32346 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:50:00.970 32346 32346 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 01:50:00.971 32346 32346 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:50:01.020 32346 32346 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:50:01.032 32346 32346 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:01.033 32346 32346 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:50:01.049 32346 32346 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 01:50:01.053 32346 32346 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 01:50:01.073 32346 32346 D AndroidRuntime: Shutting down VM
+01-02 01:50:01.084  1918  1935 D AutofillManagerService: Close system dialogs
+01-02 01:50:01.086  2075  2075 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{56a1e61 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+01-02 01:50:01.093  1918  2132 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:01.093  1918  2132 I chatty  : uid=1000(system) Binder:1918_3 identical 8 lines
+01-02 01:50:01.093  1918  2132 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:01.097  1918  2464 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 10108
+01-02 01:50:01.134  1918  3284 E InputDispatcher: Window handle pip_input_consumer has no registered input channel
+01-02 01:50:01.171  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:01.171  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:01.369  1918  2132 E InputDispatcher: Window handle pip_input_consumer has no registered input channel
+01-02 01:50:02.230  1918  2132 E InputDispatcher: Window handle pip_input_consumer has no registered input channel
+01-02 01:50:02.230  1918  3284 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:02.234  1918  3284 I chatty  : uid=1000(system) Binder:1918_1E identical 8 lines
+01-02 01:50:02.234  1918  3284 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:02.270  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:02.330  1918  2132 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:02.335  1918  2132 I chatty  : uid=1000(system) Binder:1918_3 identical 18 lines
+01-02 01:50:02.335  1918  2132 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:02.353  1918  3284 E InputDispatcher: Window handle pip_input_consumer has no registered input channel
+01-02 01:50:02.380  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:04.208  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:04.218  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:04.218 32360 32360 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:04.268 32360 32360 D HostConnection: createUnique: call
+01-02 01:50:04.280 32360 32360 D HostConnection: HostConnection::get() New Host Connection established 0x703583e0d5a0, tid 32360
+01-02 01:50:04.287 32360 32360 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:04.288 32360 32360 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:04.288 32360 32360 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff607000 size 0x2000
+01-02 01:50:04.337 32360 32360 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+01-02 01:50:04.337 32360 32360 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fec24000 size 0x9e5000
+01-02 01:50:05.330 32362 32362 W app_process: type=1400 audit(0.0:9882): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:05.330 32362 32362 I chatty  : uid=2000(shell) app_process identical 1 line
+01-02 01:50:05.330 32362 32362 W app_process: type=1400 audit(0.0:9884): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:05.333 32362 32362 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:50:05.341 32362 32362 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 01:50:05.341 32362 32362 I AndroidRuntime: Using default boot image
+01-02 01:50:05.341 32362 32362 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 01:50:05.341 32362 32362 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:50:05.342 32362 32362 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 01:50:05.345 32362 32362 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:50:05.510 32362 32362 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:50:05.513 32362 32362 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:05.514 32362 32362 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:50:05.531 32362 32362 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 01:50:05.535 32362 32362 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 01:50:05.555  6289  6300 I m.obdreader.ap: Background young concurrent copying GC freed 181076(5371KB) AllocSpace objects, 0(0B) LOS objects, 35% free, 9108KB/13MB, paused 595us total 144.234ms
+01-02 01:50:05.789 32362 32362 D AndroidRuntime: Shutting down VM
+01-02 01:50:09.924  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:09.937  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:09.937 32376 32376 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:09.958 32376 32376 D HostConnection: createUnique: call
+01-02 01:50:09.964 32376 32376 D HostConnection: HostConnection::get() New Host Connection established 0x721660f105a0, tid 32376
+01-02 01:50:09.973 32376 32376 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:09.974 32376 32376 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:09.974 32376 32376 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff607000 size 0x2000
+01-02 01:50:09.995 32376 32376 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+01-02 01:50:09.995 32376 32376 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fec24000 size 0x9e5000
+01-02 01:50:10.800 32381 32381 W app_process: type=1400 audit(0.0:9885): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:10.800 32381 32381 W app_process: type=1400 audit(0.0:9886): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:10.800 32381 32381 W app_process: type=1400 audit(0.0:9887): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:10.806 32381 32381 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:50:10.810 32381 32381 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 01:50:10.810 32381 32381 I AndroidRuntime: Using default boot image
+01-02 01:50:10.810 32381 32381 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 01:50:10.810 32381 32381 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:50:10.810 32381 32381 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 01:50:10.811 32381 32381 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:50:10.872 32381 32381 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:50:10.878 32381 32381 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:10.879 32381 32381 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:50:10.896 32381 32381 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 01:50:10.898 32381 32381 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 01:50:10.909  1918  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 01:50:10.910  1918  1935 D AutofillManagerService: Close system dialogs
+01-02 01:50:10.915  2075  2075 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{56a1e61 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+01-02 01:50:10.916 32381 32381 D AndroidRuntime: Shutting down VM
+01-02 01:50:10.930  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:10.930  1918  1934 I chatty  : uid=1000(system) Binder:1918_2 identical 8 lines
+01-02 01:50:10.930  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:10.964  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:10.964  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:11.046  1918  2280 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 32395
+01-02 01:50:11.046  1918  2280 I ActivityManager: Killing 6289:com.obdreader.app/u0a146 (adj 100): stop com.obdreader.app
+01-02 01:50:11.047  1918  2280 W ActivityTaskManager: Force removing ActivityRecord{e53fa26 u0 com.obdreader.app/.HomeActivity t7 f}: app died, no saved state
+01-02 01:50:11.053  1918  2280 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:11.053  1918  2280 I chatty  : uid=1000(system) Binder:1918_7 identical 8 lines
+01-02 01:50:11.053  1918  2280 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:11.054  1918  2280 W WindowManager: Ignoring move of always-on-top stack=com.android.server.wm.DisplayContent$TaskStackContainers@4cf8e61 to bottom
+01-02 01:50:11.054  1918  2280 W WindowManager: Ignoring move of always-on-top stack=com.android.server.wm.DisplayContent$TaskStackContainers@4cf8e61 to bottom
+01-02 01:50:11.110  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:50:11.155  1918  1938 W ActivityManager: setHasOverlayUi called on unknown pid: 6289
+01-02 01:50:11.156  1665  1665 I Zygote  : Process 6289 exited due to signal 9 (Killed)
+01-02 01:50:11.189  1918  1946 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 6289 in 138ms
+01-02 01:50:13.129  1918  2132 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+01-02 01:50:13.138  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.138  1918  1934 I chatty  : uid=1000(system) Binder:1918_2 identical 8 lines
+01-02 01:50:13.138  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.156  1665  1665 D Zygote  : Forked child process 32403
+01-02 01:50:13.157  1918  1945 I ActivityManager: Start proc 32403:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+01-02 01:50:13.163 32403 32403 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:13.185  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.189  1918  2969 I chatty  : uid=1000(system) Binder:1918_12 identical 28 lines
+01-02 01:50:13.189  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.267  3849  3951 I MicroDetector: Keeping mic open: false
+01-02 01:50:13.267  3849 32164 I DeviceStateChecker: DeviceStateChecker cancelled
+01-02 01:50:13.275  3849 32257 I AudioController: internalShutdown
+01-02 01:50:13.275  3849 32256 I MicroRecognitionRunner: Stopping hotword detection.
+01-02 01:50:13.280 32403 32403 W RenderThread: type=1400 audit(0.0:9888): avc: denied { write } for name="property_service" dev="tmpfs" ino=264 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+01-02 01:50:13.288  1728  2529 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:13.288  1728  2529 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:13.290 32403 32424 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+01-02 01:50:13.291 32403 32424 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+01-02 01:50:13.293 32403 32424 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:50:13.294 32403 32424 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:50:13.295 32403 32424 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:50:13.303  1918  1933 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+01-02 01:50:13.305  3849 32257 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:13.305  3849 32257 E AudioSource: Stop listening is called on already closed AudioSource
+01-02 01:50:13.306  3849 32159 I MicroRecognitionRunner: Detection finished
+01-02 01:50:13.315  1918  1939 E system_server: Invalid ID 0x00000000.
+01-02 01:50:13.316  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.324  1918  2969 I chatty  : uid=1000(system) Binder:1918_12 identical 48 lines
+01-02 01:50:13.324  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.328 32403 32403 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@59cea9a
+01-02 01:50:13.328  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:13.382 32403 32403 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:50:13.425  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.425  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:13.425  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:13.445  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:13.449  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:13.493  3849 32256 I PBSessionCacheImpl: Deleted sessionId[155427499453] from persistence.
+01-02 01:50:13.529  3849  3951 W SearchServiceCore: Abort, client detached.
+01-02 01:50:13.740 32403 32433 I OBD2Updater: background check scheduled
+01-02 01:50:13.756 32403 32403 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+01-02 01:50:13.785 32403 32403 I OBD2Graphs: order: 0C,0D,11
+01-02 01:50:13.806 32403 32403 I OBD2Startup: screen built in 416 ms (process start to screen: 195 ms): theme 11, layout 216, views 14, dashboard 24, buttons 84, settings 5, deeper checks 3, sections 5, graphs 35, rest 19
+01-02 01:50:13.835  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:13.945 32403 32422 D HostConnection: HostConnection::get() New Host Connection established 0x79aa2fd91fc0, tid 32422
+01-02 01:50:13.947 32403 32422 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:13.949 32403 32422 D EGL_emulation: eglCreateContext: 0x79a95300e0e0: maj 3 min 0 rcv 3
+01-02 01:50:13.950 32403 32422 D EGL_emulation: eglMakeCurrent: 0x79a95300e0e0: ver 3 0 (tinfo 0x79a99fd76500)
+01-02 01:50:13.975  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:13.976  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:13.976 32403 32422 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:13.977 32403 32422 D HostConnection: createUnique: call
+01-02 01:50:14.008 32403 32422 D HostConnection: HostConnection::get() New Host Connection established 0x79a95300e220, tid 32422
+01-02 01:50:14.008 32403 32422 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:14.009 32403 32422 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:14.009 32403 32422 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff6000 size 0x2000
+01-02 01:50:14.010  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:14.011  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:14.018 32403 32422 D EGL_emulation: eglMakeCurrent: 0x79a95300e0e0: ver 3 0 (tinfo 0x79a99fd76500)
+01-02 01:50:14.836 32403 32422 I OpenGLRenderer: Davey! duration=951ms; Flags=1, IntendedVsync=12458315163602, Vsync=12458331830268, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12458334630230, AnimationStart=12458334673700, PerformTraversalsStart=12458334743290, DrawStart=12458442342920, SyncQueued=12458449410580, SyncStart=12458450421590, IssueDrawCommandsStart=12458450527120, SwapBuffers=12459179201940, FrameCompleted=12459267513910, DequeueBufferDuration=49000, QueueBufferDuration=938000, 
+01-02 01:50:14.837 32403 32403 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+01-02 01:50:14.842  1918  1943 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s711ms
+01-02 01:50:14.955 32403 32422 I OpenGLRenderer: Davey! duration=1036ms; Flags=0, IntendedVsync=12458348503414, Vsync=12459265170044, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12459269495000, AnimationStart=12459269540070, PerformTraversalsStart=12459269650210, DrawStart=12459269783220, SyncQueued=12459278271230, SyncStart=12459279551760, IssueDrawCommandsStart=12459296988070, SwapBuffers=12459340242280, FrameCompleted=12459386710500, DequeueBufferDuration=55000, QueueBufferDuration=4095000, 
+01-02 01:50:15.027  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:18.580  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:18.581  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:18.589  2055 32335 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+01-02 01:50:18.589  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:18.590  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+01-02 01:50:18.594  2055 32335 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:18.622  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:18.625  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:18.667  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:18.962 32403 32443 D ProfileInstaller: Skipping profile installation for com.obdreader.app
+01-02 01:50:19.887  1918  2969 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 32449
+01-02 01:50:19.888  1918  2969 I ActivityManager: Killing 32403:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+01-02 01:50:19.889  1918  2969 W ActivityTaskManager: Force removing ActivityRecord{9776eac u0 com.obdreader.app/.HomeActivity t18 f}: app died, no saved state
+01-02 01:50:19.891  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:19.896  1918  2969 I chatty  : uid=1000(system) Binder:1918_12 identical 18 lines
+01-02 01:50:19.896  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:19.912  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:19.915  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:50:19.920  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:19.921  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:19.929  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:19.933  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:19.933  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:19.945  1696 12819 I chatty  : uid=1000(system) HwBinder:1696_3 identical 2 lines
+01-02 01:50:19.947  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:19.948  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:19.949  1665  1665 I Zygote  : Process 32403 exited due to signal 9 (Killed)
+01-02 01:50:19.976  1918  1938 W ActivityManager: setHasOverlayUi called on unknown pid: 32403
+01-02 01:50:19.979  1918  1946 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 32403 in 89ms
+01-02 01:50:19.984  3849  3951 W SessionLifecycleManager: Handover failed. Creating new session controller.
+01-02 01:50:19.995  3849 32152 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 01:50:20.029  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:20.111  3849 32452 W LocationOracle: No location history returned by ContextManager
+01-02 01:50:20.120  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: exception when setting module id
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+01-02 01:50:20.174  2055  2463 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:50:20.195  2055 32442 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10117):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+01-02 01:50:20.207  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:20.299  3849  3951 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+01-02 01:50:20.302  3849  3951 I AudioController: Created new AudioSource
+01-02 01:50:20.350  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:20.352  3849 32152 I MicroRecognitionRunner: Starting detection.
+01-02 01:50:20.352  3849 32152 I MultipleReaderAudioSrc: Using micInputStream
+01-02 01:50:20.352  3849 32255 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:20.365  1714 32455 I AudioFlinger: AudioFlinger's thread 0x72de25bafcc0 tid=32455 ready to run
+01-02 01:50:20.401  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.412  1918  2773 I AudioService.RecordingActivityMonitor: rec update riid:95 uid:10122 session:89 src:HOTWORD pack:com.google.android.googlequicksearchbox
+01-02 01:50:20.413  3849 32255 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:20.454  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:20.520  3849 32154 E PlaceStateUpdater: Received no places
+01-02 01:50:20.542  2055 32442 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+01-02 01:50:20.553  3849 32164 E PlaceStateUpdater: Received no places
+01-02 01:50:20.566  2055 32457 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:20.566  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:20.567  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.567  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:20.568  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.591  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.593  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.609  2055 32460 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.614  2055 32332 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:20.615  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:20.616  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.620  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.627  2055 32457 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+01-02 01:50:20.628  2055 32457 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:20.642  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+01-02 01:50:20.642  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:20.645  2055 32457 I Places  : Converted 0 out of 1 WiFi scans
+01-02 01:50:20.646  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+01-02 01:50:20.646  2055  2055 W Places  : BLE failure while scanning - code 5
+01-02 01:50:20.650  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.650  2055 32457 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:20.650  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.652  2055 32457 I PlacesLogger: [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+01-02 01:50:20.658  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.662  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.666  2055 32332 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:20.667  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:20.667  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.669  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.685  3849 32160 E PlaceStateUpdater: Received no places
+01-02 01:50:20.699  2055 32457 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:20.699  2055 32457 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.699  2055 32457 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:20.699  2055 32457 W LogUtils: 
+01-02 01:50:20.699  2055 32457 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:20.700  2055 32457 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:20.700  2055 32457 W LogUtils: [Places]: ?: getPlaceInfos (SLS) failure
+01-02 01:50:20.700  2055 32457 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:20.700  2055 32457 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:20.700  2055 32457 W LogUtils: 
+01-02 01:50:20.700  2055 32457 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:20.700  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.701  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:20.703  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:21.947  1918  1934 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+01-02 01:50:21.970  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:21.970  1918  2770 I chatty  : uid=1000(system) Binder:1918_C identical 8 lines
+01-02 01:50:21.970  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:21.987  1665  1665 D Zygote  : Forked child process 32473
+01-02 01:50:21.988  1918  1945 I ActivityManager: Start proc 32473:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+01-02 01:50:21.991 32473 32473 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:21.997  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:21.999  1918  2770 I chatty  : uid=1000(system) Binder:1918_C identical 28 lines
+01-02 01:50:21.999  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:22.080  3849  3951 I MicroDetector: Keeping mic open: false
+01-02 01:50:22.084  3849 32159 I DeviceStateChecker: DeviceStateChecker cancelled
+01-02 01:50:22.086  3849 32256 I MicroRecognitionRunner: Stopping hotword detection.
+01-02 01:50:22.087  3849 32257 I AudioController: internalShutdown
+01-02 01:50:22.090 32473 32473 W RenderThread: type=1400 audit(0.0:9889): avc: denied { write } for name="property_service" dev="tmpfs" ino=264 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+01-02 01:50:22.096  1728  1956 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:22.096  1728  1956 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:22.100 32473 32495 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+01-02 01:50:22.101 32473 32495 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+01-02 01:50:22.102  3849 32257 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:22.102  3849 32257 E AudioSource: Stop listening is called on already closed AudioSource
+01-02 01:50:22.104  3849 32152 I MicroRecognitionRunner: Detection finished
+01-02 01:50:22.115  1918  2773 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+01-02 01:50:22.137  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:22.140  1918  2770 I chatty  : uid=1000(system) Binder:1918_C identical 48 lines
+01-02 01:50:22.140  1918  2770 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:22.142 32473 32495 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:50:22.143 32473 32495 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:50:22.144 32473 32495 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:50:22.147 32473 32473 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@59cea9a
+01-02 01:50:22.163 32473 32473 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:50:22.175  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:22.270  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:22.270  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:22.270  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:22.276  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:22.322  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:22.389  3849 32257 I PBSessionCacheImpl: Deleted sessionId[155427499454] from persistence.
+01-02 01:50:22.397  3849  3951 W SearchServiceCore: Abort, client detached.
+01-02 01:50:22.654 32473 32503 I OBD2Updater: background check scheduled
+01-02 01:50:22.671 32473 32473 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+01-02 01:50:22.700 32473 32473 I OBD2Graphs: order: 0C,0D,11
+01-02 01:50:22.719 32473 32473 I OBD2Startup: screen built in 536 ms (process start to screen: 169 ms): theme 61, layout 288, views 14, dashboard 22, buttons 86, settings 6, deeper checks 3, sections 5, graphs 35, rest 16
+01-02 01:50:22.856 32473 32492 D HostConnection: HostConnection::get() New Host Connection established 0x79aa2fe36d60, tid 32492
+01-02 01:50:22.860 32473 32492 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:22.885 32473 32492 D EGL_emulation: eglCreateContext: 0x79a95268fb80: maj 3 min 0 rcv 3
+01-02 01:50:22.888 32473 32492 D EGL_emulation: eglMakeCurrent: 0x79a95268fb80: ver 3 0 (tinfo 0x79a99fda0d80)
+01-02 01:50:22.895  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:22.896  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:22.896 32473 32492 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:22.898 32473 32492 D HostConnection: createUnique: call
+01-02 01:50:22.929 32473 32492 D HostConnection: HostConnection::get() New Host Connection established 0x79a95268fcc0, tid 32492
+01-02 01:50:22.934 32473 32492 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:22.934 32473 32492 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:22.934 32473 32492 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff6000 size 0x2000
+01-02 01:50:22.935  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:22.936  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:22.944 32473 32492 D EGL_emulation: eglMakeCurrent: 0x79a95268fb80: ver 3 0 (tinfo 0x79a99fda0d80)
+01-02 01:50:23.674 32473 32492 I OpenGLRenderer: Davey! duration=873ms; Flags=1, IntendedVsync=12467231805145, Vsync=12467231805145, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12467247624780, AnimationStart=12467247667600, PerformTraversalsStart=12467247719750, DrawStart=12467369332200, SyncQueued=12467375710450, SyncStart=12467376389160, IssueDrawCommandsStart=12467376494350, SwapBuffers=12468037340630, FrameCompleted=12468106410240, DequeueBufferDuration=46000, QueueBufferDuration=454000, 
+01-02 01:50:23.676 32473 32473 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+01-02 01:50:23.690  1918  1943 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s730ms
+01-02 01:50:23.779 32473 32492 I OpenGLRenderer: Davey! duration=939ms; Flags=0, IntendedVsync=12467265142146, Vsync=12468098475446, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12468108228150, AnimationStart=12468108274260, PerformTraversalsStart=12468108372100, DrawStart=12468108481280, SyncQueued=12468114071050, SyncStart=12468120369280, IssueDrawCommandsStart=12468125002540, SwapBuffers=12468150368690, FrameCompleted=12468211174510, DequeueBufferDuration=75000, QueueBufferDuration=4630000, 
+01-02 01:50:23.919  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:27.461  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:27.476  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:27.479  2055 32457 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+01-02 01:50:27.479  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:27.480  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+01-02 01:50:27.483  2055 32457 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:27.510  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:27.511  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:27.548  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:27.977 32473 32510 D ProfileInstaller: Skipping profile installation for com.obdreader.app
+01-02 01:50:28.835  1918  2138 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 32516
+01-02 01:50:28.836  1918  2138 I ActivityManager: Killing 32473:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+01-02 01:50:28.840  1918  2138 W ActivityTaskManager: Force removing ActivityRecord{ff1d088 u0 com.obdreader.app/.HomeActivity t20 f}: app died, no saved state
+01-02 01:50:28.847  1918  2138 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:28.855  1918  2138 I chatty  : uid=1000(system) Binder:1918_4 identical 18 lines
+01-02 01:50:28.855  1918  2138 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:28.872  1665  1665 I Zygote  : Process 32473 exited due to signal 9 (Killed)
+01-02 01:50:28.878  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:28.879  1696 12819 I chatty  : uid=1000(system) HwBinder:1696_3 identical 1 line
+01-02 01:50:28.880  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:28.882  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:28.889  1918  1938 W ActivityManager: setHasOverlayUi called on unknown pid: 32473
+01-02 01:50:28.897  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:28.900  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:28.901  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:50:28.904  1918  1946 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 32473 in 63ms
+01-02 01:50:28.908  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:28.908  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:28.924  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:28.942  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:28.943  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:28.992  3849  3951 W SessionLifecycleManager: Handover failed. Creating new session controller.
+01-02 01:50:29.008  3849 32160 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 01:50:29.040  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:29.073  3849 32452 W LocationOracle: No location history returned by ContextManager
+01-02 01:50:29.164  3849  3951 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+01-02 01:50:29.215  3849  3951 I AudioController: Created new AudioSource
+01-02 01:50:29.226  3849 32160 I MicroRecognitionRunner: Starting detection.
+01-02 01:50:29.226  3849 32160 I MultipleReaderAudioSrc: Using micInputStream
+01-02 01:50:29.226  3849 32153 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:29.260  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:29.268  1714 32521 I AudioFlinger: AudioFlinger's thread 0x72de25baf7c0 tid=32521 ready to run
+01-02 01:50:29.278  1918  2969 I AudioService.RecordingActivityMonitor: rec update riid:103 uid:10122 session:97 src:HOTWORD pack:com.google.android.googlequicksearchbox
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: exception when setting module id
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+01-02 01:50:29.279  2055  2463 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:50:29.280  3849 32153 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:29.291  2055 32440 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10117):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+01-02 01:50:29.301  2055 32337 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.313  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:29.379  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:29.384  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:29.385  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.386  2055 32523 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:29.387  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.414  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.416  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.419  3849 32164 E PlaceStateUpdater: Received no places
+01-02 01:50:29.423  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.440  2055 32332 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:29.440  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:29.440  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.444  3849 32152 E PlaceStateUpdater: Received no places
+01-02 01:50:29.445  2055 32440 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+01-02 01:50:29.464  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.474  2055 32523 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+01-02 01:50:29.475  2055 32332 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:29.475  2055 32523 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:29.475  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:29.475  2055 32332 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.481  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+01-02 01:50:29.481  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:29.485  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+01-02 01:50:29.488  2055 32523 I Places  : Converted 0 out of 1 WiFi scans
+01-02 01:50:29.489  2055  2055 W Places  : BLE failure while scanning - code 5
+01-02 01:50:29.492  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.493  2055 32523 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:29.493  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.493  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.494  2055 32523 I PlacesLogger: [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+01-02 01:50:29.499  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.500  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.512  2055 32523 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:29.512  2055 32523 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.512  2055 32523 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:29.512  2055 32523 W LogUtils: 
+01-02 01:50:29.512  2055 32523 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:29.512  2055 32523 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:29.516  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.517  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.525  2055 32523 W LogUtils: [Places]: ?: getPlaceInfos (SLS) failure
+01-02 01:50:29.525  2055 32523 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:29.525  2055 32523 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:29.525  2055 32523 W LogUtils: 
+01-02 01:50:29.525  2055 32523 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:29.526  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:29.527  3849 32154 E PlaceStateUpdater: Received no places
+01-02 01:50:30.943  1918  2969 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+01-02 01:50:30.949  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:30.949  1918  3286 I chatty  : uid=1000(system) Binder:1918_20 identical 8 lines
+01-02 01:50:30.949  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:30.971  1665  1665 D Zygote  : Forked child process 32533
+01-02 01:50:30.979 32533 32533 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:30.986  1918  3286 I ActivityManager: Start proc 32533:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+01-02 01:50:30.989  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:30.993  1918  3286 I chatty  : uid=1000(system) Binder:1918_20 identical 28 lines
+01-02 01:50:30.993  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:31.035  1918  3280 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+01-02 01:50:31.042  1728  1956 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:31.060 32533 32533 W RenderThread: type=1400 audit(0.0:9890): avc: denied { write } for name="property_service" dev="tmpfs" ino=264 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+01-02 01:50:31.068  1728  1956 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:31.069 32533 32554 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+01-02 01:50:31.069 32533 32554 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+01-02 01:50:31.072 32533 32554 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:50:31.073 32533 32554 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:50:31.074 32533 32554 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:50:31.127  3849  3951 I MicroDetector: Keeping mic open: false
+01-02 01:50:31.128  3849 32159 I DeviceStateChecker: DeviceStateChecker cancelled
+01-02 01:50:31.128  3849 32257 I AudioController: internalShutdown
+01-02 01:50:31.130  3849 32255 I MicroRecognitionRunner: Stopping hotword detection.
+01-02 01:50:31.180  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:31.189  3849 32257 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:31.190  3849 32257 E AudioSource: Stop listening is called on already closed AudioSource
+01-02 01:50:31.197  3849 32160 I MicroRecognitionRunner: Detection finished
+01-02 01:50:31.253  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:31.257  1918  3286 I chatty  : uid=1000(system) Binder:1918_20 identical 48 lines
+01-02 01:50:31.258  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:31.260 32533 32533 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@59cea9a
+01-02 01:50:31.269 32533 32533 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:50:31.329  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:31.329  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:31.329  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:31.341  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:31.352  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:31.360  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:31.407  3849  3951 W SearchServiceCore: Abort, client detached.
+01-02 01:50:31.426  3849 32257 I PBSessionCacheImpl: Deleted sessionId[155427499455] from persistence.
+01-02 01:50:31.659 32533 32562 I OBD2Updater: background check scheduled
+01-02 01:50:31.670 32533 32533 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+01-02 01:50:31.700 32533 32533 I OBD2Graphs: order: 0C,0D,11
+01-02 01:50:31.719 32533 32533 I OBD2Startup: screen built in 447 ms (process start to screen: 275 ms): theme 32, layout 237, views 13, dashboard 21, buttons 77, settings 6, deeper checks 3, sections 6, graphs 35, rest 17
+01-02 01:50:31.737  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:31.864 32533 32552 D HostConnection: HostConnection::get() New Host Connection established 0x79aa2fe37760, tid 32552
+01-02 01:50:31.864 32533 32552 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:31.890 32533 32552 D EGL_emulation: eglCreateContext: 0x79a952aa04a0: maj 3 min 0 rcv 3
+01-02 01:50:31.893 32533 32552 D EGL_emulation: eglMakeCurrent: 0x79a952aa04a0: ver 3 0 (tinfo 0x79a99fdaca40)
+01-02 01:50:31.919  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:31.921  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:31.921 32533 32552 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:31.926 32533 32552 D HostConnection: createUnique: call
+01-02 01:50:31.948 32533 32552 D HostConnection: HostConnection::get() New Host Connection established 0x79a952aa05e0, tid 32552
+01-02 01:50:31.949 32533 32552 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:31.949 32533 32552 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:31.949 32533 32552 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff6000 size 0x2000
+01-02 01:50:31.950  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:31.950  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:31.959 32533 32552 D EGL_emulation: eglMakeCurrent: 0x79a952aa04a0: ver 3 0 (tinfo 0x79a99fdaca40)
+01-02 01:50:32.692 32533 32552 I OpenGLRenderer: Davey! duration=891ms; Flags=1, IntendedVsync=12476231764922, Vsync=12476231764922, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12476247747370, AnimationStart=12476247785880, PerformTraversalsStart=12476247830370, DrawStart=12476382773680, SyncQueued=12476390476300, SyncStart=12476391230580, IssueDrawCommandsStart=12476391339230, SwapBuffers=12477059309460, FrameCompleted=12477123764490, DequeueBufferDuration=55000, QueueBufferDuration=667000, 
+01-02 01:50:32.694 32533 32533 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+01-02 01:50:32.698  1918  1943 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s753ms
+01-02 01:50:32.805 32533 32552 I OpenGLRenderer: Davey! duration=945ms; Flags=0, IntendedVsync=12476281744582, Vsync=12477115077882, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12477126167080, AnimationStart=12477126205260, PerformTraversalsStart=12477126295150, DrawStart=12477126413790, SyncQueued=12477135749530, SyncStart=12477146315680, IssueDrawCommandsStart=12477146458420, SwapBuffers=12477185820610, FrameCompleted=12477237500920, DequeueBufferDuration=50000, QueueBufferDuration=565000, 
+01-02 01:50:32.864  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:36.356 32533 32568 D ProfileInstaller: Skipping profile installation for com.obdreader.app
+01-02 01:50:36.461  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:36.467  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:36.483  2055 32523 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+01-02 01:50:36.483  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:36.483  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+01-02 01:50:36.489  2055 32523 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:36.519  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:36.522  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:36.558  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:37.771  1918  3286 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 32575
+01-02 01:50:37.771  1918  3286 I ActivityManager: Killing 32533:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+01-02 01:50:37.772  1918  3286 W ActivityTaskManager: Force removing ActivityRecord{9f7b463 u0 com.obdreader.app/.HomeActivity t22 f}: app died, no saved state
+01-02 01:50:37.784  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:37.798  1918  3286 I chatty  : uid=1000(system) Binder:1918_20 identical 18 lines
+01-02 01:50:37.798  1918  3286 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:37.824  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.827  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.828  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:37.831  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.836  1665  1665 I Zygote  : Process 32533 exited due to signal 9 (Killed)
+01-02 01:50:37.842  1918  1938 W ActivityManager: setHasOverlayUi called on unknown pid: 32533
+01-02 01:50:37.845  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:37.845  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:37.854  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:37.855  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:50:37.866  1918  1946 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 32533 in 90ms
+01-02 01:50:37.877  3849  3951 W SessionLifecycleManager: Handover failed. Creating new session controller.
+01-02 01:50:37.878  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.881  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.881  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:37.881  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:37.912  3849  3951 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 01:50:37.936  3849 32164 W LocationOracle: No location history returned by ContextManager
+01-02 01:50:37.991  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: exception when setting module id
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+01-02 01:50:38.037  2055  2463 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:50:38.108  3849  3951 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+01-02 01:50:38.140  3849  3951 I AudioController: Created new AudioSource
+01-02 01:50:38.143  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:38.158  3849 32160 I MicroRecognitionRunner: Starting detection.
+01-02 01:50:38.158  2055 32440 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10117):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+01-02 01:50:38.159  3849 32160 I MultipleReaderAudioSrc: Using micInputStream
+01-02 01:50:38.160  3849 32255 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:38.176  1714 32580 I AudioFlinger: AudioFlinger's thread 0x72de24a1e540 tid=32580 ready to run
+01-02 01:50:38.196  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.202  1918  3282 I AudioService.RecordingActivityMonitor: rec update riid:111 uid:10122 session:105 src:HOTWORD pack:com.google.android.googlequicksearchbox
+01-02 01:50:38.203  3849 32255 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:38.215  1918  1929 I system_server: Background young concurrent copying GC freed 60254(2800KB) AllocSpace objects, 28(1072KB) LOS objects, 20% free, 14MB/18MB, paused 4.051ms total 145.705ms
+01-02 01:50:38.239  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:38.279  3849 32452 E PlaceStateUpdater: Received no places
+01-02 01:50:38.388  3849 32159 E PlaceStateUpdater: Received no places
+01-02 01:50:38.389  2055 32440 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+01-02 01:50:38.444  2055 32583 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:38.445  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.445  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.455  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.460  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:38.461  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:38.468  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.470  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.475  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.476  2055 32583 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+01-02 01:50:38.476  2055 32583 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:38.487  2055 32583 I Places  : Converted 0 out of 1 WiFi scans
+01-02 01:50:38.492  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.492  2055 32583 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:38.493  2055 32583 I PlacesLogger: [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+01-02 01:50:38.493  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+01-02 01:50:38.493  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.493  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:38.494  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+01-02 01:50:38.494  2055  2055 W Places  : BLE failure while scanning - code 5
+01-02 01:50:38.497  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.509  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.516  2055 32442 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:38.516  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:38.516  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.516  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.526  3849 32152 E PlaceStateUpdater: Received no places
+01-02 01:50:38.530  2055 32442 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:38.530  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:38.530  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.563  2055 32583 W LogUtils: [Places]: ?: getPlaceInfos (SLS) failure
+01-02 01:50:38.563  2055 32583 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.563  2055 32583 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:38.563  2055 32583 W LogUtils: 
+01-02 01:50:38.563  2055 32583 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:38.565  2055 32583 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:38.565  2055 32583 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:38.565  2055 32583 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:38.565  2055 32583 W LogUtils: 
+01-02 01:50:38.565  2055 32583 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:38.565  2055 32583 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:38.565  2055 32585 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.566  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:38.566  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:39.832  1918  3286 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+01-02 01:50:39.838  1918  2961 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:39.838  1918  2961 I chatty  : uid=1000(system) Binder:1918_10 identical 8 lines
+01-02 01:50:39.838  1918  2961 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:39.843  1665  1665 D Zygote  : Forked child process 32596
+01-02 01:50:39.845 32596 32596 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:39.850  1918  1945 I ActivityManager: Start proc 32596:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+01-02 01:50:39.880  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:39.888  1918  3282 I chatty  : uid=1000(system) Binder:1918_1C identical 28 lines
+01-02 01:50:39.889  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:39.990  3849  3951 I MicroDetector: Keeping mic open: false
+01-02 01:50:39.991  3849 32256 I AudioController: internalShutdown
+01-02 01:50:39.991  3849 32164 I DeviceStateChecker: DeviceStateChecker cancelled
+01-02 01:50:39.992  3849 32257 I MicroRecognitionRunner: Stopping hotword detection.
+01-02 01:50:40.000 32596 32596 W RenderThread: type=1400 audit(0.0:9891): avc: denied { write } for name="property_service" dev="tmpfs" ino=264 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+01-02 01:50:40.006  1728  2529 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:40.008  1728  2529 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:40.013  1918  3282 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+01-02 01:50:40.014  3849 32256 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:40.014  3849 32256 E AudioSource: Stop listening is called on already closed AudioSource
+01-02 01:50:40.017 32596 32617 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+01-02 01:50:40.017 32596 32617 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+01-02 01:50:40.020 32596 32617 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:50:40.020 32596 32617 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:50:40.021 32596 32617 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:50:40.024  3849 32160 I MicroRecognitionRunner: Detection finished
+01-02 01:50:40.096  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:40.098  1918  3282 I chatty  : uid=1000(system) Binder:1918_1C identical 48 lines
+01-02 01:50:40.099  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:40.138 32596 32596 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@59cea9a
+01-02 01:50:40.155  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:40.170 32596 32596 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:50:40.248  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:40.248  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:40.248  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:40.254  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:40.278  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:40.328  3849 32153 I PBSessionCacheImpl: Deleted sessionId[155427499456] from persistence.
+01-02 01:50:40.363  3849  3951 W SearchServiceCore: Abort, client detached.
+01-02 01:50:40.602 32596 32626 I OBD2Updater: background check scheduled
+01-02 01:50:40.619 32596 32596 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+01-02 01:50:40.649 32596 32596 I OBD2Graphs: order: 0C,0D,11
+01-02 01:50:40.668 32596 32596 I OBD2Startup: screen built in 496 ms (process start to screen: 280 ms): theme 73, layout 232, views 15, dashboard 24, buttons 85, settings 6, deeper checks 3, sections 5, graphs 36, rest 17
+01-02 01:50:40.701  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:40.809 32596 32615 D HostConnection: HostConnection::get() New Host Connection established 0x79aa2fe36d60, tid 32615
+01-02 01:50:40.811 32596 32615 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:40.814 32596 32615 D EGL_emulation: eglCreateContext: 0x79a95288ef00: maj 3 min 0 rcv 3
+01-02 01:50:40.815 32596 32615 D EGL_emulation: eglMakeCurrent: 0x79a95288ef00: ver 3 0 (tinfo 0x79a99fdacae0)
+01-02 01:50:40.857  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:40.858  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:40.858 32596 32615 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:40.859 32596 32615 D HostConnection: createUnique: call
+01-02 01:50:40.908 32596 32615 D HostConnection: HostConnection::get() New Host Connection established 0x79a95288f040, tid 32615
+01-02 01:50:40.908 32596 32615 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:40.909 32596 32615 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:40.909 32596 32615 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff6000 size 0x2000
+01-02 01:50:40.910  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:40.911  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:40.917 32596 32615 D EGL_emulation: eglMakeCurrent: 0x79a95288ef00: ver 3 0 (tinfo 0x79a99fdacae0)
+01-02 01:50:41.371  1918  2969 E memtrack: Couldn't load memtrack module
+01-02 01:50:41.371  1918  2969 W android.os.Debug: failed to get memory consumption info: -1
+01-02 01:50:41.685 32596 32615 I OpenGLRenderer: Davey! duration=934ms; Flags=1, IntendedVsync=12485181601947, Vsync=12485181601947, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12485193936970, AnimationStart=12485193978120, PerformTraversalsStart=12485194027650, DrawStart=12485342270100, SyncQueued=12485349373340, SyncStart=12485350196550, IssueDrawCommandsStart=12485350310850, SwapBuffers=12486046148650, FrameCompleted=12486116548960, DequeueBufferDuration=1041000, QueueBufferDuration=1124000, 
+01-02 01:50:41.686 32596 32596 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+01-02 01:50:41.693  1918  1943 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s857ms
+01-02 01:50:41.781 32596 32615 I OpenGLRenderer: Davey! duration=981ms; Flags=0, IntendedVsync=12485231606316, Vsync=12486114939614, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12486118478770, AnimationStart=12486118522310, PerformTraversalsStart=12486118624000, DrawStart=12486118756140, SyncQueued=12486121177490, SyncStart=12486121501260, IssueDrawCommandsStart=12486125072450, SwapBuffers=12486142096260, FrameCompleted=12486213429760, DequeueBufferDuration=1758000, QueueBufferDuration=1412000, 
+01-02 01:50:41.938  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:42.042 32596 32607 I m.obdreader.ap: Background young concurrent copying GC freed 295482(11MB) AllocSpace objects, 13(856KB) LOS objects, 55% free, 4846KB/10MB, paused 7.832ms total 196.088ms
+01-02 01:50:45.406 32596 32632 D ProfileInstaller: Skipping profile installation for com.obdreader.app
+01-02 01:50:45.432  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:45.440  2055 32590 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:45.453  2055 32583 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+01-02 01:50:45.453  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:45.453  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+01-02 01:50:45.458  2055 32583 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:45.487  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:45.489  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:45.533  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:46.763  1918  2969 I ActivityManager: Force stopping com.obdreader.app appid=10146 user=0: from pid 32639
+01-02 01:50:46.763  1918  2969 I ActivityManager: Killing 32596:com.obdreader.app/u0a146 (adj 0): stop com.obdreader.app
+01-02 01:50:46.768  1918  2969 W ActivityTaskManager: Force removing ActivityRecord{72078dd u0 com.obdreader.app/.HomeActivity t24 f}: app died, no saved state
+01-02 01:50:46.774  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:46.777  1918  2969 I chatty  : uid=1000(system) Binder:1918_12 identical 18 lines
+01-02 01:50:46.777  1918  2969 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:46.793  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:46.794  1696 12819 I chatty  : uid=1000(system) HwBinder:1696_3 identical 1 line
+01-02 01:50:46.795  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:46.802  1665  1665 I Zygote  : Process 32596 exited due to signal 9 (Killed)
+01-02 01:50:46.805  1918  1938 W ActivityManager: setHasOverlayUi called on unknown pid: 32596
+01-02 01:50:46.808  1918  1946 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 32596 in 44ms
+01-02 01:50:46.811  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:46.812  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:50:46.837  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:46.848  3849  3849 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 01:50:46.857  3849  3951 W SessionLifecycleManager: Handover failed. Creating new session controller.
+01-02 01:50:46.858  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:46.863  1696 12819 I chatty  : uid=1000(system) HwBinder:1696_3 identical 1 line
+01-02 01:50:46.864  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:46.865  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:46.899  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:46.899  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:46.923  2564  2577 W System  : A resource failed to call end. 
+01-02 01:50:46.923  2564  2577 I chatty  : uid=10108(com.google.android.apps.nexuslauncher) FinalizerDaemon identical 3 lines
+01-02 01:50:46.923  2564  2577 W System  : A resource failed to call end. 
+01-02 01:50:46.972  3849 32154 W LocationOracle: No location history returned by ContextManager
+01-02 01:50:46.982  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:47.050  3849  3951 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+01-02 01:50:47.053  3849  3951 I AudioController: Created new AudioSource
+01-02 01:50:47.061  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:47.064  3849 32160 I MicroRecognitionRunner: Starting detection.
+01-02 01:50:47.064  3849 32160 I MultipleReaderAudioSrc: Using micInputStream
+01-02 01:50:47.064  3849 32257 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:47.092  1714 32644 I AudioFlinger: AudioFlinger's thread 0x72de24a1e640 tid=32644 ready to run
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: exception when setting module id
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+01-02 01:50:47.134  2055  2463 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:50:47.158  2055 32442 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10117):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+01-02 01:50:47.162  3849 32257 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:47.164  1918  2961 I AudioService.RecordingActivityMonitor: rec update riid:119 uid:10122 session:113 src:HOTWORD pack:com.google.android.googlequicksearchbox
+01-02 01:50:47.193  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.195  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:47.241  3849 32159 E PlaceStateUpdater: Received no places
+01-02 01:50:47.307  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:47.308  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:47.316  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.316  2055 32646 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:47.317  2055 32590 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.337  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.341  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.342  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.354  3849 32164 E PlaceStateUpdater: Received no places
+01-02 01:50:47.355  2055 32584 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:47.355  2055 32584 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:47.355  2055 32584 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.361  2055 32442 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+01-02 01:50:47.371  2055 32584 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:47.371  2055 32584 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:47.371  2055 32584 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.376  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.384  2055 32646 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+01-02 01:50:47.384  2055 32646 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:47.391  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+01-02 01:50:47.392  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:47.392  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+01-02 01:50:47.392  2055  2055 W Places  : BLE failure while scanning - code 5
+01-02 01:50:47.396  2055 32646 I Places  : Converted 0 out of 1 WiFi scans
+01-02 01:50:47.398  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.399  2055 32646 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:47.399  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.399  2055 32646 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:47.399  2055 32646 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.399  2055 32646 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:47.399  2055 32646 W LogUtils: 
+01-02 01:50:47.399  2055 32646 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:47.399  2055 32646 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:47.402  2055 32646 I PlacesLogger: [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+01-02 01:50:47.405  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.406  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.412  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.415  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.417  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:47.433  3849 32164 E PlaceStateUpdater: Received no places
+01-02 01:50:47.436  2055 32646 W LogUtils: [Places]: ?: getPlaceInfos (SLS) failure
+01-02 01:50:47.436  2055 32646 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:47.436  2055 32646 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:47.436  2055 32646 W LogUtils: 
+01-02 01:50:47.436  2055 32646 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:47.437  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:48.816  1918  2969 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.MainActivity} from uid 2000
+01-02 01:50:48.824  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:48.824  1918  1934 I chatty  : uid=1000(system) Binder:1918_2 identical 8 lines
+01-02 01:50:48.824  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:48.830  1665  1665 D Zygote  : Forked child process 32656
+01-02 01:50:48.832 32656 32656 W m.obdreader.ap: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:48.843  1918  1945 I ActivityManager: Start proc 32656:com.obdreader.app/u0a146 for activity {com.obdreader.app/com.obdreader.app.MainActivity}
+01-02 01:50:48.850  1918  2961 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:48.853  1918  2961 I chatty  : uid=1000(system) Binder:1918_10 identical 28 lines
+01-02 01:50:48.856  1918  2961 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:48.964  3849 32152 I DeviceStateChecker: DeviceStateChecker cancelled
+01-02 01:50:48.966  3849  3951 I MicroDetector: Keeping mic open: false
+01-02 01:50:48.967  3849 32256 I AudioController: internalShutdown
+01-02 01:50:48.967  3849 32255 I MicroRecognitionRunner: Stopping hotword detection.
+01-02 01:50:48.970 32656 32656 W RenderThread: type=1400 audit(0.0:9892): avc: denied { write } for name="property_service" dev="tmpfs" ino=264 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.obdreader.app
+01-02 01:50:48.986  1728  1807 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:48.987  1728  1807 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+01-02 01:50:48.987 32656 32678 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+01-02 01:50:48.990 32656 32678 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+01-02 01:50:48.990  3849 32256 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:48.990  3849 32256 E AudioSource: Stop listening is called on already closed AudioSource
+01-02 01:50:48.995  3849 32160 I MicroRecognitionRunner: Detection finished
+01-02 01:50:49.010 32656 32678 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:50:49.011 32656 32678 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:50:49.015 32656 32678 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:50:49.016  1918  1934 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.obdreader.app/.HomeActivity} from uid 10146
+01-02 01:50:49.034  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:49.045  1918  1934 I chatty  : uid=1000(system) Binder:1918_2 identical 48 lines
+01-02 01:50:49.045  1918  1934 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:49.047 32656 32656 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@59cea9a
+01-02 01:50:49.062  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:49.087 32656 32656 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:50:49.156  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:49.156  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:49.156  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:49.176  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:49.198  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:49.293  3849 32257 I PBSessionCacheImpl: Deleted sessionId[155427499457] from persistence.
+01-02 01:50:49.296  3849  3951 W SearchServiceCore: Abort, client detached.
+01-02 01:50:49.507 32656 32686 I OBD2Updater: background check scheduled
+01-02 01:50:49.524 32656 32656 W TabLayout: MODE_SCROLLABLE + GRAVITY_FILL is not supported, GRAVITY_START will be used instead
+01-02 01:50:49.553 32656 32656 I OBD2Graphs: order: 0C,0D,11
+01-02 01:50:49.572 32656 32656 I OBD2Startup: screen built in 479 ms (process start to screen: 214 ms): theme 31, layout 269, views 14, dashboard 21, buttons 79, settings 6, deeper checks 3, sections 5, graphs 35, rest 16
+01-02 01:50:49.601  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:49.700 32656 32675 D HostConnection: HostConnection::get() New Host Connection established 0x79aa2fd91f20, tid 32675
+01-02 01:50:49.705 32656 32675 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:49.740 32656 32675 D EGL_emulation: eglCreateContext: 0x79a952e6dc80: maj 3 min 0 rcv 3
+01-02 01:50:49.746 32656 32675 D EGL_emulation: eglMakeCurrent: 0x79a952e6dc80: ver 3 0 (tinfo 0x79a99fd76800)
+01-02 01:50:49.753  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:49.754  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+01-02 01:50:49.754 32656 32675 W Gralloc3: mapper 3.x is not supported
+01-02 01:50:49.755 32656 32675 D HostConnection: createUnique: call
+01-02 01:50:49.778 32656 32675 D HostConnection: HostConnection::get() New Host Connection established 0x79a952e6ddc0, tid 32675
+01-02 01:50:49.778 32656 32675 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:49.779 32656 32675 D eglCodecCommon: allocate: Ask for block of size 0x1000
+01-02 01:50:49.779 32656 32675 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff6000 size 0x2000
+01-02 01:50:49.779  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:49.780  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:49.787 32656 32675 D EGL_emulation: eglMakeCurrent: 0x79a952e6dc80: ver 3 0 (tinfo 0x79a99fd76800)
+01-02 01:50:50.475 32656 32675 I OpenGLRenderer: Davey! duration=824ms; Flags=1, IntendedVsync=12494081651536, Vsync=12494081651536, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12494096391160, AnimationStart=12494096424740, PerformTraversalsStart=12494096464050, DrawStart=12494211909760, SyncQueued=12494218625190, SyncStart=12494219444400, IssueDrawCommandsStart=12494219519890, SwapBuffers=12494839662960, FrameCompleted=12494906675520, DequeueBufferDuration=50000, QueueBufferDuration=1524000, 
+01-02 01:50:50.477 32656 32656 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+01-02 01:50:50.490  1918  1943 I ActivityTaskManager: Displayed com.obdreader.app/.HomeActivity: +1s665ms
+01-02 01:50:50.609 32656 32675 I OpenGLRenderer: Davey! duration=912ms; Flags=0, IntendedVsync=12494114995428, Vsync=12494898328730, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=12494908886130, AnimationStart=12494908954560, PerformTraversalsStart=12494909056250, DrawStart=12494909188740, SyncQueued=12494910907750, SyncStart=12494923711490, IssueDrawCommandsStart=12494951182430, SwapBuffers=12495002541490, FrameCompleted=12495040672110, DequeueBufferDuration=58000, QueueBufferDuration=248000, 
+01-02 01:50:50.655  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:50.918  1778  1778 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+01-02 01:50:51.544  1918  1937 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+01-02 01:50:51.546  1918  1937 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+01-02 01:50:53.128  1791  1791 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+01-02 01:50:53.547  1918  1944 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+01-02 01:50:53.547  1918  1944 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-02 01:50:54.343  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:54.348  1918  1943 E memtrack: Couldn't load memtrack module
+01-02 01:50:54.348  1918  1943 W android.os.Debug: failed to get memory consumption info: -1
+01-02 01:50:54.349  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:54.353  2055 32646 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+01-02 01:50:54.354  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:54.354  2055  2055 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+01-02 01:50:54.358  2055 32646 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:54.383  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:54.384  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:54.422  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:54.502 32656 32696 D ProfileInstaller: Skipping profile installation for com.obdreader.app
+01-02 01:50:55.620 32700 32700 W app_process: type=1400 audit(0.0:9893): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:55.633 32700 32700 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:50:55.640 32700 32700 I chatty  : uid=2000(shell) app_process identical 1 line
+01-02 01:50:55.640 32700 32700 W app_process: type=1400 audit(0.0:9895): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=170 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:50:55.641 32700 32700 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 01:50:55.641 32700 32700 I AndroidRuntime: Using default boot image
+01-02 01:50:55.641 32700 32700 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 01:50:55.641 32700 32700 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:50:55.641 32700 32700 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 01:50:55.642 32700 32700 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:50:55.674 32700 32700 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:50:55.676 32700 32700 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:50:55.679 32700 32700 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:50:55.686 32700 32700 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 01:50:55.688 32700 32700 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 01:50:55.692  1918  1935 D AutofillManagerService: Close system dialogs
+01-02 01:50:55.692  2075  2075 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{56a1e61 V.E...... ........ 0,0-1080,63} canPanelBeCollapsed(): false
+01-02 01:50:55.693  1918  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 01:50:55.698  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.698  1918  3282 I chatty  : uid=1000(system) Binder:1918_1C identical 14 lines
+01-02 01:50:55.698  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.698 32700 32700 D AndroidRuntime: Shutting down VM
+01-02 01:50:55.698  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.698  1918  3282 I chatty  : uid=1000(system) Binder:1918_1C identical 2 lines
+01-02 01:50:55.698  1918  3282 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.709  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.711  3849  3950 D EGL_emulation: eglMakeCurrent: 0xdd2c87a0: ver 3 0 (tinfo 0xd2ef7470)
+01-02 01:50:55.713  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.713  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.781  1918  1918 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 01:50:55.781  1918  1918 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+01-02 01:50:55.803  3849  3951 W SessionLifecycleManager: Handover failed. Creating new session controller.
+01-02 01:50:55.816  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.848  3849 32164 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 01:50:55.859  1696 12819 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.862  1696  1826 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+01-02 01:50:55.864  2564  3088 D EGL_emulation: eglMakeCurrent: 0x79a954f77d00: ver 3 0 (tinfo 0x79a954f7a9e0)
+01-02 01:50:55.903  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.903  1918  1939 I chatty  : uid=1000(system) android.anim identical 8 lines
+01-02 01:50:55.903  1918  1939 W InputReader: Device has associated, but no associated display id.
+01-02 01:50:55.922  3849 32159 W LocationOracle: No location history returned by ContextManager
+01-02 01:50:55.951  1696  1826 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 6639616
+01-02 01:50:55.983  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:55.993  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:56.004  1918  7559 D HostConnection: HostConnection::get() New Host Connection established 0x79a949ccfca0, tid 7559
+01-02 01:50:56.005  1918  7559 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:50:56.022  1728  1728 E Layer   : [Surface(name=AppWindowToken{987a67a token=Token{ef852a5 ActivityRecord{78ab89c u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t5}}})/@0x13ac65 - animation-leash#0] No local sync point found
+01-02 01:50:56.022  1728  1728 E Layer   : [Surface(name=AppWindowToken{38413d1 token=Token{dcd52f8 ActivityRecord{edb0a5b u0 com.obdreader.app/.HomeActivity t26}}})/@0x1b0f926 - animation-leash#0] No local sync point found
+01-02 01:50:56.024 32656 32675 D EGL_emulation: eglMakeCurrent: 0x79a952e6dc80: ver 3 0 (tinfo 0x79a99fd76800)
+01-02 01:50:56.048  1918  7559 D EGL_emulation: eglCreateContext: 0x79a949cd01a0: maj 3 min 0 rcv 3
+01-02 01:50:56.055  1918  7559 D EGL_emulation: eglMakeCurrent: 0x79a949cd01a0: ver 3 0 (tinfo 0x79a9a05e0c20)
+01-02 01:50:56.144  2564  2575 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 2856(265KB) AllocSpace objects, 5(280KB) LOS objects, 49% free, 3054KB/6108KB, paused 46.919ms total 133.368ms
+01-02 01:50:56.151  2564  2577 W System  : A resource failed to call release. 
+01-02 01:50:56.151  2564  2577 W System  : A resource failed to call release. 
+01-02 01:50:56.166  3849  3951 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+01-02 01:50:56.239  3849  3951 I AudioController: Created new AudioSource
+01-02 01:50:56.246  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:56.321  3849 32164 I MicroRecognitionRunner: Starting detection.
+01-02 01:50:56.321  3849 32164 I MultipleReaderAudioSrc: Using micInputStream
+01-02 01:50:56.323  3849 32257 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:56.336  2075  2088 I ndroid.systemu: NativeAlloc concurrent copying GC freed 94014(4890KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 7317KB/13MB, paused 771us total 340.179ms
+01-02 01:50:56.337  2075  2091 W InputChannel-JNI: Input channel object 'pip_input_consumer (client)' was finalized without being disposed!
+01-02 01:50:56.337  2075  2091 W InputChannel-JNI: Input channel object 'pip_input_consumer (client)' was finalized without being disposed!
+01-02 01:50:56.500  1714 32714 I AudioFlinger: AudioFlinger's thread 0x72de24a1e7c0 tid=32714 ready to run
+01-02 01:50:56.501  2075  2344 D EGL_emulation: eglMakeCurrent: 0x79a9a04474a0: ver 3 0 (tinfo 0x79a9a04c16a0)
+01-02 01:50:56.510  1918  3282 I AudioService.RecordingActivityMonitor: rec update riid:127 uid:10122 session:121 src:HOTWORD pack:com.google.android.googlequicksearchbox
+01-02 01:50:56.510  3849 32257 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+01-02 01:50:56.583  3849  3951 I MicroDetectionWorker: onReady
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: exception when setting module id
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):63)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at roo.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):71)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+01-02 01:50:56.621  2055  2463 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:50:56.655  1918  1929 I system_server: NativeAlloc concurrent copying GC freed 23634(1190KB) AllocSpace objects, 0(0B) LOS objects, 32% free, 12MB/18MB, paused 1.334ms total 259.469ms
+01-02 01:50:56.663  2055 32584 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10117):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2055). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+01-02 01:50:56.673  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.696  3849 32154 E PlaceStateUpdater: Received no places
+01-02 01:50:56.697  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:56.699  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+01-02 01:50:56.700  2055 32716 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+01-02 01:50:56.701  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.702  2055 32332 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.709  2055 32463 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.710  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.722  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.727  2055 32442 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:56.727  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:56.727  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.741  2055 32584 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+01-02 01:50:56.743  3849 32160 E PlaceStateUpdater: Received no places
+01-02 01:50:56.752  2055 32442 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 01:50:56.752  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+01-02 01:50:56.752  2055 32442 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.767  2055 32464 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.775  2055 32716 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+01-02 01:50:56.775  2055 32716 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:56.780  2055 32716 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:56.780  2055 32716 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.780  2055 32716 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:56.780  2055 32716 W LogUtils: 
+01-02 01:50:56.780  2055 32716 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:56.780  2055 32716 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:56.781  2055 32584 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.784  2055 32585 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.787  2055 32716 I Places  : Converted 0 out of 1 WiFi scans
+01-02 01:50:56.790  2055  2055 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+01-02 01:50:56.790  2055  2055 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+01-02 01:50:56.791  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.791  2055 32716 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+01-02 01:50:56.791  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.791  2055 32716 I PlacesLogger: [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+01-02 01:50:56.792  2055  2055 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+01-02 01:50:56.792  2055  2055 W Places  : BLE failure while scanning - code 5
+01-02 01:50:56.795  2055 32585 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.795  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.803  2055 32459 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.814  2055 32716 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+01-02 01:50:56.814  2055 32716 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.814  2055 32716 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:56.814  2055 32716 W LogUtils: 
+01-02 01:50:56.814  2055 32716 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:56.814  2055 32716 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+01-02 01:50:56.816  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.816  2055 32442 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.818  2055 32716 W LogUtils: [Places]: ?: getPlaceInfos (SLS) failure
+01-02 01:50:56.818  2055 32716 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+01-02 01:50:56.818  2055 32716 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+01-02 01:50:56.818  2055 32716 W LogUtils: 
+01-02 01:50:56.818  2055 32716 W LogUtils: [CONTEXT service_id=253 ]
+01-02 01:50:56.820  2055 32440 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+01-02 01:50:56.822  3849 32452 E PlaceStateUpdater: Received no places
