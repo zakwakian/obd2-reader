@@ -25,6 +25,7 @@ import com.obdreader.app.obd.ChargingStatus
 import com.obdreader.app.obd.FullDash
 import com.obdreader.app.obd.FullLimits
 import com.obdreader.app.obd.GForce
+import com.obdreader.app.obd.Boost
 import com.obdreader.app.obd.Units
 import com.obdreader.app.session.AppPrefs
 import com.obdreader.app.session.DriveScorer
@@ -125,7 +126,8 @@ internal fun MainActivity.fullReading(key: String): FullReading {
     val r = readout(key)
     // Engine speed goes by the chosen car's redline, like the dials.
     if (key == RPM_KEY) return FullReading(key, r.label, r.unit, r.decimals, 0f, rpmMax, redline)
-    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat(), FullDash.shortName(key, r.label), FullDash.tightName(key))
+    return FullReading(key, r.label, r.unit, r.decimals, r.min.toFloat(), r.max.toFloat(), r.warn?.toFloat(), FullDash.shortName(key, r.label), FullDash.tightName(key),
+        beyond = if (key == Boost.KEY) listOf(Boost.MIN, Boost.MAX).map { Units.value(key, it).toFloat() } else emptyList())
 }
 
 private fun MainActivity.fullDash(kind: FullDash.Layout, keys: List<String>): FullDashLayout =

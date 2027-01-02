@@ -46,7 +46,7 @@ fun Context.panelBackground(stroke: Boolean = dashLayout().let { it == DashLayou
 /** A livery decal: an angled panel with a stripe down its leading edge, a label and a big number. */
 class DecalView(
     context: Context,
-    private val label: String,
+    label: String,
     private val unit: String,
     private val min: Double,
     private val max: Double,
@@ -55,6 +55,9 @@ class DecalView(
     private val wide: Boolean,
 ) : View(context), LimitReadout {
 
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var label: String = label
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
 
     private var value: Double? = null
@@ -90,7 +93,7 @@ class DecalView(
 
     private var unsupported = false
 
-    /** Shown instead of the usual label, for a stand-in reading ("Accelerator pedal" for throttle). */
+    /** Shown instead of the name (the battery's charging status, say). */
     var labelOverride: String? = null
         set(v) { if (field != v) { field = v; invalidate() } }
 
@@ -181,7 +184,7 @@ class DecalView(
  */
 class TowerRowView(
     context: Context,
-    private val label: String,
+    label: String,
     private val unit: String,
     private val min: Double,
     private val max: Double,
@@ -190,6 +193,9 @@ class TowerRowView(
     channel: Int,
 ) : View(context), LimitReadout {
 
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var label: String = label
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
 
     private val layout = context.dashLayout()
@@ -199,7 +205,7 @@ class TowerRowView(
     private val smooth = SmoothValue(tauMs = 120f, settle = 0.4f * Math.pow(10.0, -decimals.toDouble()).toFloat())
     private var unsupported = false
 
-    /** Shown instead of the usual label, for a stand-in reading ("Accelerator pedal" for throttle). */
+    /** Shown instead of the name (the battery's charging status, say). */
     var labelOverride: String? = null
         set(v) { if (field != v) { field = v; invalidate() } }
     private val history = ArrayDeque<Double>()

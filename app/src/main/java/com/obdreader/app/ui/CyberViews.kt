@@ -224,13 +224,16 @@ class CyberHudView @JvmOverloads constructor(context: Context, attrs: AttributeS
 /** A small neon readout for the Cyberpunk layout: coolant, fuel or battery, with a segment bar. */
 class CyberChipView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
 ) : View(context), LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private val smooth = SmoothValue(tauMs = 110f, settle = if (decimals > 0) 0.01f else 0.05f)
@@ -313,7 +316,7 @@ class CyberChipView(
         label.textSize = dp(9.5f)
         val wide = label.measureText(title)
         if (wide > w - pad * 2) label.textSize *= maxOf((w - pad * 2) / wide, 0.7f)
-        canvas.drawText(title, pad, dp(20f), label)
+        canvas.drawText(fitText(label, title, w - pad * 2), pad, dp(20f), label)
         number.color = if (hot) red else fg
         val text = if (unsupported) "N/A" else shown?.let { String.format(Locale.US, "%.${decimals}f", it) } ?: "—"
         canvas.drawText(text, pad, dp(46f), number)

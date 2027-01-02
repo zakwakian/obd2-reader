@@ -34,6 +34,9 @@ object DemoTestHooks {
      */
     @Volatile var turboDiesel = false
 
+    /** The demo car has no throttle reading, only its accelerator pedal's (PID 49). Read when it connects. */
+    @Volatile var noThrottle = false
+
     /**
      * How the demo car answers a code read, so the tour can picture each result: [CODES_FAILED] (the
      * adapter reports an error), [CODES_LIGHT_OFF] (codes stored, light off) or [CODES_TWO_MODULES]
@@ -153,7 +156,7 @@ class DemoTransport(
         // Engine off or cranking: every reading still answers (as a real car's does), at rest.
         if (ph < 2) return when (number) {
             0x0C -> two(if (ph == 0) 0 else 220 * 4)
-            0x0D, 0x11, 0x04, 0x10, 0x0E -> if (number == 0x10) two(0) else if (number == 0x0E) one(64.0 * 2) else one(0.0)
+            0x0D, 0x11, 0x04, 0x10, 0x0E -> if (number == 0x11 && DemoTestHooks.noThrottle) null else if (number == 0x10) two(0) else if (number == 0x0E) one(64.0 * 2) else one(0.0)
             0x0B -> if (DemoTestHooks.turboDiesel) null else one(100.0)
             0x33 -> one(100.0)
             else -> pidRunning(number, 0.0)
@@ -169,7 +172,7 @@ class DemoTransport(
             // What a 4-cylinder petrol turbo with direct injection lists: bank 1 fuel trims, a wide-band
             // first oxygen sensor and a narrow-band second one, fuel rail pressure, two catalyst
             // temperatures, the since-cleared counters and the usual dashboard readings.
-            0x00 -> if (DemoTestHooks.turboDiesel) "BE1FA813" else "BE3FA813"
+            0x00 -> (if (DemoTestHooks.turboDiesel) "BE1F" else "BE3F") + (if (DemoTestHooks.noThrottle) "2813" else "A813")
             0x20 -> if (DemoTestHooks.noFuelLevel) "B005E015" else "B007E015"
             0x40 -> "FEDCC015"
             // Beyond 60: just the gear ratio (A4) and the odometer (A6), and the tour's turbo diesel's own pressure (70).
@@ -178,7 +181,7 @@ class DemoTransport(
             0xA0 -> "14000000"
             0x0C -> two((rpm * 4).toInt())
             0x0D -> one(DemoTestHooks.fixedSpeed?.toDouble() ?: (drive * 95))
-            0x11 -> one(pct(12 + drive * 70))
+            0x11 -> if (DemoTestHooks.noThrottle) null else one(pct(12 + drive * 70))
             0x04 -> one(pct(18 + drive * 65))
             0x05 -> one((if (DemoTestHooks.hotEngine) 112.0 else min(90.0, 45 + t * 1.5)) + 40)
             0x0F -> one(31.0 + 40)

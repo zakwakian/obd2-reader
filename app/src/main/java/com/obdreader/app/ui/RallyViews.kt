@@ -135,12 +135,15 @@ class RallyRevView @JvmOverloads constructor(context: Context, attrs: AttributeS
  */
 class RallyBlockView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val warnAt: Double?,
     private val style: Style,
 ) : View(context), LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
     enum class Style { OUTLINE, ORANGE, CELL }
 

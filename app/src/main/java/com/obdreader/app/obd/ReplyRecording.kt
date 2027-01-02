@@ -357,12 +357,15 @@ class ReplayTransport(val recording: ReplyRecording.Recording, val label: String
         return list[i]
     }
 
+    /** A reading the app asks for, the ones that stand in for another included. */
+    private fun pid(hex: String): Pid? = Pids.byHex(hex) ?: CarCoverage.STAND_INS.firstOrNull { it.pid.hex == hex }?.pid
+
     /** The readings in a recorded reply to a request for several, each with its data in hex. */
     private fun split(x: ReplyRecording.Exchange): Map<String, String> {
         val c = ReplyRecording.normalize(x.command)
         val lines = x.lines
         if (lines == null || !c.startsWith("01") || c.length < 6 || c.length % 2 != 0) return emptyMap()
-        val lengths = c.substring(2).chunked(2).mapNotNull { Pids.byHex(it) }.associate { it.number to it.bytes }
+        val lengths = c.substring(2).chunked(2).mapNotNull { pid(it) }.associate { it.number to it.bytes }
         return ElmParser.parseMultiPid(lines, lengths).entries.associate { (n, bytes) ->
             String.format(Locale.US, "%02X", n) to bytes.joinToString("") { String.format(Locale.US, "%02X", it) }
         }
@@ -379,6 +382,9 @@ class ReplayTransport(val recording: ReplyRecording.Recording, val label: String
             val k = context.key("01$pid")
             val one = (replies[k] ?: pieces[k])?.takeIf { it.isNotEmpty() }?.let { take(k, it) }
             one?.singleOrNull()?.replace(" ", "")?.takeIf { it.startsWith("41$pid") }?.substring(2)
+                // A long one (the turbo's pressure) comes in several lines.
+                ?: one?.takeIf { it.size > 1 }?.let { lines -> pid(pid)?.let { p -> ElmParser.parseMultiPid(lines, mapOf(p.number to p.bytes))[p.number] } }
+                    ?.joinToString("", prefix = pid) { String.format(Locale.US, "%02X", it) }
         }
         return if (parts.isEmpty()) null else listOf("41" + parts.joinToString(""))
     }

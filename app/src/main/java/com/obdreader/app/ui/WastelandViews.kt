@@ -37,6 +37,8 @@ interface WastelandDash : LimitMain {
 
 /** A reading shown by a wasteland layout: a panel meter, or a line inside a Field unit's screen. */
 interface WastelandSlot : LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String
     /** Replaces the name (the battery's charging status, say). */
     var labelOverride: String?
     fun setValue(v: Double?)
@@ -323,13 +325,16 @@ class AtomicDashView @JvmOverloads constructor(context: Context, attrs: Attribut
 /** An Atomic gauges reading: a cream panel meter with a red needle, its name and the number under it. */
 class AtomicMeterView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
 ) : View(context), WastelandSlot {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    override var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; siblings().forEach { it.invalidate() } } }
     override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private var unsupported = false
@@ -533,8 +538,10 @@ class FieldScreenView(context: Context, private val mk2: Boolean) : View(context
 
     /** A reading on the screen. */
     private inner class Slot(
-        val name: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
+        name: String, val unit: String, val decimals: Int, val min: Float, val max: Float, val warnAt: Float?,
     ) : WastelandSlot {
+        override var name: String = name
+            set(v) { if (field != v) { field = v; describe(); invalidate() } }
         override val marks = LimitMarks(this@FieldScreenView, decimals) { describe(); invalidate() }
         var value: Float? = null
         var unsupported = false

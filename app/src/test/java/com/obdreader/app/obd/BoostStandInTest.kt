@@ -56,6 +56,88 @@ class BoostStandInTest {
     private val boost = CarCoverage.STAND_INS.first { it.pid.number == 0x70 }
     private val manifold = CarCoverage.STAND_INS.first { it.pid.number == 0x87 }
 
+    /** A car that leaves PID 0B out of its list but answers it all the same. */
+    private fun unlisted(vararg more: Pair<Int, String>): List<Int> = runBlocking {
+        val c = ElmClient(Car(basics + more))
+        c.initialize()
+        CarCoverage.chooseStandIns(c, c.supportedPids()!!, setOf(0x0B)).filter { it.forHex == "0B" }.map { it.pid.number }
+    }
+
+    /** Rounds of live reading with only [onScreen] graphed, as polled beside a slower job; how often the ignition looks off. */
+    private fun falseOffs(car: Car, standIn: Pid, onScreen: String, extras: List<Pid> = emptyList()): Int = runBlocking {
+        val c = ElmClient(car)
+        c.initialize()
+        val forHex = CarCoverage.STAND_INS.first { it.pid.hex == standIn.hex }.forHex
+        val pids = Pids.dashboard.filter { it.number in basics && it.hex != forHex } + standIn
+        val plan = LivePlan(pids, extras); val reads = LiveReads(startMulti = true); val watch = IgnitionWatch(); val check = ChargePressureCheck()
+        val signs = IgnitionSigns(extras.map { it.hex }.toSet(), setOf(standIn.hex))
+        var offs = 0
+        repeat(60) {
+            val round = plan.next(LivePlan.asked(setOf(onScreen), mapOf(standIn.hex to forHex)), emptySet(), reads.multi, busy = true)
+            var answered = 0; val values = mutableMapOf<String, Double?>()
+            reads.read(c, round.live, values) { part ->
+                val usable = part.mapValues { (k, v) -> if (k == "70") check.check(v, 700.0) else v }
+                if (check.relative) signs.useless("70")
+                if (usable[standIn.hex] != null) signs.answered(standIn.hex)
+                answered += usable.values.count { it != null }
+            }
+            if (signs.count(round.live) && watch.cycle(answered, values.size)) offs++
+        }
+        offs
+    }
+
+    @Test fun aStandInThatNeverAnswersIsNotTheIgnitionGoingOff() {
+        // Listed and silent, or the boost alone: graphed by itself, it's all that's asked for.
+        assertEquals(0, falseOffs(Car(basics), manifold.pid, "BOOST"))
+        assertEquals(0, falseOffs(Car(basics + (0x70 to "02000000070000000000")), boost.pid, "BOOST"))
+        val pedal = CarCoverage.STAND_INS.first { it.pid.number == 0x49 }
+        assertEquals(0, falseOffs(Car(basics - 0x11), pedal.pid, "11"))
+        // One that does answer, and one that isn't a stand-in, still count.
+        val signs = IgnitionSigns(setOf("1F"), setOf("70", "49"))
+        val rpm = Pids.byHex("0C")!!
+        assertTrue(signs.count(listOf(boost.pid, rpm)))
+        assertTrue(!signs.count(listOf(boost.pid, pedal.pid)))
+        signs.answered("70")
+        assertTrue(signs.count(listOf(boost.pid)))
+        signs.useless("70")
+        assertTrue(!signs.count(listOf(boost.pid)))
+    }
+
+    @Test fun manifoldPressureAnsweredUnlistedOnlyGivesWayToAReadingThatWorks() {
+        assertEquals(listOf(0x70), unlisted(0x70 to "030B130B9F0000000000"))
+        assertEquals(listOf(0x87), unlisted(0x87 to "010C600000"))
+        assertEquals(emptyList<Int>(), unlisted(0x87 to "0000000000"))
+        // 87 is listed here, but says nothing.
+        val silent = object : ObdTransport {
+            val car = Car(basics + (0x87 to "010C600000"))
+            override val name = "car"
+            override fun open() {}
+            override fun close() {}
+            override fun exchange(command: String, timeoutMs: Long) = if (command.startsWith("0187")) "NO DATA\r\r" else car.exchange(command, timeoutMs)
+        }
+        runBlocking {
+            val c = ElmClient(silent); c.initialize()
+            val supported = c.supportedPids()!!
+            assertEquals(emptyList<CarCoverage.StandIn>(), CarCoverage.chooseStandIns(c, supported, setOf(0x0B)).filter { it.forHex == "0B" })
+            assertEquals("the only one there is", listOf(0x87), CarCoverage.chooseStandIns(c, supported).filter { it.forHex == "0B" }.map { it.pid.number })
+        }
+        // And it comes back when the turbo's own pressure turns out to be the boost alone.
+        assertEquals(listOf("0C", "0B"), CarCoverage.withoutTurboPressure(listOf(Pids.byHex("0C")!!, boost.pid)).map { it.hex })
+    }
+
+    /** A recording made with the readings grouped one way plays back with them grouped another. */
+    @Test fun aRecordedTurbosPressurePlaysBackInAnyGroup() = runBlocking {
+        fun exchange(c: String, r: String) = ReplyRecording.Exchange(c, r.split("\r"))
+        val car = Car(basics + (0x70 to "030B130B9F0000000000"))
+        fun recorded(vararg asked: String) = ReplyRecording.Recording(null, null, null, asked.map { exchange(it, car.exchange(it, 0).trim()) })
+        for (r in listOf(recorded("010C", "010D", "0170"), recorded("010C0D70"), recorded("010D70", "010C"))) {
+            val c = ElmClient(ReplayTransport(r, "test").also { it.open() })
+            val got = c.readPids(listOf(Pids.byHex("0D")!!, Pids.byHex("0C")!!, boost.pid))
+            assertEquals(92.96875, got[boost.pid]!!, 1e-9)
+            assertEquals(750.0, got[Pids.byHex("0C")!!]!!, 1e-9)
+        }
+    }
+
     private fun chosen(vararg more: Pair<Int, String>): List<Int> = runBlocking {
         val c = ElmClient(Car(basics + more))
         c.initialize()

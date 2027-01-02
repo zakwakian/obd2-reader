@@ -184,13 +184,16 @@ class RetroDashView @JvmOverloads constructor(context: Context, attrs: Attribute
 /** A small readout for the Retro digital layout: a glowing number with its unit, over a ten-segment bar. */
 class RetroChipView(
     context: Context,
-    private val name: String,
+    name: String,
     private val unit: String,
     private val decimals: Int,
     private val min: Float,
     private val max: Float,
     private val warnAt: Float?,
 ) : View(context), LimitReadout {
+    /** Its name; the car's own for a stand-in reading ("Accelerator pedal" for throttle). */
+    var name: String = name
+        set(v) { if (field != v) { contentDescription = contentDescription?.toString()?.replaceFirst(field, v); field = v; invalidate() } }
     override val marks = LimitMarks(this, decimals)
     private var value: Float? = null
     private val smooth = SmoothValue(tauMs = 110f, settle = if (decimals > 0) 0.01f else 0.05f)

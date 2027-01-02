@@ -12,6 +12,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.obdreader.app.MainActivity.Companion.RPM_KEY
 import com.obdreader.app.MainActivity.Companion.SPEED_KEY
+import com.obdreader.app.obd.Boost
 import com.obdreader.app.obd.CarReadings
 import com.obdreader.app.obd.FullLimits
 import com.obdreader.app.session.AppPrefs
@@ -65,6 +66,11 @@ internal fun MainActivity.setupLimits() {
     findViewById<View>(R.id.limitsRow).apply {
         background = panelBackground()
         setOnClickListener { showLimits() }
+    }
+    findViewById<TextView>(R.id.boostSetting).text = boostScaleLabel()
+    findViewById<View>(R.id.boostRow).apply {
+        background = panelBackground()
+        setOnClickListener { showBoostScale() }
     }
     applyLimits()
 }
@@ -130,8 +136,8 @@ internal fun MainActivity.limitOf(r: FullReading, facts: () -> String): FullLimi
     }, facts = facts)
 }
 
-/** One reading: what it is now, its lowest and highest, and its limit. Changes are saved as they're made. */
-internal fun MainActivity.showLimit(key: String, onChange: () -> Unit = {}) {
+/** One reading: what it is now, its lowest and highest, and its limit. Changes are saved as they're made. [onRebuild]: the screen is about to be built again. */
+internal fun MainActivity.showLimit(key: String, onRebuild: () -> Unit = {}, onChange: () -> Unit = {}) {
     // Under the name the Dashboard gives it on this car.
     val r = fullReading(key).let { it.copy(label = ObdSession.state.value.nameFor(key) ?: it.label) }
     val three = mutableListOf<() -> Unit>()
@@ -160,23 +166,25 @@ internal fun MainActivity.showLimit(key: String, onChange: () -> Unit = {}) {
         val limit = limitOf(r) { getString(R.string.limits_what) }
         val box = FullLimitBox(this)
         box.onChange = { v -> saveLimit(key, v); onChange() }
-        box.onType = { typeLimit(r) { v -> limit.value = v; box.show(limit); saveLimit(key, v); onChange() } }
+        box.onType = { typeNumber({ limitOf(r) { limitFacts(r) } }) { v -> limit.value = v; box.show(limit); saveLimit(key, v); onChange() } }
         box.show(limit)
         body.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8f).toInt() })
         sheetNote(body, getString(R.string.limits_saved))
+        // Boost's gauge has a scale of its own to set, beside its limit.
+        if (key == Boost.KEY) sheetRow(body, getString(R.string.boost_scale), boostScaleLabel()) { showBoostScale { sheet.dismiss(); onRebuild() } }
         sheetButtons(body, getString(R.string.done) to { sheet.dismiss() })
     }
     keepFresh(sheet) { three.forEach { it() } }
 }
 
 /** The number pad, on a sheet of its own. */
-private fun MainActivity.typeLimit(r: FullReading, onSave: (Double?) -> Unit) {
+internal fun MainActivity.typeNumber(number: () -> FullLimit, onSave: (Double?) -> Unit) {
     val sheet = BottomSheetDialog(this)
     val pad = FullLimitPad(this).apply {
         val side = dp(20f).toInt(); setPadding(side, dp(8f).toInt(), side, dp(12f).toInt())
         onBack = { sheet.dismiss() }
         this.onSave = { onSave(it); sheet.dismiss() }
-        show(limitOf(r) { limitFacts(r) })
+        show(number())
     }
     val height = minOf(dp(PAD_HEIGHT), resources.displayMetrics.heightPixels * 0.9f).toInt()
     sheet.setContentView(android.widget.FrameLayout(this).apply { addView(pad, ViewGroup.LayoutParams.MATCH_PARENT, height) })
@@ -201,12 +209,12 @@ internal fun MainActivity.showLimits(only: List<String>? = null) {
     val rows = mutableMapOf<String, TextView>()
     fun value(key: String) = FullLimits.shown(key, AppPrefs.limits(prefs)[key])
         ?.let { val r = fullReading(key); "${r.text(it.toFloat())} ${r.unit}".trimEnd() } ?: getString(R.string.full_limit_none)
-    choiceSheet(getString(R.string.limits)) { body, _ ->
+    choiceSheet(getString(R.string.limits)) { body, sheet ->
         fun nameNow(key: String) = ObdSession.state.value.nameFor(key) ?: readout(key).label
         fun row(key: String) {
             val name = nameNow(key)
             rows[key] = sheetRow(body, name, value(key)) {
-                showLimit(key) {
+                showLimit(key, onRebuild = { sheet.dismiss() }) {
                     rows[key]?.let { it.text = value(key); (it.parent as View).contentDescription = "$name: ${it.text}" }
                 }
             }

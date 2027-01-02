@@ -149,7 +149,6 @@ object ObdSession {
     const val CODES_NOT_READ = "The car didn't answer, so its codes aren't known. Check the ignition is on, then read them again."
     private const val FIRST_CODE_CHECK_MS = 8_000L
     private const val MISSES_BEFORE_NA = 3
-    private const val MANIFOLD = 0x0B
     private val CHARGE_HEX = String.format(Locale.US, "%02X", CarCoverage.BOOST_PRESSURE)
     /** How often the codes are read again while connected, so a new one shows up within half a minute. */
     private const val CODE_CHECK_MS = 30_000L
@@ -398,13 +397,13 @@ object ObdSession {
             try { c.readPid(p) != null } catch (e: AdapterTimeoutException) { false }
         }.map { it.number }.toSet()
         // Stand-ins: a close standard reading for a dashboard one the car leaves out.
-        // A car that lists one of those for manifold pressure means it, even if it also answers 0B unlisted.
-        val standIns = if (supported == null) emptyList() else CarCoverage.chooseStandIns(c, supported + (extra - MANIFOLD))
+        val standIns = if (supported == null) emptyList() else CarCoverage.chooseStandIns(c, supported, extra)
         val base: List<Pid> = Pids.dashboard.filter { p ->
             supported == null || (p.number in supported || p.number in extra) && standIns.none { it.forHex == p.hex }
         }
         standIns.forEach { appendLog("= Using ${it.note}"); android.util.Log.i("OBD2Live", "using ${it.pid.hex} for ${it.forHex}") }
         standInFor = standIns.associate { it.pid.hex to it.forHex }
+        manifoldUnlisted = 0x0B in extra
         misses.clear()
         chargeCheck = com.obdreader.app.obd.ChargePressureCheck()
         // Maker readings this car can graph or show in a readout (the transmission temperature, Gearbox temp).
@@ -433,6 +432,8 @@ object ObdSession {
                 supported = supported, relabels = Pids.o2Relabels(supported),
             )
         }
+
+        signs = com.obdreader.app.obd.IgnitionSigns(extras.map { it.hex }.toSet(), standInFor.keys)
 
         while (currentCoroutineContext().isActive) {
             try {
@@ -643,6 +644,9 @@ object ObdSession {
     private var lastBaro: Double? = null
     private val misses = mutableMapOf<String, Int>()
     private var chargeCheck = com.obdreader.app.obd.ChargePressureCheck()
+    /** The car answers manifold pressure (0B) without listing it, so that's there to go back to. */
+    private var manifoldUnlisted = false
+    private var signs = com.obdreader.app.obd.IgnitionSigns(emptySet(), emptySet())
 
     /**
      * Live maker readings ([com.obdreader.app.obd.MakerLive]) for this connection: the numbers to
@@ -1082,10 +1086,13 @@ object ObdSession {
      * comes, and the slower jobs (the code check, readings from other modules) run beside the live
      * readings, one request in between two of theirs, so none of them holds the live ones up.
      */
-    private suspend fun pollLoop(c: ElmClient, pids: List<Pid>, extras: List<Pid> = emptyList()) = coroutineScope {
+    private suspend fun pollLoop(c: ElmClient, all: List<Pid>, extras: List<Pid> = emptyList()) = coroutineScope {
         val watch = IgnitionWatch()
         val reads = LiveReads(startMulti = c.isCan)
-        val plan = LivePlan(pids, extras)
+        // The turbo's own pressure turned out to be no use: manifold pressure as the car gives it, if it does.
+        fun usable() = if (chargeCheck.relative && manifoldUnlisted) CarCoverage.withoutTurboPressure(all) else all
+        var pids = usable()
+        var plan = LivePlan(pids, extras)
         var cycle = 0
         var nextVoltage = 0
         var timeouts = 0
@@ -1127,9 +1134,9 @@ object ObdSession {
                 if (++timeouts >= 5) throw IOException("The adapter stopped responding.")
             }
 
-            // A cycle that only asked for extra readings doesn't count: a car can list one it then
-            // never answers, and that mustn't look like the ignition going off.
-            if ((round.live + round.others).any { it !in extras } && watch.cycle(answered, values.size)) throw IgnitionOffException()
+            // A cycle that only asked for readings the car may never answer doesn't count (see IgnitionSigns).
+            if (signs.count(round.live + round.others) && watch.cycle(answered, values.size)) throw IgnitionOffException()
+            if (usable() != pids) { pids = usable(); plan = LivePlan(pids, extras) }
 
             // Charging status from the latest voltage and engine speed (held steady by the watch).
             _state.value.let { st ->
@@ -1198,8 +1205,18 @@ object ObdSession {
         if (CHARGE_HEX in values) {
             val known = chargeCheck.relative
             values[CHARGE_HEX] = chargeCheck.check(values[CHARGE_HEX], values["0C"] ?: _state.value.readings["0C"])
-            if (chargeCheck.relative && !known) appendLog("= This car's boost pressure reading isn't an absolute pressure, so it's left out")
+            if (chargeCheck.relative && !known) {
+                appendLog("= This car's boost pressure reading isn't an absolute pressure, so it's left out")
+                signs.useless(CHARGE_HEX)
+                if (manifoldUnlisted) {
+                    // Back to manifold pressure under its usual name.
+                    values.remove(CHARGE_HEX)
+                    standInFor = standInFor - CHARGE_HEX
+                    _state.update { it.copy(standIns = it.standIns - "0B") }
+                }
+            }
         }
+        for (from in standInFor.keys) if (values[from] != null) signs.answered(from)
         // Stand-in readings take the place of the dashboard reading they stand in for.
         standInFor.forEach { (from, to) -> if (from in values) values[to] = values.remove(from) }
         // A reading the car didn't answer keeps its last value for a couple of tries (one missed

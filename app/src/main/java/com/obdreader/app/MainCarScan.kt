@@ -228,10 +228,12 @@ internal fun MainActivity.unconfirmedLabel(label: String): CharSequence {
  * telemetry, three on the Digital cockpit and Cyberpunk. Picking one that's already used swaps them.
  */
 internal fun MainActivity.showSlotPicker(chosen: MutableList<String>) {
+    // Under the names the Dashboard gives them on this car.
+    fun name(key: String) = ObdSession.state.value.nameFor(key) ?: readout(key).label
     placesSheet(
         getString(R.string.slots), null, listOf("Readout 1", "Readout 2", "Readout 3 (Digital cockpit and Cyberpunk)"), chosen,
-        { val unconfirmed = makerUnconfirmed; readoutChoices.map { it.key to if (it.key in unconfirmed) unconfirmedLabel(it.label) else it.label } },
-        { readout(it).label },
+        { val unconfirmed = makerUnconfirmed; readoutChoices.map { it.key to if (it.key in unconfirmed) unconfirmedLabel(it.label) else name(it.key) } },
+        { name(it) },
         save = { keys ->
             if (keys != slots) {
                 prefs.edit().putString(PREF_SLOTS, keys.joinToString(",")).apply()

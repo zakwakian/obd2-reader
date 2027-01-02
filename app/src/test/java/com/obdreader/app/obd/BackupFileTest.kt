@@ -220,6 +220,8 @@ class BackupFileTest {
         assertEquals("05:105.0,5C:130.0", one(FullLimits.PREF, "05:105.0,5C:130.0"))
         assertEquals("only the limits that are ones", "05:105.0", one(FullLimits.PREF, "05:105.0,AT Z:1,0C:NaN"))
         assertNull(one(FullLimits.PREF, "nothing"))
+        assertEquals("0.0:206.843", one(BoostScale.PREF, "0.0:206.843"))
+        for (bad in listOf("", "0.0", "200.0:0.0", "0.0:10.0", "-500.0:200.0", "0.0:9000.0", "NaN:200.0", "0.0:NaN", "0:1:2", "a:b")) assertNull(bad, one(BoostScale.PREF, bad))
         assertEquals(true, one("group_car", true))
         assertNull(one("group_../x", true))
     }

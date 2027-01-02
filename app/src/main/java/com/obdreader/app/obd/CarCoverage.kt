@@ -51,10 +51,12 @@ object CarCoverage {
 
     /**
      * The stand-ins to use, one at most for each reading. One the car lists without having its sensor
-     * is passed over; one that doesn't answer just now is used only if no other does.
+     * is passed over; one that doesn't answer just now is used only if no other does. [unlisted]: what
+     * the car answers without listing it. A car that lists a newer reading for manifold pressure means
+     * that one, so it goes first even then, but only if it does answer.
      */
-    suspend fun chooseStandIns(c: ElmClient, supported: Set<Int>): List<StandIn> =
-        standInsFor(supported).groupBy { it.forHex }.values.mapNotNull { choices ->
+    suspend fun chooseStandIns(c: ElmClient, supported: Set<Int>, unlisted: Set<Int> = emptySet()): List<StandIn> =
+        standInsFor(supported + (unlisted - MANIFOLD)).groupBy { it.forHex }.values.mapNotNull { choices ->
             var unsure: StandIn? = null
             for (s in choices) {
                 val fitted = s.fitted ?: return@mapNotNull s
@@ -62,8 +64,13 @@ object CarCoverage {
                 if (answer == 1.0) return@mapNotNull s
                 if (answer == null && unsure == null) unsure = s
             }
-            unsure
+            unsure.takeIf { MANIFOLD !in unlisted || it?.forHex != "0B" }
         }
+
+    private const val MANIFOLD = 0x0B
+
+    /** [pids] with the manifold pressure the car answers unlisted back in place of its turbo's own, which was no use. */
+    fun withoutTurboPressure(pids: List<Pid>): List<Pid> = pids.map { if (it.number == BOOST_PRESSURE) Pids.byHex("0B")!! else it }
 
     /** A manufacturer reading worth trying, read-only (service 22). */
     data class Enhanced(val name: String, val request: String, val header: String?, val note: String)
