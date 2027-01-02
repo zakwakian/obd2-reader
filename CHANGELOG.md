@@ -3,7 +3,7 @@
 Every change to OBD2 Reader, newest first. Each GitHub release shows the entry for its version.
 
 ## 2.9.1 (2 January 2027)
-- **Boost works on many more turbo diesels.** Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Charge pressure.
+- **Boost works on many more turbo diesels.** Mercedes-Benz diesels, and other turbo diesels, often leave out the standard manifold pressure reading, so Boost and Manifold pressure said N/A. The app now uses the newer manifold pressure reading or the turbo's own pressure sensor instead, whichever the car has. When it's the turbo's sensor, Manifold pressure is called Turbo pressure on the Dashboard, Graphs and Limits.
 - **Smoother boost and pedal graphs.** Boost, and the accelerator pedal on cars that report it in place of the throttle, now update as often as the other readings on screen.
 
 ## 2.9 (1 January 2027)

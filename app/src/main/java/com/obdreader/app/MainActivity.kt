@@ -1147,8 +1147,8 @@ open class MainActivity : AppCompatActivity() {
             lastReadings = s.readings
         }
         // Graphs: names, notes (fuel system status under fuel trims) and N/A for this car.
-        if (s.supported != lastSupported || s.relabels != lastRelabels || s.unsupported != lastGraphUnsupported || s.readings["03"] != lastFuelStatus || s.isConnected != lastGraphConnected) {
-            if ((s.supported != lastSupported || s.relabels != lastRelabels) && ::graphCount.isInitialized) showGraphChips()
+        if (s.supported != lastSupported || s.relabels != lastRelabels || s.standIns != lastStandIns || s.unsupported != lastGraphUnsupported || s.readings["03"] != lastFuelStatus || s.isConnected != lastGraphConnected) {
+            if ((s.supported != lastSupported || s.relabels != lastRelabels || s.standIns != lastStandIns) && ::graphCount.isInitialized) showGraphChips()
             refreshGraphNotes(s)
             lastSupported = s.supported; lastRelabels = s.relabels; lastGraphUnsupported = s.unsupported
             lastFuelStatus = s.readings["03"]; lastGraphConnected = s.isConnected

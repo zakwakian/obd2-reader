@@ -37,7 +37,7 @@ OBD2 Reader is free, has no account and no ads, and is strictly **read-only**: i
 - **Choose your readouts:** pick which readings fill the Dashboard's main readouts.
 - **Live data list:** every Dashboard reading in a list below the main gauges.
 - **Units:** km/h or mph, °C or °F, and kPa, psi or bar, each chosen separately. Starts with your country's usual units.
-- **Boost:** how far the intake pressure is above the outside air on turbo and supercharged cars, with vacuum below zero. Turbo diesels that leave out the usual pressure reading are covered through their newer pressure sensors.
+- **Boost:** how far the intake pressure is above the outside air on turbo and supercharged cars, with vacuum below zero. Turbo diesels that leave out the usual pressure reading are covered through the newer one or the turbo's own sensor.
 - **Rev dial fitted to your engine:** the dial ends just above your engine's redline.
 - **Top speed this drive:** shown beside the speed, ignoring single glitched readings.
 - **Throttle body:** how far the throttle body is open, in %, exactly as the car reports it.

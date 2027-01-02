@@ -292,10 +292,11 @@ private fun MainActivity.showFullChoices(slot: Int) {
     val open = full ?: return
     val now = open.keys[slot]
     val unconfirmed = makerUnconfirmed
-    val reading = fullReading(now)
+    val reading = fullReading(now).let { it.copy(label = ObdSession.state.value.nameFor(now) ?: it.label) }
     val limit = limitOf(reading) { limitFacts(reading) }
     open.view.openList(slot, getString(R.string.full_change, reading.label), limit, fullChoices().map { r ->
-        FullScreenView.Choice(r.key, if (r.key in unconfirmed) unconfirmedLabel(r.label) else r.label, fullValue(r.key), r.key == now, r.key != now && r.key in open.keys)
+        val name = ObdSession.state.value.nameFor(r.key) ?: r.label
+        FullScreenView.Choice(r.key, if (r.key in unconfirmed) unconfirmedLabel(name) else name, fullValue(r.key), r.key == now, r.key != now && r.key in open.keys)
     })
 }
 

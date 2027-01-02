@@ -34,7 +34,7 @@ object CarCoverage {
         // The pressure the turbo delivers, which is the manifold's on an engine without a closing throttle
         // (a diesel). Byte A says what's given; BC is the pressure asked for and DE the one measured, then
         // the same for a second sensor (FG, HI), in 1/32 kPa; J is a status.
-        StandIn("0B", Pid(BOOST_PRESSURE, "Charge pressure", "kPa", 0, 10, true, 0.0, 250.0, null) { b ->
+        StandIn("0B", Pid(BOOST_PRESSURE, "Turbo pressure", "kPa", 0, 10, true, 0.0, 250.0, null) { b ->
             when { b[0] and 0x02 != 0 -> word(b, 3) / 32.0; b[0] and 0x10 != 0 -> word(b, 7) / 32.0; else -> Double.NaN }
         }, "the turbo's boost pressure sensor, in place of manifold pressure") { it[0] and 0x12 != 0 },
     )

@@ -130,6 +130,9 @@ object ObdSession {
         val cleared: com.obdreader.app.obd.ClearedCheck? = null,
     ) {
         val isConnected: Boolean get() = phase == Phase.CONNECTED
+
+        /** What to call the reading [key] on this car instead of its usual name ([standIns], [relabels]), or null. */
+        fun nameFor(key: String): String? = standIns[key] ?: relabels[key]
     }
 
     /** One timestamped reading, for live graphs and the recorder. */

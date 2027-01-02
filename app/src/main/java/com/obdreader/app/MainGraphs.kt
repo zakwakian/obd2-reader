@@ -101,7 +101,7 @@ internal fun MainActivity.setupGraphs() {
     buildGraphs(graphChosen)
 }
 internal fun MainActivity.graphLabel(key: String): String =
-    ObdSession.state.value.relabels[key] ?: channels.firstOrNull { it.key == key }?.label ?: key
+    ObdSession.state.value.nameFor(key) ?: channels.firstOrNull { it.key == key }?.label ?: key
 internal fun MainActivity.graphColour(key: String): Int = onPanels(when (key) {
     RPM_KEY -> Channels.RPM
     SPEED_KEY -> Channels.SPEED
@@ -281,7 +281,7 @@ internal fun MainActivity.showAddGraph() {
 internal fun MainActivity.refreshGraphNotes(s: ObdSession.State) {
     val status = s.readings["03"]?.let { com.obdreader.app.obd.FuelInfo.status(it.toInt()) }
     graphStrips.forEach { g ->
-        channels.firstOrNull { it.key == g.key }?.let { ch -> g.label = s.relabels[g.key] ?: ch.label }
+        channels.firstOrNull { it.key == g.key }?.let { ch -> g.label = s.nameFor(g.key) ?: ch.label }
         val about = Pids.about(g.key)
         val isTrim = g.key in setOf("06", "07", "08", "09")
         g.hint = when {
@@ -295,7 +295,7 @@ internal fun MainActivity.refreshGraphNotes(s: ObdSession.State) {
 /** Lets the user move the chosen graphs up and down; saved straight away. */
 internal fun MainActivity.showGraphOrder(chosen: MutableList<String>) {
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f).toInt(), dp(4f).toInt(), dp(12f).toInt(), 0) }
-    fun label(k: String) = channels.first { it.key == k }.label
+    fun label(k: String) = graphLabel(k)
     fun refresh() {
         list.removeAllViews()
         chosen.forEachIndexed { i, k ->
@@ -435,7 +435,7 @@ internal fun MainActivity.buildGraphs(keys: List<String>) {
             bottomMargin = dp(8f).toInt()
         })
         graphStrips += strip
-        if (keys is MutableList<String>) enableGraphDrag(strip, keys, ch.label)
+        if (keys is MutableList<String>) enableGraphDrag(strip, keys, graphLabel(ch.key))
     }
     refreshGraphNotes(ObdSession.state.value)
     updateFocus()

@@ -132,7 +132,8 @@ internal fun MainActivity.limitOf(r: FullReading, facts: () -> String): FullLimi
 
 /** One reading: what it is now, its lowest and highest, and its limit. Changes are saved as they're made. */
 internal fun MainActivity.showLimit(key: String, onChange: () -> Unit = {}) {
-    val r = fullReading(key)
+    // Under the name the Dashboard gives it on this car.
+    val r = fullReading(key).let { it.copy(label = ObdSession.state.value.nameFor(key) ?: it.label) }
     val three = mutableListOf<() -> Unit>()
     val sheet = choiceSheet(r.label) { body, sheet ->
         val facts = LinearLayout(this).apply { background = sheetPanel(); val p = dp(14f).toInt(); setPadding(p, dp(10f).toInt(), p, dp(10f).toInt()) }
@@ -201,8 +202,9 @@ internal fun MainActivity.showLimits(only: List<String>? = null) {
     fun value(key: String) = FullLimits.shown(key, AppPrefs.limits(prefs)[key])
         ?.let { val r = fullReading(key); "${r.text(it.toFloat())} ${r.unit}".trimEnd() } ?: getString(R.string.full_limit_none)
     choiceSheet(getString(R.string.limits)) { body, _ ->
+        fun nameNow(key: String) = ObdSession.state.value.nameFor(key) ?: readout(key).label
         fun row(key: String) {
-            val name = readout(key).label
+            val name = nameNow(key)
             rows[key] = sheetRow(body, name, value(key)) {
                 showLimit(key) {
                     rows[key]?.let { it.text = value(key); (it.parent as View).contentDescription = "$name: ${it.text}" }
@@ -218,6 +220,6 @@ internal fun MainActivity.showLimits(only: List<String>? = null) {
         sheetHeading(body, getString(R.string.limits_now))
         first.forEach { row(it) }
         sheetHeading(body, getString(R.string.limits_more))
-        (all - first.toSet()).sortedBy { readout(it).label.lowercase() }.forEach { row(it) }
+        (all - first.toSet()).sortedBy { nameNow(it).lowercase() }.forEach { row(it) }
     }
 }
